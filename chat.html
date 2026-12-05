@@ -687,6 +687,13 @@ body{background:#071321!important}
 .plus-tools-grid{max-width:720px;margin:auto}
 @media(max-width:650px){.floating-ai{right:22px;bottom:157px;width:43px;height:43px}.floating-new-chat{bottom:91px!important;right:16px!important}.contact-create-card{padding:16px}.plus-tools-grid{gap:10px}}
 
+
+.story-viewers-btn{border:1px solid #d8f3ff35;border-radius:18px;background:#ffffff12;color:#eaf7ff;padding:6px 12px;font:700 10px Cairo}
+.story-views-list{max-height:55dvh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.story-viewer-row{display:flex;align-items:center;gap:11px;padding:9px;border-bottom:1px solid #ffffff12}
+.story-viewer-row .avatar{width:39px;height:39px;border-radius:50%}
+.story-viewer-row strong{display:block;font-size:11px}.story-viewer-row small{display:block;font-size:9px;color:#9bb0c2;margin-top:3px}
+
 </style>
 </head>
 <body>
@@ -850,10 +857,11 @@ body{background:#071321!important}
     <div id="storyViewerMedia" class="story-viewer-media"></div>
     <button class="story-step story-next" id="storyNextBtn" aria-label="الحالة التالية">›</button>
     <div class="story-caption" id="storyViewerCaption"></div>
-    <div class="story-viewer-footer"><span id="storyCounter"></span><span>اضغط للتنقل بين الحالات</span></div>
+    <div class="story-viewer-footer"><span id="storyCounter"></span><button id="storyViewersBtn" class="story-viewers-btn" hidden>المشاهدات</button><span>اضغط للتنقل بين الحالات</span></div>
   </div>
 </div>
 
+<div class="modal-backdrop" id="storyViewsModal"><div class="modal"><div class="modal-head"><h3>مشاهدات الحالة</h3><button class="modal-close" data-close="storyViewsModal">×</button></div><div id="storyViewsList" class="story-views-list">جارٍ تحميل المشاهدات...</div></div></div>
 <div class="modal-backdrop" id="myQrModal"><div class="modal qr-modal"><div class="modal-head"><h3>رمز Lames الخاص بي</h3><button class="modal-close" data-close="myQrModal">×</button></div><p>شارك الرمز ليتمكن الآخرون من فتح محادثة معك. لا يحتوي الرمز على رسائلك أو بيانات محادثاتك.</p><div id="myQrCode" class="qr-code-box"></div><div class="qr-account" id="qrAccountLabel"></div><div class="modal-actions"><button class="primary-btn" id="downloadQrBtn">حفظ الرمز</button><button class="icon-btn" id="scanQrBtn">مسح رمز</button></div></div></div>
 <div class="modal-backdrop" id="scanQrModal"><div class="modal"><div class="modal-head"><h3>مسح رمز QR</h3><button class="modal-close" data-close="scanQrModal">×</button></div><p>وجّه الكاميرا إلى رمز Lames لفتح حساب صاحبه.</p><video id="qrScannerVideo" playsinline style="width:100%;border-radius:16px;background:#080b13;max-height:340px"></video><div id="qrScanStatus" class="qr-account">استعد لقراءة الرمز...</div><div class="modal-actions"><button class="icon-btn" id="stopQrScanBtn">إيقاف الكاميرا</button></div></div></div>
 </div>
@@ -1115,7 +1123,23 @@ async function createStory(file){
   toast("تم نشر حالتك لمدة 24 ساعة");
   await loadStories();
 }
-async function viewStories(userId){
+async async function showStoryViewers(){
+ const storyId=state.currentStoryId;
+ if(!storyId)return;
+ $("storyViewsList").textContent="جارٍ تحميل المشاهدات...";
+ showModal("storyViewsModal");
+ const {data:views,error}=await supabase.from("lames_story_views").select("viewer_id,viewed_at").eq("story_id",storyId).order("viewed_at",{ascending:false});
+ if(error){$("storyViewsList").textContent="تعذر تحميل قائمة المشاهدات.";return}
+ const ids=[...new Set((views||[]).map(v=>v.viewer_id))];
+ let profiles=[];
+ if(ids.length){const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path").in("id",ids);profiles=data||[]}
+ const byId=new Map(profiles.map(p=>[p.id,p]));
+ $("storyViewsList").innerHTML=views?.length?views.map(v=>{
+  const p=byId.get(v.viewer_id)||{};
+  return '<div class="story-viewer-row">'+avatarMarkup(p)+'<div><strong>'+escapeHTML(profileName(p))+'</strong><small>'+escapeHTML(formatTime(v.viewed_at))+'</small></div></div>';
+ }).join(""):'<p class="empty-state">لم يشاهد أحد هذه الحالة بعد.</p>';
+}
+function viewStories(userId){
   const items=state.stories.filter(x=>x.user_id===userId);
   if(!items.length)return;
   const p=userId===state.user.id?state.profile:(await supabase.from("profiles").select("full_name,username,avatar_path").eq("id",userId).maybeSingle()).data;
@@ -1129,6 +1153,12 @@ async function viewStories(userId){
     clearInterval(state.storyProgressTimer);
     const story=items[index];
     if(!story)return closeModal("storyViewerModal");
+    state.currentStoryId=story.id;
+    $("storyViewersBtn").hidden=story.user_id!==state.user.id;
+    if(story.user_id!==state.user.id){
+      const {error:viewError}=await supabase.from("lames_story_views").upsert({story_id:story.id,viewer_id:state.user.id,viewed_at:new Date().toISOString()},{onConflict:"story_id,viewer_id"});
+      if(viewError)console.warn("story view",viewError);
+    }
     progress.innerHTML=items.map((_,i)=>'<span class="story-progress-segment"><i style="width:'+(i<index?'100%':'0%')+'"></i></span>').join("");
     $("storyAuthor").textContent=profileName(p);
     $("storyCounter").textContent=(index+1)+" / "+items.length;
@@ -1850,6 +1880,7 @@ function bindEvents(){
     await createStory(file);e.target.value="";
   });
   $("closeStoryViewer").addEventListener("click",()=>closeModal("storyViewerModal"));
+  $("storyViewersBtn").addEventListener("click",showStoryViewers);
   
   $("saveMyPhoneBtn").addEventListener("click",async()=>{
     const phone=normalizePhone($("myPhoneInput").value);
