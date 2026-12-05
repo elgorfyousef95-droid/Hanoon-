@@ -977,7 +977,7 @@ async function renderMessages(){
           ${content}
           <div class="message-meta">
             <span>${formatTime(m.created_at)}${edited}</span>
-            \${mine?\`<span class="receipt \${isRead?'read':''}">\${receipt}</span>\`:""}
+            ${mine?`<span class="receipt ${isRead?'read':''}">${receipt}</span>`:""}
           </div>
         </div>
         <div class="message-reactions" id="reactions-${m.id}"></div>
@@ -1050,8 +1050,8 @@ function subscribeToConversation(){
       }
       loadConversations().catch(()=>{});
     })
-    .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:\`conversation_id=eq.\${id}\`},()=>loadReactions())
-    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversation_members",filter:\`conversation_id=eq.\${id}\`},async payload=>{
+    .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:`conversation_id=eq.${id}`},()=>loadReactions())
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversation_members",filter:`conversation_id=eq.${id}`},async payload=>{
       if(payload.new?.user_id!==state.user.id){
         state.current.otherMember=payload.new;
         const item=state.conversations.find(c=>c.id===id);
@@ -1064,7 +1064,7 @@ function subscribeToConversation(){
   if(state.presenceChannel)supabase.removeChannel(state.presenceChannel);
   if(state.other?.id){
     state.presenceChannel=supabase.channel("hanoon-presence-"+state.other.id)
-      .on("postgres_changes",{event:"*",schema:"public",table:"chat_presence",filter:\`user_id=eq.\${state.other.id}\`},()=>refreshOtherPresence())
+      .on("postgres_changes",{event:"*",schema:"public",table:"chat_presence",filter:`user_id=eq.${state.other.id}`},()=>refreshOtherPresence())
       .subscribe();
   }
   state.typingChannel=supabase.channel("hanoon-typing-"+id,{
@@ -1239,17 +1239,17 @@ async function searchMembers(){
     $("memberSearchResults").innerHTML='<p>لا يوجد حساب مرتبط بهذا الرقم، أو أن صاحبه لم يضف رقم هاتفه بعد.</p>';
     return;
   }
-  $("memberSearchResults").innerHTML=\`
+  $("memberSearchResults").innerHTML=`
     <div class="setting-row" style="margin-bottom:8px">
       <div style="display:flex;align-items:center;gap:9px;min-width:0">
-        \${avatarMarkup(p)}
+        ${avatarMarkup(p)}
         <div style="min-width:0">
-          <strong style="font-size:11px">\${escapeHTML(profileName(p))} \${verifiedMark(p)}</strong>
-          <small>@\${escapeHTML(p.username||"")}</small>
+          <strong style="font-size:11px">${escapeHTML(profileName(p))} ${verifiedMark(p)}</strong>
+          <small>@${escapeHTML(p.username||"")}</small>
         </div>
       </div>
-      <button class="primary-btn" data-open-member="\${p.id}" style="padding:8px 11px">مراسلة</button>
-    </div>\`;
+      <button class="primary-btn" data-open-member="${p.id}" style="padding:8px 11px">مراسلة</button>
+    </div>`;
   $("memberSearchResults").querySelector("[data-open-member]")?.addEventListener("click",()=>openDirectChat(p.id));
 }
 
