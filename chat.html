@@ -199,6 +199,7 @@ body:after{
   font-size:12px;font-weight:900;
 }
 .conversation-time{flex:none;font-size:9px;color:#88869f}
+.conversation-preview.typing{color:#67e4bd;font-weight:800}
 .conversation-preview{
   margin-top:5px;
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -981,6 +982,9 @@ const state = {
   mediaRecorder:null,
   recordedChunks:[],
   typingTimer:null,
+  typingListChannels:new Map(),
+  typingConversations:new Set(),
+  typingExpiryTimers:new Map(),
   replyTo:null,
   selectedMessage:null,
   filter:"all",
@@ -1312,7 +1316,31 @@ async function loadConversations(){
     ).length;
     return {...c,own,otherMember,otherProfile,lastMessage,unread};
   });
+  subscribeToListTyping();
   renderConversationList();
+}
+
+function subscribeToListTyping(){
+ const activeIds=new Set(state.conversations.map(c=>c.id));
+ for(const [id,channel] of state.typingListChannels){
+  if(!activeIds.has(id)){supabase.removeChannel(channel);state.typingListChannels.delete(id);state.typingConversations.delete(id)}
+ }
+ for(const id of activeIds){
+  if(state.typingListChannels.has(id))continue;
+  const channel=supabase.channel("hanoon-typing-"+id);
+  channel.on("broadcast",{event:"typing"},payload=>{
+   if(payload.payload?.user_id===state.user.id)return;
+   if(payload.payload?.typing){
+    state.typingConversations.add(id);
+    clearTimeout(state.typingExpiryTimers.get(id));
+    state.typingExpiryTimers.set(id,setTimeout(()=>{state.typingConversations.delete(id);renderConversationList()},3500));
+   }else{
+    state.typingConversations.delete(id);clearTimeout(state.typingExpiryTimers.get(id));
+   }
+   renderConversationList();
+  }).subscribe();
+  state.typingListChannels.set(id,channel);
+ }
 }
 
 function renderConversationList(){
@@ -1342,7 +1370,7 @@ function renderConversationList(){
   $("conversationList").innerHTML=items.map(c=>{
     const p=c.otherProfile||{};
     const name=c.conversation_type==="group"?(c.title||"مجموعة"):profileName(p);
-    const preview=c.lastMessage
+    const preview=state.typingConversations.has(c.id)?"يكتب الآن...":c.lastMessage
       ? (c.lastMessage.deleted_at?"تم حذف الرسالة":
         c.lastMessage.message_type==="image"?"📷 صورة":
         c.lastMessage.message_type==="video"?"فيديو":
