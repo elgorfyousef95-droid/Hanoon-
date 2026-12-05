@@ -1127,7 +1127,7 @@ async function createStory(file){
   if(!state.user)return;
   const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":null;
   if(!type){toast("اختر صورة أو فيديو");return}
-  if(file.size>50*1024*1024){toast("الحد الأقصى للحالة 50 ميجابايت");return}
+  if(file.size>100*1024*1024){toast("الحد الأقصى للحالة 100 ميجابايت");return}
   const ext=(file.name.split(".").pop()||"bin").replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";
   const path=state.user.id+"/"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await supabase.storage.from("lames-stories").upload(path,file,{contentType:file.type,upsert:false});
@@ -1630,7 +1630,7 @@ async function toggleVoiceRecording(){
 
 async function sendAttachment(file){
   if(!file||!state.current)return;
-  if(file.size>50*1024*1024){toast("الحد الأقصى للملف 50 ميجابايت");return}
+  if(file.size>100*1024*1024){toast("الحد الأقصى للملف 100 ميجابايت");return}
   const ext=(file.name.split(".").pop()||"bin").replace(/[^a-zA-Z0-9]/g,"").slice(0,10);
   const path=`${state.current.id}/${state.user.id}/${crypto.randomUUID()}.${ext}`;
   toast("جارٍ رفع الملف...");
