@@ -1011,7 +1011,7 @@ function avatarMarkup(profile,sizeClass="avatar"){
   return `<div class="${sizeClass} avatar-fallback">${escapeHTML(name.slice(0,1)||"؟")}</div>`;
 }
 function profileName(profile){
-  return profile?.full_name||profile?.username||"عضو Lames";
+  return profile?.display_name||profile?.full_name||profile?.username||"عضو Lames";
 }
 function normalizePhone(value){
   const raw=String(value||"").trim();
@@ -1238,6 +1238,11 @@ async function loadConversations(){
     if(error)throw error;
     profiles=data||[];
   }
+  const {data:savedContacts,error:contactsError}=await supabase.from("lames_contacts")
+    .select("contact_user_id,display_name").eq("owner_id",state.user.id);
+  if(contactsError)throw contactsError;
+  const contactNames=new Map((savedContacts||[]).map(x=>[x.contact_user_id,x.display_name]));
+  profiles=profiles.map(p=>({...p,display_name:contactNames.get(p.id)||""}));
 
   const {data:recentMessages,error:msgError}=await supabase
     .from("messages")
@@ -1694,7 +1699,7 @@ async function findAndAddContact(){
  const raw=$("plusContactPhone").value.trim();
  const displayName=$("plusContactName").value.trim();
  const phone=normalizePhone(raw);
- if(!/^\\+20[0-9]{10}$/.test(phone)){toast("اكتب رقم موبايل مصري صحيحًا مثل 01012345678");return}
+ if(!/^\+20[0-9]{10}$/.test(phone)){toast("اكتب رقم موبايل مصري صحيحًا مثل 01012345678");return}
  $("plusFindContact").disabled=true;
  $("plusContactResult").textContent="جارٍ البحث عن الحساب...";
  try{
@@ -1707,8 +1712,15 @@ async function findAndAddContact(){
   if(saveError)throw saveError;
   $("plusContactResult").innerHTML='<div class="setting-row"><div style="display:flex;align-items:center;gap:10px">'+avatarMarkup(p)+'<div><strong>'+escapeHTML(label)+'</strong><small style="display:block;color:#9fb4c5">@'+escapeHTML(p.username||"Lames")+'</small></div></div><span class="verified">✓</span></div><p>تم حفظ جهة الاتصال بالاسم اللي اخترته.</p><button class="primary-btn" id="startContactChat" style="width:100%;margin-top:10px">فتح المحادثة</button>';
   $("startContactChat").addEventListener("click",async()=>{
-   const {error:followError}=await supabase.from("follows").upsert({follower_id:state.user.id,following_id:p.id},{onConflict:"follower_id,following_id"});
-   if(followError){toast("تم حفظ جهة الاتصال. المراسلة المباشرة تتطلب قبول طلب المتابعة إذا كان الحساب خاصًا.");return}
+   const {data:privacy,error:privacyError}=await supabase.from("profiles").select("is_private").eq("id",p.id).maybeSingle();
+   if(privacyError){toast("تعذر التحقق من خصوصية الحساب");return}
+   if(privacy?.is_private){
+    const {error:requestError}=await supabase.from("follow_requests").insert({sender_id:state.user.id,receiver_id:p.id,status:"pending"});
+    if(requestError&&requestError.code!=="23505"){toast("تعذر إرسال طلب المتابعة");return}
+    toast("تم إرسال طلب المتابعة. ستتمكن من المراسلة بعد قبوله.");return;
+   }
+   const {error:followError}=await supabase.from("follows").insert({follower_id:state.user.id,following_id:p.id});
+   if(followError&&followError.code!=="23505"){toast("تعذر إضافة الصديق للمراسلة");return}
    await openDirectChat(p.id);
   });
  }catch(error){console.error("add contact",error);$("plusContactResult").textContent=error.message||"تعذر إضافة جهة الاتصال الآن."}
