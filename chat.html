@@ -1038,7 +1038,7 @@ async function loadStories(){
   await renderStories();
 }
 async function renderStories(){
-  const rail=$("storyRail");
+  const rail=$("updatesStoryRail");
   if(!rail)return;
   const groups=new Map();
   for(const story of state.stories){
@@ -1056,7 +1056,7 @@ async function renderStories(){
   const ownProfile=state.profile||{};
   const ownUrl=avatarUrl(ownProfile.avatar_path);
   rail.innerHTML=`
-    <button class="story-card" id="addStoryBtn">
+    <button class="story-card" id="updatesAddStory">
       <span class="story-ring">${ownUrl?'<img src="'+escapeHTML(ownUrl)+'" alt="">':'<span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'}<i class="story-add">+</i></span>
       <small>حالتي</small>
     </button>`+
@@ -1069,7 +1069,7 @@ async function renderStories(){
         <small>${escapeHTML(name)}</small>
       </button>`;
     }).join("");
-  $("addStoryBtn").addEventListener("click",()=>{
+  $("updatesAddStory").addEventListener("click",()=>{
     if(own.length)viewStories(state.user.id);
     else $("storyFileInput").click();
   });
@@ -1726,16 +1726,21 @@ let qrStream=null,qrFrame=null;
 async function startQrScan(){if(!("BarcodeDetector" in window)){toast("مسح QR غير مدعوم في هذا المتصفح");return}try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("qrScannerVideo").srcObject=qrStream;await $("qrScannerVideo").play();showModal("scanQrModal");const detector=new BarcodeDetector({formats:["qr_code"]});const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect($("qrScannerVideo"));const value=codes[0]?.rawValue||"";if(value.startsWith("LAMES:USER:")){const id=value.slice(11);stopQrScan();closeModal("scanQrModal");if(id===state.user.id){toast("هذا رمز حسابك");return}await openDirectChat(id)}}catch(e){}if(qrStream)qrFrame=requestAnimationFrame(scan)};scan()}catch(e){toast("اسمح باستخدام الكاميرا لمسح رمز QR")}}
 function stopQrScan(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;if($("qrScannerVideo"))$("qrScannerVideo").srcObject=null}
 function bindEvents(){
-  $("newChatBtn").addEventListener("click",()=>showModal("newChatModal"));
-  $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
-  $("updatesNavBtn").addEventListener("click",()=>{setBottomTab("updatesNavBtn");$("storyRail").scrollIntoView({behavior:"smooth",block:"center"})});
-  $("chatsNavBtn").addEventListener("click",()=>{setBottomTab("chatsNavBtn");$("chatTabs").querySelector('[data-filter="all"]').click()});
-  $("groupsNavBtn").addEventListener("click",()=>{setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
-  $("callsNavBtn").addEventListener("click",()=>{setBottomTab("callsNavBtn");toast("سجل المكالمات سيظهر بعد ربط خدمة المكالمات الحقيقية")});
-  $("floatingNewChat").addEventListener("click",()=>showModal("newChatModal"));
-  $("newContactBtn").addEventListener("click",()=>showModal("newChatModal"));
-  $("metaAiBtn").addEventListener("click",()=>showModal("aiInfoModal"));
-  $("myQrBtn").addEventListener("click",openMyQr);
+  $("openPlusPage").addEventListener("click",()=>openPage("plusActionsPage"));
+  $("floatingNewChat").addEventListener("click",()=>openPage("plusActionsPage"));
+  $("lamesAiBtn").addEventListener("click",()=>openPage("lamesAiPage"));
+  $("updatesNavBtn").addEventListener("click",()=>{setBottomTab("updatesNavBtn");openPage("updatesPage")});
+  $("chatsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("chatsNavBtn");$("chatTabs").querySelector('[data-filter="all"]').click()});
+  $("groupsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
+  $("callsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("callsNavBtn");toast("سجل المكالمات الحقيقي لم يُربط بعد")});
+  document.querySelectorAll("[data-page-back]").forEach(btn=>btn.addEventListener("click",closePages));
+  $("updatesAddStory").addEventListener("click",()=> $("storyFileInput").click());
+  $("plusNewChat").addEventListener("click",()=>{closePages();showModal("newChatModal")});
+  $("plusNewContact").addEventListener("click",()=>{closePages();showModal("newChatModal")});
+  $("plusNewGroup").addEventListener("click",()=>{closePages();toast("إنشاء المجموعات يحتاج شاشة اختيار الأعضاء وربط صلاحيات المجموعة")});
+  $("plusMyQr").addEventListener("click",()=>{closePages();openMyQr()});
+  $("plusScanQr").addEventListener("click",()=>{closePages();startQrScan()});
+  $("plusPhone").addEventListener("click",()=>{closePages();showModal("phoneSettingsModal")});
   $("downloadQrBtn").addEventListener("click",downloadMyQr);
   $("scanQrBtn").addEventListener("click",startQrScan);
   $("stopQrScanBtn").addEventListener("click",stopQrScan);
@@ -1744,7 +1749,7 @@ function bindEvents(){
     await createStory(file);e.target.value="";
   });
   $("closeStoryViewer").addEventListener("click",()=>closeModal("storyViewerModal"));
-  $("myPhoneBtn").addEventListener("click",()=>showModal("phoneSettingsModal"));
+  
   $("saveMyPhoneBtn").addEventListener("click",async()=>{
     const phone=normalizePhone($("myPhoneInput").value);
     if(!/^\+[1-9][0-9]{7,14}$/.test(phone)){toast("اكتب رقم هاتف صحيحًا مع مفتاح الدولة");return}
@@ -1822,7 +1827,7 @@ function bindEvents(){
   $("profileBtn").addEventListener("click",()=>{
     if(state.other?.id)location.href=`member.html?id=${encodeURIComponent(state.other.id)}`;
   });
-  $("backToList").addEventListener("click",()=>document.body.classList.remove("chat-open"));
+  $("backToList").addEventListener("click",()=>{document.body.classList.remove("chat-open");closePages()});
   $("cancelReply").addEventListener("click",()=>{state.replyTo=null;$("replyBar").hidden=true});
   $("reactionChoices").querySelectorAll("[data-reaction]").forEach(btn=>{
     btn.addEventListener("click",()=>addReaction(btn.dataset.reaction));
