@@ -609,7 +609,13 @@ body.chat-open .main{display:flex}
             <button class="icon-btn" id="attachBtn" title="إرفاق ملف">
               <svg viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>
             </button>
-            <button class="icon-btn" id="emojiBtn" title="تفاعل سريع">
+            <button class="icon-btn" id="cameraChatBtn" title="التقاط صورة">
+              <svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </button>
+            <button class="icon-btn" id="voiceRecordBtn" title="تسجيل رسالة صوتية">
+              <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+            </button>
+            <button class="icon-btn" id="emojiBtn" title="إدراج رمز">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.3 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
             </button>
           </div>
@@ -619,6 +625,7 @@ body.chat-open .main{display:flex}
           </button>
         </div>
         <input type="file" id="fileInput" hidden accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip">
+        <input type="file" id="cameraChatInput" hidden accept="image/*" capture="environment">
       </div>
     </section>
   </main>
@@ -745,6 +752,8 @@ const state = {
   presenceChannel:null,
   storiesChannel:null,
   stories:[],
+  mediaRecorder:null,
+  recordedChunks:[],
   typingTimer:null,
   replyTo:null,
   selectedMessage:null,
@@ -1277,6 +1286,47 @@ async function sendMessage(){
   if(state.typingChannel)state.typingChannel.send({type:"broadcast",event:"typing",payload:{user_id:state.user.id,typing:false}});
 }
 
+
+async function toggleVoiceRecording(){
+  const button=$("voiceRecordBtn");
+  if(state.mediaRecorder?.state==="recording"){
+    state.mediaRecorder.stop();
+    button.style.color="";
+    button.title="تسجيل رسالة صوتية";
+    toast("جارٍ تجهيز الرسالة الصوتية...");
+    return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+    toast("تسجيل الصوت غير مدعوم في هذا المتصفح");
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4"].find(x=>MediaRecorder.isTypeSupported(x));
+    const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+    state.recordedChunks=[];
+    state.mediaRecorder=recorder;
+    recorder.ondataavailable=e=>{if(e.data?.size)state.recordedChunks.push(e.data)};
+    recorder.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(state.recordedChunks,{type:recorder.mimeType||"audio/webm"});
+      state.mediaRecorder=null;
+      if(blob.size){
+        const ext=blob.type.includes("mp4")?"m4a":"webm";
+        const file=new File([blob],"voice-message."+ext,{type:blob.type});
+        await sendAttachment(file);
+      }
+    };
+    recorder.start();
+    button.style.color="#ff8299";
+    button.title="اضغط لإيقاف التسجيل";
+    toast("جاري تسجيل رسالتك الصوتية. اضغط الميكروفون للإرسال.");
+  }catch(error){
+    console.warn("voice recording",error);
+    toast("اسمح باستخدام الميكروفون لتسجيل رسالة صوتية");
+  }
+}
+
 async function sendAttachment(file){
   if(!file||!state.current)return;
   if(file.size>50*1024*1024){toast("الحد الأقصى للملف 50 ميجابايت");return}
@@ -1497,6 +1547,11 @@ function bindEvents(){
     if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}
   });
   $("attachBtn").addEventListener("click",()=>$("fileInput").click());
+  $("cameraChatBtn").addEventListener("click",()=>$("cameraChatInput").click());
+  $("cameraChatInput").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(file)await sendAttachment(file);e.target.value="";
+  });
+  $("voiceRecordBtn").addEventListener("click",toggleVoiceRecording);
   $("fileInput").addEventListener("change",async e=>{
     const file=e.target.files?.[0];
     if(file)await sendAttachment(file);
