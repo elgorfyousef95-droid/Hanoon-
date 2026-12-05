@@ -493,6 +493,9 @@ const state = {
   query:""
 };
 
+const READY_GAME_FILES = new Set(["domino","ludo","tic-tac-toe","2048","memory-match"]);
+function isGameFileReady(game){return game.is_active === true && READY_GAME_FILES.has(game.slug);}
+
 /* صورة منفصلة لكل لعبة */
 const GAME_COVERS = {
   "ludo":"https://www.abeectoys.com/cdn/shop/files/AMZ-1246-Image-6_700x700.jpg?v=1686926255",
@@ -692,7 +695,7 @@ function showEmpty(title,description,retry=false){
 
 function getFilteredGames(){
   return state.games.filter(game=>{
-    const ready = game.is_active === true;
+    const ready = isGameFileReady(game);
 
     if(state.filter === "ready" && !ready) return false;
     if(state.filter === "coming" && ready) return false;
@@ -733,7 +736,9 @@ function renderGames(){
     const GAME_ROUTES = {
       "domino": "games/domino.html",
       "tic-tac-toe": "games/tic-tac-toe.html",
-      "ludo": "games/ludo.html"
+      "ludo": "games/ludo.html",
+      "2048": "games/2048.html",
+      "memory-match": "games/memory-match.html"
     };
 
     const target = GAME_ROUTES[game.slug]
