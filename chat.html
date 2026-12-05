@@ -1452,6 +1452,10 @@ async function renderMessages(){
   const box=$("messages");
   const nearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;
   const list=state.messages;
+  const mediaUrls=new Map();
+  await Promise.all(list.filter(m=>m.attachment_path&&!m.deleted_at).map(async m=>{
+    try{mediaUrls.set(m.id,await signedMediaUrl(m.attachment_path))}catch{mediaUrls.set(m.id,"")}
+  }));
   let html="",lastDay="";
   for(const m of list){
     const day=formatDay(m.created_at);
@@ -1466,7 +1470,7 @@ async function renderMessages(){
       }
       if(m.attachment_path){
         try{
-          const url=await signedMediaUrl(m.attachment_path);
+          const url=mediaUrls.get(m.id)||"";if(!url)throw new Error("media unavailable");
           if(m.message_type==="image")content+=`<a href="${escapeHTML(url)}" target="_blank" rel="noopener"><img class="message-media" src="${escapeHTML(url)}" loading="lazy" alt="صورة"></a>`;
           else if(m.message_type==="video")content+=`<video class="message-media" src="${escapeHTML(url)}" controls playsinline preload="metadata"></video>`;
           else if(m.message_type==="audio")content+=`<audio src="${escapeHTML(url)}" controls style="max-width:250px"></audio>`;
