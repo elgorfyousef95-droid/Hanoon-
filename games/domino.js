@@ -30,7 +30,13 @@ const state = {
   round: 1,
   roundPasses: 0,
   scores: [],
-  lastMessage: ""
+  lastMessage: "",
+  onlineMatchId: null,
+  onlineUserId: null,
+  onlineCurrentTurnUserId: null,
+  onlinePollingTimer: null,
+  onlineRefreshing: false,
+  onlineStarting: false
 };
 
 const PIP_POSITIONS = {
@@ -500,6 +506,12 @@ function advanceTurn() {
 }
 
 function playTile(playerIndex, tileId, side) {
+  if (state.playType === "online") {
+    if (!state.started || state.finished || state.busy) return false;
+    playOnlineTile(tileId, side);
+    return true;
+  }
+
   if (
     !state.started ||
     state.finished ||
@@ -561,6 +573,11 @@ function playTile(playerIndex, tileId, side) {
 ========================================= */
 
 function drawTile() {
+  if (state.playType === "online") {
+    playOnlineAction("draw_world_domino_tile", { p_match_id: state.onlineMatchId });
+    return;
+  }
+
   if (
     state.finished ||
     state.busy ||
@@ -616,6 +633,11 @@ function drawTile() {
 }
 
 function passTurn() {
+  if (state.playType === "online") {
+    playOnlineAction("pass_world_domino_turn", { p_match_id: state.onlineMatchId });
+    return;
+  }
+
   if (
     state.finished ||
     state.busy ||
@@ -1045,7 +1067,9 @@ function renderSeat(index, position) {
   }
 
   const player = state.players[index];
-  const active = index === state.currentTurn;
+  const active = state.playType === "online"
+    ? player.userId === state.onlineCurrentTurnUserId
+    : index === state.currentTurn;
 
   element.classList.remove("hidden");
   element.classList.toggle("current", active);
@@ -1216,7 +1240,8 @@ function renderControls() {
   const disabled =
     state.finished ||
     state.busy ||
-    !humanTurn;
+    !humanTurn ||
+    (state.playType === "online" && state.onlineCurrentTurnUserId !== state.onlineUserId);
 
   if (leftButton) {
     leftButton.disabled =
@@ -1287,14 +1312,287 @@ function renderAll() {
 ========================================= */
 
 function startGame() {
+  state.variant =
+    document.querySelector(
+      "#variantOptions .active"
+    )?.dataset.value || "draw";
+
+  state.playersCount = Number(
+    document.querySelector(
+      "#playerOptions .active"
+    )?.dataset.value || 2
+  );
+
+  state.playType =
+    document.querySelector(
+      "#playTypeOptions .active"
+    )?.dataset.value || "ai";
+
   if (state.playType === "online") {
-    toast(
-      "اللعب الأونلاين لم يُربط بعد. اختر اللعب المحلي أو الكمبيوتر."
-    );
+    startOnlineDomino();
     return;
   }
 
-  state.variant =
+  state.aiLevel = $("aiLevel")?.value || "medium";
+
+  const selectedScore = Number(
+    $("targetScore")?.value || 200
+  );
+
+  const customScore = Number(
+    $("customScore")?.value || 0
+  );
+
+  state.targetScore =
+    customScore >= 50 && customScore <= 1000
+      ? customScore
+      : selectedScore;
+
+  state.round = 1;
+  state.scores = Array(state.playersCount).fill(0);
+
+  createPlayers();
+  dealRound();
+
+  state.started = true;
+  state.finished = false;
+
+  const setup = $("setupScreen");
+  const game = $("gameScreen");
+
+  if (setup) setup.style.display = "none";
+  if (game) game.style.display = "block";
+
+  const oldButton = $("nextRoundButton");
+  if (oldButton) oldButton.remove();
+
+  setStatus(
+    `بدأت المباراة. الدور الأول: ${state.players[state.currentTurn].name}`,
+    getDistributionDescription()
+  );
+
+  renderAll();
+
+  if (
+    state.playType === "ai" &&
+    !state.players[state.currentTurn].isHuman
+  ) {
+    scheduleAI();
+  }
+}
+
+async function startOnlineDomino() {
+  if (state.onlineStarting) return;
+  state.onlineStarting = true;
+
+  if (state.playersCount !== 2) {
+    toast("المطابقة الأونلاين متاحة حاليًا لدومينو لاعبين فقط. اختر لاعبين اثنين.");
+    state.onlineStarting = false;
+    return;
+  }
+
+  state.playType = "online";
+  state.variant = "draw";
+  state.playersCount = 2;
+  state.onlineMatchId = null;
+  state.onlineCurrentTurnUserId = null;
+
+  const setup = $("setupScreen");
+  const game = $("gameScreen");
+  if (setup) setup.style.display = "none";
+  if (game) game.style.display = "block";
+
+  setStatus("جارٍ الاتصال بساحة MAS...", "نبحث عن لاعب آخر ونجهّز الطاولة.");
+
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!userData?.user) throw new Error("سجّل الدخول أولًا للعب أونلاين.");
+
+    state.onlineUserId = userData.user.id;
+
+    const { data: joined, error: joinError } = await supabase.rpc(
+      "join_world_game_matchmaking",
+      { p_game_slug: "domino" }
+    );
+    if (joinError) throw joinError;
+
+    let matchId = joined?.match_id || null;
+
+    if (!matchId && joined?.status === "waiting") {
+      setStatus("نبحث عن خصم...", "اترك الصفحة مفتوحة؛ ستبدأ المباراة تلقائيًا عند العثور على لاعب.");
+      for (let attempt = 0; attempt < 90 && !matchId; attempt++) {
+        await delay(1500);
+        const { data: statusData, error: statusError } = await supabase.rpc(
+          "get_world_game_matchmaking_status"
+        );
+        if (statusError) throw statusError;
+
+        if (statusData?.match_id && ["matched", "playing"].includes(statusData.status)) {
+          matchId = statusData.match_id;
+          break;
+        }
+        if (statusData?.status === "not_found") {
+          throw new Error("انتهى طلب البحث عن خصم. حاول مرة أخرى.");
+        }
+      }
+    }
+
+    if (!matchId) throw new Error("لم نعثر على لاعب خلال المهلة المحددة.");
+
+    state.onlineMatchId = matchId;
+
+    const { error: initError } = await supabase.rpc(
+      "initialize_world_domino_match",
+      { p_match_id: matchId }
+    );
+
+    if (initError && !/already initialized/i.test(initError.message || "")) {
+      const { data: existingSnapshot, error: snapshotError } = await supabase.rpc(
+        "get_world_domino_match_snapshot",
+        { p_match_id: matchId }
+      );
+      if (snapshotError || !existingSnapshot?.match_id) throw initError;
+    }
+
+    await refreshOnlineDominoSnapshot(false);
+
+    if (state.onlinePollingTimer) clearInterval(state.onlinePollingTimer);
+    state.onlinePollingTimer = window.setInterval(() => {
+      refreshOnlineDominoSnapshot(true);
+    }, 1800);
+
+  } catch (error) {
+    console.error("MAS online domino:", error);
+    toast(error.message || "تعذر بدء مباراة أونلاين.");
+    await supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
+    returnToSetup();
+  } finally {
+    state.onlineStarting = false;
+  }
+}
+
+async function refreshOnlineDominoSnapshot(silent = true) {
+  if (!state.onlineMatchId || state.onlineRefreshing || state.busy) return;
+  state.onlineRefreshing = true;
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "get_world_domino_match_snapshot",
+      { p_match_id: state.onlineMatchId }
+    );
+    if (error) throw error;
+
+    const participants = Array.isArray(data?.players) ? data.players : [];
+    const me = participants.find(player => player.user_id === state.onlineUserId);
+    const opponent = participants.find(player => player.user_id !== state.onlineUserId);
+    if (!me || !opponent) throw new Error("بيانات لاعبي المباراة غير مكتملة.");
+
+    const ownTiles = (data.your_tiles || []).map(tile => ({
+      id: String(tile.id),
+      a: Number(tile.a),
+      b: Number(tile.b)
+    }));
+
+    state.players = [
+      {
+        id: 0,
+        userId: me.user_id,
+        name: "أنت",
+        hand: ownTiles,
+        score: Number(me.score || 0),
+        isHuman: true
+      },
+      {
+        id: 1,
+        userId: opponent.user_id,
+        name: opponent.name || "الخصم",
+        hand: Array.from({ length: Number(opponent.hand_count || 0) }, (_, i) => ({
+          id: `hidden-${i}`, a: 0, b: 0
+        })),
+        score: Number(opponent.score || 0),
+        isHuman: false
+      }
+    ];
+
+    state.board = (data.board || []).map(tile => ({
+      tileId: String(tile.id || ""),
+      left: Number(tile.left),
+      right: Number(tile.right)
+    }));
+
+    state.boneyard = Array.from(
+      { length: Number(data.boneyard_count || 0) },
+      (_, i) => ({ id: `server-draw-${i}` })
+    );
+
+    state.onlineCurrentTurnUserId = data.current_turn_user_id || null;
+    state.currentTurn = 0;
+    state.round = 1;
+    state.roundPasses = 0;
+    state.finished = data.status !== "playing";
+    state.busy = false;
+
+    if (!ownTiles.some(tile => tile.id === state.selectedTile)) {
+      state.selectedTile = null;
+    }
+
+    renderAll();
+
+    if (state.finished) {
+      if (state.onlinePollingTimer) {
+        clearInterval(state.onlinePollingTimer);
+        state.onlinePollingTimer = null;
+      }
+      const won = data.winner_user_id === state.onlineUserId;
+      setStatus(
+        won ? "مبروك! أنت الفائز." : data.winner_user_id ? "انتهت المباراة لصالح خصمك." : "انتهت المباراة بالتعادل.",
+        "تم حفظ نتيجة المباراة على خادم MAS."
+      );
+    } else if (state.onlineCurrentTurnUserId === state.onlineUserId) {
+      setStatus("دورك الآن", `لديك ${ownTiles.length} قطعة. اختر حركة قانونية.`);
+    } else {
+      setStatus(`الدور الآن: ${opponent.name || "الخصم"}`, "ننتظر حركة اللاعب الآخر...");
+    }
+  } catch (error) {
+    if (!silent) toast(error.message || "تعذر تحديث حالة المباراة.");
+    else console.warn("MAS domino sync:", error.message);
+  } finally {
+    state.onlineRefreshing = false;
+  }
+}
+
+async function playOnlineTile(tileId, side) {
+  await playOnlineAction("play_world_domino_tile", {
+    p_match_id: state.onlineMatchId,
+    p_tile_id: tileId,
+    p_side: side
+  });
+}
+
+async function playOnlineAction(functionName, args) {
+  if (!state.onlineMatchId || state.busy || state.finished) return;
+  if (state.onlineCurrentTurnUserId !== state.onlineUserId) {
+    toast("ليس دورك الآن.");
+    return;
+  }
+
+  state.busy = true;
+  renderControls();
+
+  try {
+    const { error } = await supabase.rpc(functionName, args);
+    if (error) throw error;
+    state.busy = false;
+    await refreshOnlineDominoSnapshot(false);
+  } catch (error) {
+    state.busy = false;
+    renderControls();
+    toast(error.message || "تعذر تنفيذ الحركة.");
+  }
+}
+
+
     document.querySelector(
       "#variantOptions .active"
     )?.dataset.value || "draw";
@@ -1364,6 +1662,28 @@ function startGame() {
 }
 
 function returnToSetup() {
+  if (state.onlinePollingTimer) {
+    clearInterval(state.onlinePollingTimer);
+    state.onlinePollingTimer = null;
+  }
+
+  if (state.playType === "online" && state.onlineMatchId && !state.finished) {
+    supabase.rpc("leave_world_domino_match", {
+      p_match_id: state.onlineMatchId
+    }).catch(error => console.warn("MAS domino leave:", error.message));
+  } else if (state.playType === "online" && !state.onlineMatchId) {
+    supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
+  }
+
+  state.onlineMatchId = null;
+  state.onlineUserId = null;
+  state.onlineCurrentTurnUserId = null;
+  state.onlineRefreshing = false;
+  state.players = [];
+  state.board = [];
+  state.boneyard = [];
+  state.selectedTile = null;
+  state.playType = "ai";
   state.started = false;
   state.finished = false;
   state.busy = false;
