@@ -2,7 +2,7 @@
 import { supabase } from "./supabase.js";
 
 /* =========================================
-   HANOON WORLD — APPLICATION CORE
+   MAS — APPLICATION CORE
    Startup / Authentication / Profile / Pages
 ========================================= */
 
@@ -258,7 +258,7 @@ function setAuthMode(mode) {
   $("#register-fields")?.classList.toggle("hidden", mode !== "register");
 
   $("#auth-title").textContent =
-    mode === "login" ? "مرحبًا بعودتك" : "انضم إلى HANOON WORLD";
+    mode === "login" ? "مرحبًا بعودتك" : "انضم إلى MAS";
 
   $("#auth-subtitle").textContent =
     mode === "login"
@@ -339,7 +339,7 @@ $("#auth-form")?.addEventListener("submit", async event => {
     toast(t("loginSuccess"), "success");
 
   } catch (error) {
-    console.error("HANOON login:", error);
+    console.error("MAS login:", error);
     message.textContent = error.message || t("authError");
 
   } finally {
@@ -585,7 +585,7 @@ $("#register-finish")?.addEventListener("click", async () => {
     toast(t("registerSuccess"), "success");
 
   } catch (error) {
-    console.error("HANOON registration:", error);
+    console.error("MAS registration:", error);
 
     showAuthMessage(
       error.message || t("authError")
@@ -644,7 +644,7 @@ async function loadProfile() {
   const displayName =
     data.full_name ||
     data.username ||
-    "HANOON Member";
+    "MAS Member";
 
   const memberCode = data.member_code || "—";
   const avatarURL = getAvatarURL(data);
@@ -686,7 +686,7 @@ function renderProfile(profile, avatarURL) {
   wrapper.className = "content-panel profile-card";
 
   const heading = document.createElement("h2");
-  heading.textContent = profile.full_name || profile.username || "HANOON";
+  heading.textContent = profile.full_name || profile.username || "MAS";
 
   const username = document.createElement("p");
   username.textContent = profile.username ? `@${profile.username}` : "";
@@ -950,7 +950,7 @@ function showPage(pageName) {
   const target = $(`#page-${pageName}`);
 
   if (!target) {
-    console.warn("HANOON page not found:", pageName);
+    console.warn("MAS page not found:", pageName);
     return;
   }
 
@@ -1243,7 +1243,7 @@ async function initializeHanoon() {
     }
 
   } catch (error) {
-    console.error("HANOON initialization:", error);
+    console.error("MAS initialization:", error);
     showAuthentication();
   }
 }
