@@ -862,11 +862,17 @@ rollDice=function(){
  if(ludoRoom){if(ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");oldRollDice();const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g);return}
  oldRollDice();
 };
+const oldNextTurn=nextTurn;
+nextTurn=function(){
+ oldNextTurn();
+ if(ludoRoom){const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g)}
+};
 const oldChoosePiece=choosePiece;
 choosePiece=function(pi,pc){
  if(ludoRoom&&ludoRoster[state.turn]?.user_id!==ludoUser.id)return;
+ const previousTurn=state.turn;
  oldChoosePiece(pi,pc);
- if(ludoRoom){const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g)}
+ if(ludoRoom&&state.turn===previousTurn){const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g)}
 };
 ludoDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.href="../index.html"});
 ludoInit();
