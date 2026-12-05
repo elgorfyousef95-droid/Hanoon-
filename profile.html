@@ -897,9 +897,8 @@ async function loadCounts(userId) {
 
   setText("followingCount", number(following));
   setText("giftsCount", number(gifts));
-  const founderVip = state.profile?.member_code === "MAS-E09C2EDC05" && state.profile?.is_vip === true;
-  setText("coinsCount", founderVip ? "∞" : number(wallet?.coins || 0));
-  setText("gemsCount", founderVip ? "∞" : number(wallet?.gems || 0));
+  setText("coinsCount", number(wallet?.coins || 0));
+  setText("gemsCount", number(wallet?.gems || 0));
 
   const leaderboard = leaderboardResult?.data || [];
   const myRank = leaderboard.find(row => row.member_id === userId);
