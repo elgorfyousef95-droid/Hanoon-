@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<title>إضافة رقم الهاتف | Lames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Cairo,sans-serif;color:#f5f8ff}
+body{min-height:100dvh;display:grid;place-items:center;padding:22px;background:linear-gradient(180deg,#071321d9,#071321ed),url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2200&q=90") center/cover fixed}
+.card{width:min(470px,100%);padding:28px 24px;border:1px solid #c5e6ff28;border-radius:27px;background:#0b1b2bdc;box-shadow:0 24px 80px #0008;backdrop-filter:blur(18px)}
+.logo{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;margin-bottom:20px;background:linear-gradient(145deg,#67e4d2,#8c75ff);color:#071b2a;font-size:28px;font-weight:900}
+h1{font-size:22px;margin:0 0 8px}p{font-size:12px;line-height:2;color:#aebfd0;margin:0 0 22px}
+label{display:block;font-size:12px;font-weight:800;margin:0 0 8px}
+.phone-row{display:flex;gap:9px;direction:ltr}.country{width:95px;flex:none;border:1px solid #c5e6ff26;border-radius:13px;background:#061522;color:white;padding:13px 9px;font:700 13px Cairo}
+input{min-width:0;flex:1;border:1px solid #c5e6ff26;border-radius:13px;background:#061522;color:white;padding:13px 14px;font:700 15px Cairo;outline:none}
+input:focus{border-color:#69ddce;box-shadow:0 0 0 3px #69ddce20}
+.hint{font-size:10px;color:#8fa6b8;margin-top:9px;line-height:1.8}
+button{width:100%;border:0;border-radius:14px;padding:14px;margin-top:21px;background:linear-gradient(110deg,#67e0d0,#9b8aff);color:#071a29;font:900 14px Cairo}
+button:disabled{opacity:.55}
+.message{display:none;margin-top:14px;padding:12px;border-radius:12px;font-size:11px;line-height:1.8;background:#ff69751c;color:#ffc6cc;border:1px solid #ff69753d}.message.show{display:block}.message.success{background:#54d6a21a;color:#b8f3d7;border-color:#54d6a244}
+.privacy{margin-top:17px;padding-top:14px;border-top:1px solid #c5e6ff18;font-size:10px;line-height:1.9;color:#8298aa}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="logo">L</div>
+<h1>خلّي أصحابك يلاقوك على Lames</h1>
+<p>نحتاج رقم هاتفك لإكمال إعداد حسابك. تقدر تكتب الرقم المصري بالشكل المعتاد، وهنضيف مفتاح مصر تلقائيًا.</p>
+<form id="phoneForm">
+<label for="phoneInput">رقم الهاتف</label>
+<div class="phone-row">
+<div class="country">🇪🇬 +20</div>
+<input id="phoneInput" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="14" placeholder="01012345678" required>
+</div>
+<div class="hint">رقمك لا يظهر في نتائج البحث العامة. تقدر تتحكم في إمكانية العثور عليك من إعدادات الخصوصية.</div>
+<button id="savePhone" type="submit">حفظ الرقم ومتابعة</button>
+</form>
+<div id="message" class="message" role="status"></div>
+<div class="privacy">رقم الهاتف معرّف لحسابك، ويُستخدم لتسجيل الدخول والعثور على الأصدقاء. لا تشارك رمز الدخول أو كلمة المرور مع أي شخص.</div>
+</main>
+<script type="module">
+import {supabase} from "./supabase.js";
+const $=id=>document.getElementById(id);
+function normalizeEgyptPhone(value){
+ let d=String(value||"").replace(/\\D/g,"");
+ if(d.startsWith("0020"))d=d.slice(4);
+ else if(d.startsWith("20"))d=d.slice(2);
+ if(d.startsWith("0"))d=d.slice(1);
+ if(!/^1[0-2,5][0-9]{8}$/.test(d))throw new Error("اكتب رقم موبايل مصري صحيحًا مثل 01012345678.");
+ return "+20"+d;
+}
+function show(message,success=false){$("message").textContent=message;$("message").className="message show"+(success?" success":"")}
+const {data:{user},error:userError}=await supabase.auth.getUser();
+if(userError||!user){location.replace("login.html")}
+$("phoneForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("savePhone");button.disabled=true;button.textContent="جارٍ حفظ رقمك...";
+ try{
+  const phone=normalizeEgyptPhone($("phoneInput").value);
+  const {error}=await supabase.from("profile_phone_directory").upsert({user_id:user.id,phone_e164:phone,phone_search_enabled:true,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+  if(error){if(error.code==="23505")throw new Error("الرقم ده مرتبط بحساب تاني بالفعل. استخدم رقمك الشخصي.");throw error}
+  show("تم حفظ رقمك بنجاح. جارٍ فتح Lames...",true);
+  setTimeout(()=>location.replace("home.html"),700);
+ }catch(error){show(error.message||"تعذر حفظ الرقم. حاول مرة أخرى.");button.disabled=false;button.textContent="حفظ الرقم ومتابعة"}
+});
+</script>
+</body>
+</html>
