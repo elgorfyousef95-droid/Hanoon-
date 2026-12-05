@@ -1,5 +1,5 @@
 /* =========================================================
-   HANOON WORLD — VISUAL UPDATE & RELEASE CENTER
+   MAS — VISUAL UPDATE & RELEASE CENTER
    File: admin-updates.js
    إدارة التصميم والخلفيات والإصدارات بدون كتابة أكواد.
 ========================================================= */
@@ -75,7 +75,7 @@ export function mountUpdateCenter({ root, supabase, sessionToken, toast = () => 
 
       <header class="hw-module-header">
         <div>
-          <span class="hw-eyebrow">HANOON WORLD / CONTROL STUDIO</span>
+          <span class="hw-eyebrow">MAS / CONTROL STUDIO</span>
           <h2>مركز التحديثات والتحكم في الموقع</h2>
           <p>غيّر الخلفيات والألوان، جهّز الإصدارات، واعرض التحديث للأعضاء من غير كتابة أكواد.</p>
         </div>
@@ -107,7 +107,7 @@ export function mountUpdateCenter({ root, supabase, sessionToken, toast = () => 
           </div>
           <div class="hw-appearance-preview" id="uAppearancePreview">
             <div class="hw-preview-glass">
-              <span>HANOON WORLD</span>
+              <span>MAS</span>
               <h3>عالمك يبدأ من هنا</h3>
               <p>معاينة الخلفية والألوان قبل الحفظ</p>
               <button type="button">اكتشف الموقع</button>
@@ -271,7 +271,7 @@ export function mountUpdateCenter({ root, supabase, sessionToken, toast = () => 
       }
 
       const next = {
-        brand:"HANOON WORLD",
+        brand:"MAS",
         accent:$("#uAccent").value,
         background:$("#uBackground").value,
         backgroundImage:imagePath || ""
