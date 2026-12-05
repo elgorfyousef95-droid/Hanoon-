@@ -868,19 +868,19 @@ async function renderStories(){
   const own=groups.get(state.user.id)||[];
   const ownProfile=state.profile||{};
   const ownUrl=avatarUrl(ownProfile.avatar_path);
-  rail.innerHTML=\`
+  rail.innerHTML=`
     <button class="story-card" id="addStoryBtn">
-      <span class="story-ring">\${ownUrl?'<img src="'+escapeHTML(ownUrl)+'" alt="">':'<span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'}<i class="story-add">+</i></span>
+      <span class="story-ring">${ownUrl?'<img src="'+escapeHTML(ownUrl)+'" alt="">':'<span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'}<i class="story-add">+</i></span>
       <small>حالتي</small>
-    </button>\`+
+    </button>`+
     [...groups.entries()].filter(([id])=>id!==state.user.id).map(([id,items])=>{
       const p=byId.get(id)||{};
       const name=profileName(p);
       const url=avatarUrl(p.avatar_path);
-      return \`<button class="story-card" data-story-user="\${escapeHTML(id)}">
-        <span class="story-ring">\${url?'<img src="'+escapeHTML(url)+'" alt="">':'<span class="story-placeholder">'+escapeHTML(name.slice(0,1))+'</span>'}</span>
-        <small>\${escapeHTML(name)}</small>
-      </button>\`;
+      return `<button class="story-card" data-story-user="${escapeHTML(id)}">
+        <span class="story-ring">${url?'<img src="'+escapeHTML(url)+'" alt="">':'<span class="story-placeholder">'+escapeHTML(name.slice(0,1))+'</span>'}</span>
+        <small>${escapeHTML(name)}</small>
+      </button>`;
     }).join("");
   $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
   rail.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>viewStories(btn.dataset.storyUser)));
