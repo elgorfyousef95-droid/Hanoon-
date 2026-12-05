@@ -1,5 +1,5 @@
 /* =========================================================
-   HANOON WORLD — CONTENT CONTROL CENTER
+   MAS — CONTENT CONTROL CENTER
    File: admin-content.js
    Uses secure RPC: hanoon_admin_site_content
 ========================================================= */
@@ -90,7 +90,7 @@ export function mountContentManager({
 
         <header class="hw-module-header">
           <div>
-            <span class="hw-eyebrow">HANOON WORLD / CONTENT</span>
+            <span class="hw-eyebrow">MAS / CONTENT</span>
             <h2>مركز إدارة المحتوى</h2>
             <p>تحكم في المحتوى التحريري والإعلانات والعروض الترويجية.</p>
           </div>
