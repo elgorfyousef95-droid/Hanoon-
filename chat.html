@@ -646,6 +646,26 @@ body.chat-open .main{display:flex!important}
   .sidebar,.main{border:0;border-radius:0}
 }
 
+
+html,body{height:100%;overflow:hidden}.app{display:block!important;width:100%;max-width:100%;height:100dvh;padding:0;margin:0}
+#sidebar{width:100%;height:100%;border:0;border-radius:0;position:relative;display:flex!important;background:rgba(6,14,26,.90)}
+body.chat-open #sidebar{display:none!important}#mainPanel{display:none!important;width:100%;height:100%;border:0;border-radius:0}body.chat-open #mainPanel{display:flex!important}
+.brandbar{min-height:68px;padding:10px 16px;background:transparent}.brand-name{font-size:20px;letter-spacing:.2px}.brand-sub{font-size:8px;letter-spacing:1.5px}.brand-actions .icon-btn{width:42px;height:42px;border-radius:50%}
+.sidebar-search{margin:10px 15px 14px;height:49px;border-radius:26px;display:flex;flex-direction:row-reverse}.sidebar-search input{text-align:right;font-size:13px}.meta-ai-mark{width:32px;height:32px;border-radius:50%;background:#fff1}
+.inbox-heading{padding:0 17px 8px}.inbox-heading h1{font-size:18px}#chatTabs{padding:0 15px 13px;justify-content:flex-start;direction:rtl}#chatTabs button{border-radius:24px;padding:8px 14px;font-size:11px}
+#conversationList{padding:0 12px 12px}.conversation-item{min-height:78px;padding:11px 7px;border-radius:0;border-bottom:1px solid #d8e6f20d}.conversation-item.active{background:#ffffff09;border-color:transparent}.avatar{width:54px;height:54px;border-radius:50%}
+.inbox-bottom-nav{height:76px;display:flex;position:relative;z-index:5;justify-content:space-around;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#071522ed;border-top:1px solid #b8d8e31a}.inbox-bottom-nav button{flex:1;min-width:0;font-size:10px;gap:4px}.inbox-bottom-nav button.active{color:#5ce0c2}
+.floating-new-chat{position:absolute;z-index:9;bottom:94px;right:19px;width:58px;height:58px;border-radius:18px}
+.lames-full-page{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:#071321 url("https://www.corexia.es/_next/static/media/hero-bg.7f224f58.jpg") center/cover no-repeat;color:#f5f8ff}.lames-full-page:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(5,13,25,.91),rgba(7,20,34,.88) 55%,rgba(12,13,36,.9));pointer-events:none}.lames-full-page>*{position:relative}
+.full-page-header{height:76px;flex:none;display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #d5f4ff1c;background:#071522bb;backdrop-filter:blur(18px)}.full-page-header strong{font-size:18px}.full-page-header small{display:block;font-size:10px;color:#9db6c8}
+.page-back,.page-action{width:43px;height:43px;border:1px solid #d5f4ff22;border-radius:15px;background:#ffffff10;color:#fff;font-size:27px;display:grid;place-items:center}.page-action{margin-inline-start:auto;font-size:22px}
+.full-page-content{flex:1;min-height:0;overflow:auto;padding:22px 18px calc(25px + env(safe-area-inset-bottom))}
+.updates-content h3{font-size:14px;margin:4px 0 15px}.updates-story-rail{gap:16px;overflow-x:auto;padding:8px 2px 18px}.updates-story-rail .story-card{width:78px;gap:8px}.updates-story-rail .story-ring{width:72px;height:72px;border-radius:50%;padding:3px}.updates-story-rail .story-ring img,.updates-story-rail .story-placeholder{border-radius:50%}.updates-story-rail .story-card small{font-size:11px;max-width:76px}
+.updates-info{margin-top:18px;padding:18px;border:1px solid #c2e8ee25;border-radius:20px;background:#061b2ac7}.updates-info strong{font-size:13px}.updates-info p{font-size:11px;line-height:1.9;color:#aac1d0}
+.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:13px}.action-tile{min-height:142px;padding:17px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;border:1px solid #b9e4ed24;border-radius:20px;background:linear-gradient(145deg,#16374abf,#171b37c9);text-align:right}.action-symbol{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#62ddce,#8c77ff);color:#071c2a;font-size:23px;font-weight:900}.action-tile b{font-size:13px}.action-tile small{font-size:10px;color:#a7bdcb;line-height:1.7}
+.ai-title-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#66e2d2,#826bff);color:#061b28;font-size:27px}.ai-page-content{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ai-orb{width:108px;height:108px;border-radius:38px;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#a9fff1,#7a70f8 50%,#202d57);box-shadow:0 0 70px #65d9d477;font-size:48px}.ai-page-content h2{font-size:27px;margin:20px 0 4px}.ai-page-content p{font-size:12px;color:#adc2d3}.ai-status-note{max-width:390px;margin-top:18px;padding:15px 17px;border:1px solid #b7dce52b;border-radius:16px;background:#061827bd;color:#bed0dc;font-size:11px;line-height:1.9}
+@media(max-width:650px){.brandbar{min-height:67px;padding:10px 15px}.sidebar-search{margin:10px 13px 14px}.inbox-bottom-nav{height:74px}.floating-new-chat{bottom:88px;right:16px}.full-page-header{height:70px;padding:10px 14px}.full-page-content{padding:18px 14px calc(20px + env(safe-area-inset-bottom))}.action-grid{gap:10px}.action-tile{min-height:130px;padding:13px}}
+
 </style>
 </head>
 <body>
@@ -657,35 +677,20 @@ body.chat-open .main{display:flex!important}
           <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg>
         </div>
         <div>
-          <div class="brand-name">LAMES MESSAGES</div>
-          <div class="brand-sub">PRIVATE CONNECTIONS</div>
+          <div class="brand-name">LAMES</div>
+          <div class="brand-sub">MESSAGING • CONNECTION</div>
         </div>
       </div>
-      <div class="brand-actions">
-        <button class="icon-btn" id="myPhoneBtn" title="رقم هاتفي"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg></button>
-        <button class="icon-btn" id="myQrBtn" title="رمز QR الخاص بي"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v2M14 20h2M19 19v2M21 21h-2"/></svg></button>
-        <button class="icon-btn" id="newChatBtn" title="محادثة جديدة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      </div>
+      <div class="brand-actions"><button class="icon-btn" id="openPlusPage" title="المزيد"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
     </div>
 
     <label class="sidebar-search">
       <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
-      <button class="meta-ai-mark" id="metaAiBtn" type="button" title="مساعد Lames الذكي" aria-label="مساعد Lames الذكي"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="url(#aiGrad)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#68e4d0"/><stop offset=".5" stop-color="#8d78ff"/><stop offset="1" stop-color="#f0a2d5"/></linearGradient></defs></svg></button>
+      <button class="meta-ai-mark" id="lamesAiBtn" type="button" title="Lames AI" aria-label="Lames AI"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="url(#aiGrad)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#68e4d0"/><stop offset=".5" stop-color="#8d78ff"/><stop offset="1" stop-color="#f0a2d5"/></linearGradient></defs></svg></button>
       <input id="searchChats" type="search" placeholder="اسأل Lames AI أو ابحث">
     </label>
 
-    <div class="inbox-heading"><h1>الدردشات</h1><button class="new-contact-link" id="newContactBtn" type="button">جهة اتصال جديدة</button></div>
-
-    <section class="story-section" aria-label="الحالات">
-      <div class="story-heading"><strong>الحالات</strong><span>تختفي بعد 24 ساعة</span></div>
-      <div class="story-rail" id="storyRail">
-        <button class="story-card" id="addStoryBtn">
-          <span class="story-ring"><span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><i class="story-add">+</i></span>
-          <small>حالتي</small>
-        </button>
-      </div>
-      <input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden>
-    </section>
+    <div class="inbox-heading"><h1>الدردشات</h1></div>
 
     <div class="tabs" id="chatTabs">
       <button class="active" data-filter="all">الكل</button>
@@ -708,9 +713,13 @@ body.chat-open .main{display:flex!important}
       <button type="button" id="updatesNavBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>التحديثات</span></button>
       <button class="active" type="button" aria-current="page" id="chatsNavBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><span>الدردشات</span></button>
     </nav>
-    <button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="محادثة جديدة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="المزيد"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
 
+<section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStory">＋</button></header><div class="full-page-content updates-content"><h3>الحالات</h3><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
+<section class="lames-full-page" id="plusActionsPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>إضافة وبدء جديد</strong><small>أدوات التواصل في مكان واحد</small></div></header><div class="full-page-content action-grid">
+<button class="action-tile" id="plusNewChat"><span class="action-symbol">＋</span><b>محادثة جديدة</b><small>ابحث عن شخص برقم هاتفه</small></button><button class="action-tile" id="plusNewContact"><span class="action-symbol">♙</span><b>جهة اتصال جديدة</b><small>اعثر على مستخدم Lames</small></button><button class="action-tile" id="plusNewGroup"><span class="action-symbol">♧</span><b>إنشاء مجموعة</b><small>ابدأ محادثة جماعية</small></button><button class="action-tile" id="plusMyQr"><span class="action-symbol">▦</span><b>رمز QR الخاص بي</b><small>شارك رمز حسابك</small></button><button class="action-tile" id="plusScanQr"><span class="action-symbol">⌗</span><b>مسح رمز QR</b><small>افتح حسابًا عن طريق الكود</small></button><button class="action-tile" id="plusPhone"><span class="action-symbol">☎</span><b>رقم هاتفي</b><small>إضافة أو تحديث رقمك</small></button></div></section>
+<section class="lames-full-page" id="lamesAiPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div class="ai-title-mark">✧</div><div><strong>Lames AI</strong><small>مساعدك الذكي</small></div></header><div class="full-page-content ai-page-content"><div class="ai-orb">✧</div><h2>Lames AI</h2><p>مساعدك داخل Lames.</p><div class="ai-status-note">واجهة المساعد جاهزة؛ تشغيل الإجابات يتطلب ربط محرك الذكاء الاصطناعي من الخادم.</div></div></section>
   <main class="panel main" id="mainPanel">
     <div class="empty-state" id="welcomeState">
       <div class="empty-art">
@@ -821,7 +830,7 @@ body.chat-open .main{display:flex!important}
 
 <div class="modal-backdrop" id="myQrModal"><div class="modal qr-modal"><div class="modal-head"><h3>رمز Lames الخاص بي</h3><button class="modal-close" data-close="myQrModal">×</button></div><p>شارك الرمز ليتمكن الآخرون من فتح محادثة معك. لا يحتوي الرمز على رسائلك أو بيانات محادثاتك.</p><div id="myQrCode" class="qr-code-box"></div><div class="qr-account" id="qrAccountLabel"></div><div class="modal-actions"><button class="primary-btn" id="downloadQrBtn">حفظ الرمز</button><button class="icon-btn" id="scanQrBtn">مسح رمز</button></div></div></div>
 <div class="modal-backdrop" id="scanQrModal"><div class="modal"><div class="modal-head"><h3>مسح رمز QR</h3><button class="modal-close" data-close="scanQrModal">×</button></div><p>وجّه الكاميرا إلى رمز Lames لفتح حساب صاحبه.</p><video id="qrScannerVideo" playsinline style="width:100%;border-radius:16px;background:#080b13;max-height:340px"></video><div id="qrScanStatus" class="qr-account">استعد لقراءة الرمز...</div><div class="modal-actions"><button class="icon-btn" id="stopQrScanBtn">إيقاف الكاميرا</button></div></div></div>
-<div class="modal-backdrop" id="aiInfoModal"><div class="modal"><div class="modal-head"><h3>Lames AI</h3><button class="modal-close" data-close="aiInfoModal">×</button></div><p>واجهة المساعد الذكي جاهزة للتصميم، لكن تشغيل إجابات الذكاء الاصطناعي يحتاج ربط خدمة AI آمنة من الخادم.</p><div class="modal-actions"><button class="primary-btn" data-close="aiInfoModal">حسنًا</button></div></div></div>
+</div>
 <div class="modal-backdrop" id="phoneSettingsModal">
   <div class="modal">
     <div class="modal-head">
@@ -1005,6 +1014,8 @@ function verifiedMark(profile){
   return isVerified(profile)?'<span class="verified" title="حساب موثّق">✓</span>':"";
 }
 function showModal(id){$(id).classList.add("show")}
+function openPage(id){document.querySelectorAll(".lames-full-page").forEach(p=>p.hidden=true);$(id).hidden=false;document.body.classList.add("page-open");document.body.classList.remove("chat-open")}
+function closePages(){document.querySelectorAll(".lames-full-page").forEach(p=>p.hidden=true);document.body.classList.remove("page-open")}
 function closeModal(id){
   $(id).classList.remove("show");
   if(id==="storyViewerModal"){
