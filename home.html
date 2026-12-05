@@ -470,6 +470,9 @@ const {data,error}=await db.auth.getSession();
 if(error)throw error;
 state.user=data.session?.user||null;
 if(!state.user){location.href="index.html";return false}
+const {data:phoneEntry,error:phoneError}=await db.from("profile_phone_directory").select("user_id").eq("user_id",state.user.id).maybeSingle();
+if(phoneError)throw phoneError;
+if(!phoneEntry){location.href="phone-setup.html";return false}
 return true;
 }
 async function loadProfile(){
