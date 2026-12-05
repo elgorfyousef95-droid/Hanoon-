@@ -454,6 +454,9 @@ body.chat-open .main{display:flex}
           <div class="brand-sub">PRIVATE CONNECTIONS</div>
         </div>
       </div>
+      <button class="icon-btn" id="myPhoneBtn" title="إضافة أو تعديل رقم الهاتف">
+        <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
+      </button>
       <button class="icon-btn" id="newChatBtn" title="محادثة جديدة">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
@@ -562,6 +565,21 @@ body.chat-open .main{display:flex}
     <div id="memberSearchResults" style="margin-top:12px"></div>
     <div class="modal-actions">
       <button class="primary-btn" id="memberSearchBtn">بحث عن العضو</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="phoneSettingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>رقم هاتفك في Lames</h3>
+      <button class="modal-close" data-close="phoneSettingsModal">×</button>
+    </div>
+    <p>أضف رقمك مع مفتاح الدولة ليتمكن أصدقاؤك من العثور على حسابك. الرقم لا يظهر في ملفك الشخصي أو نتائج البحث.</p>
+    <input class="field" id="myPhoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 10xxxxxxxx">
+    <div class="modal-actions">
+      <button class="primary-btn" id="saveMyPhoneBtn">حفظ الرقم</button>
+      <button class="icon-btn" data-close="phoneSettingsModal">إغلاق</button>
     </div>
   </div>
 </div>
@@ -745,6 +763,8 @@ async function initialize(){
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
   state.profile=profile;
+  const {data:phoneEntry}=await supabase.from("profile_phone_directory").select("phone_e164").eq("user_id",user.id).maybeSingle();
+  if(phoneEntry?.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
   await updateMyPresence(true);
   await loadConversations();
   subscribeToList();
@@ -1254,6 +1274,21 @@ function subscribeToList(){
 
 function bindEvents(){
   $("newChatBtn").addEventListener("click",()=>showModal("newChatModal"));
+  $("myPhoneBtn").addEventListener("click",()=>showModal("phoneSettingsModal"));
+  $("saveMyPhoneBtn").addEventListener("click",async()=>{
+    const phone=normalizePhone($("myPhoneInput").value);
+    if(!/^\+[1-9][0-9]{7,14}$/.test(phone)){toast("اكتب رقم هاتف صحيحًا مع مفتاح الدولة");return}
+    const button=$("saveMyPhoneBtn");
+    button.disabled=true;
+    const {error}=await supabase.from("profile_phone_directory").upsert({
+      user_id:state.user.id,phone_e164:phone,phone_search_enabled:true,updated_at:new Date().toISOString()
+    },{onConflict:"user_id"});
+    button.disabled=false;
+    if(error){toast(error.code==="23505"?"رقم الهاتف مرتبط بحساب آخر":"تعذر حفظ الرقم. حاول مرة أخرى.");return}
+    $("myPhoneInput").value=phone;
+    closeModal("phoneSettingsModal");
+    toast("تم حفظ رقم هاتفك ويمكن البحث عنك به");
+  });
   $("startChatBtn").addEventListener("click",()=>showModal("newChatModal"));
   $("memberSearchBtn").addEventListener("click",searchMembers);
   $("memberSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers()});
