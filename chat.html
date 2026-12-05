@@ -839,6 +839,7 @@ body{background:#071321!important}
 <div class="modal-backdrop" id="myQrModal"><div class="modal qr-modal"><div class="modal-head"><h3>رمز Lames الخاص بي</h3><button class="modal-close" data-close="myQrModal">×</button></div><p>شارك الرمز ليتمكن الآخرون من فتح محادثة معك. لا يحتوي الرمز على رسائلك أو بيانات محادثاتك.</p><div id="myQrCode" class="qr-code-box"></div><div class="qr-account" id="qrAccountLabel"></div><div class="modal-actions"><button class="primary-btn" id="downloadQrBtn">حفظ الرمز</button><button class="icon-btn" id="scanQrBtn">مسح رمز</button></div></div></div>
 <div class="modal-backdrop" id="scanQrModal"><div class="modal"><div class="modal-head"><h3>مسح رمز QR</h3><button class="modal-close" data-close="scanQrModal">×</button></div><p>وجّه الكاميرا إلى رمز Lames لفتح حساب صاحبه.</p><video id="qrScannerVideo" playsinline style="width:100%;border-radius:16px;background:#080b13;max-height:340px"></video><div id="qrScanStatus" class="qr-account">استعد لقراءة الرمز...</div><div class="modal-actions"><button class="icon-btn" id="stopQrScanBtn">إيقاف الكاميرا</button></div></div></div>
 </div>
+<div class="modal-backdrop" id="createGroupModal"><div class="modal"><div class="modal-head"><h3>إنشاء مجموعة جديدة</h3><button class="modal-close" data-close="createGroupModal">×</button></div><p>اكتب اسم المجموعة وأرقام أعضاء Lames مفصولة بفواصل. أضف مفتاح الدولة لكل رقم.</p><input class="field" id="groupTitleInput" maxlength="70" placeholder="اسم المجموعة"><input class="field" id="groupPhonesInput" style="margin-top:10px" placeholder="+2010xxxxxxx, +2011xxxxxxx"><div id="groupCreateStatus" class="qr-account"></div><div class="modal-actions"><button class="primary-btn" id="createGroupSubmit">إنشاء المجموعة</button></div></div></div>
 <div class="modal-backdrop" id="phoneSettingsModal">
   <div class="modal">
     <div class="modal-head">
@@ -1703,6 +1704,44 @@ async function searchMembers(){
   $("memberSearchResults").querySelector("[data-open-member]")?.addEventListener("click",()=>openDirectChat(p.id));
 }
 
+async function createGroup(){
+  const title=$("groupTitleInput").value.trim();
+  const raw=$("groupPhonesInput").value.split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);
+  if(title.length<2){toast("اكتب اسمًا للمجموعة");return}
+  if(!raw.length){toast("أضف رقم هاتف عضو واحد على الأقل");return}
+  const phones=[...new Set(raw.map(normalizePhone))];
+  if(phones.some(p=>!/^\+[1-9][0-9]{7,14}$/.test(p))){toast("راجع أرقام الهواتف ومفتاح الدولة");return}
+  const members=[state.user.id];
+  $("createGroupSubmit").disabled=true;
+  $("groupCreateStatus").textContent="جارٍ التحقق من الأعضاء...";
+  try{
+    for(const phone of phones){
+      const {data,error}=await supabase.rpc("hanoon_find_user_by_phone",{p_phone:phone});
+      if(error)throw error;
+      const profile=Array.isArray(data)?data[0]:data;
+      if(!profile)throw new Error("لم يتم العثور على حساب للرقم "+phone);
+      if(profile.id!==state.user.id&&!members.includes(profile.id))members.push(profile.id);
+    }
+    if(members.length<2)throw new Error("المجموعة تحتاج عضوًا آخر على الأقل");
+    $("groupCreateStatus").textContent="جارٍ إنشاء المجموعة...";
+    const {data:conversation,error:conversationError}=await supabase.from("conversations").insert({
+      conversation_type:"group",title,description:"",created_by:state.user.id,direct_key:null
+    }).select("id").single();
+    if(conversationError)throw conversationError;
+    const rows=members.map(user_id=>({conversation_id:conversation.id,user_id,member_role:user_id===state.user.id?"owner":"member"}));
+    const {error:membersError}=await supabase.from("conversation_members").insert(rows);
+    if(membersError)throw membersError;
+    closeModal("createGroupModal");closePages();
+    $("groupTitleInput").value="";$("groupPhonesInput").value="";$("groupCreateStatus").textContent="";
+    await loadConversations();
+    await openConversation(conversation.id);
+    toast("تم إنشاء المجموعة");
+  }catch(error){
+    console.error("create group",error);
+    $("groupCreateStatus").textContent=error.message||"تعذر إنشاء المجموعة";
+    toast("تعذر إنشاء المجموعة. راجع الأرقام وحاول مرة أخرى");
+  }finally{$("createGroupSubmit").disabled=false}
+}
 async function openDirectChat(otherId){
   const {data:conversationId,error}=await supabase.rpc("hanoon_open_direct_chat",{p_other_user_id:otherId});
   if(error){toast(error.message||"لا يمكن بدء المحادثة");return}
@@ -1741,7 +1780,7 @@ function bindEvents(){
   $("updatesAddStory").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
   $("plusNewChat").addEventListener("click",()=>{closePages();showModal("newChatModal")});
   $("plusNewContact").addEventListener("click",()=>{closePages();showModal("newChatModal")});
-  $("plusNewGroup").addEventListener("click",()=>{closePages();toast("إنشاء المجموعات يحتاج شاشة اختيار الأعضاء وربط صلاحيات المجموعة")});
+  $("plusNewGroup").addEventListener("click",()=>{closePages();showModal("createGroupModal")});
   $("plusMyQr").addEventListener("click",()=>{closePages();openMyQr()});
   $("plusScanQr").addEventListener("click",()=>{closePages();startQrScan()});
   $("plusPhone").addEventListener("click",()=>{closePages();showModal("phoneSettingsModal")});
@@ -1769,6 +1808,7 @@ function bindEvents(){
     toast("تم حفظ رقم هاتفك ويمكن البحث عنك به");
   });
   $("startChatBtn").addEventListener("click",()=>showModal("newChatModal"));
+  $("createGroupSubmit").addEventListener("click",createGroup);
   $("memberSearchBtn").addEventListener("click",searchMembers);
   $("memberSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers()});
   $("searchChats").addEventListener("input",renderConversationList);
