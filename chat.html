@@ -705,7 +705,16 @@ body{background:#071321!important}
 @media(max-width:700px){.composer-wrap{position:fixed;left:0;right:0;bottom:var(--lames-keyboard-offset,0px);z-index:80;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #0005}.chat-content{padding-bottom:74px}}
 body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
 
-.vip-mini{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:5px;padding:2px 6px;border-radius:999px;background:linear-gradient(110deg,#fff0b8,#d3a34c);color:#241807;font-size:9px;font-weight:1000;letter-spacing:.3px;box-shadow:0 0 12px #d7ad5544}\n</style>
+.vip-mini{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:5px;padding:2px 6px;border-radius:999px;background:linear-gradient(110deg,#fff0b8,#d3a34c);color:#241807;font-size:9px;font-weight:1000;letter-spacing:.3px;box-shadow:0 0 12px #d7ad5544}\n
+/* Conversation-first layout and quiet presence labels */
+.list-online{display:inline-flex;align-items:center;margin-inline-start:6px;color:#69dfbd;font-size:9px;font-weight:800;white-space:nowrap}
+.list-online:before{content:"";width:6px;height:6px;border-radius:50%;background:#55d9b3;margin-inline-end:4px;box-shadow:0 0 8px #55d9b388}
+#headerStatus{font-size:10px;color:#9daec2;min-height:15px}
+#headerStatus:empty{display:none}
+#conversationList>.empty-state{min-height:190px}
+#sidebar,#mainPanel{transition:opacity .16s ease}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -741,7 +750,7 @@ body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
     <div class="conversation-list" id="conversationList">
       <div class="empty-state">
         <div class="empty-art"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg></div>
-        <p>جارٍ تحميل محادثاتك...</p>
+        <p>مساحة محادثاتك</p>
       </div>
     </div>
 
@@ -989,7 +998,9 @@ const state = {
   selectedMessage:null,
   filter:"all",
   settings:{wallpaper_key:"default",bubble_theme:"violet",chat_theme:"dark",read_receipts:true,media_auto_download:"wifi"},
-  signedUrls:new Map()
+  signedUrls:new Map(),
+  presenceByUser:new Map(),
+  heartbeatTimer:null
 };
 
 const WALLPAPERS = {
@@ -1018,6 +1029,14 @@ function formatTime(value){
   const d=new Date(value);
   if(Number.isNaN(d.getTime()))return "";
   return new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(d);
+}
+function formatLastSeen(value){
+  if(!value)return "غير متصل";
+  const d=new Date(value);if(Number.isNaN(d.getTime()))return "غير متصل";
+  const now=new Date(),sameDay=d.toDateString()===now.toDateString();
+  const yesterday=new Date(now);yesterday.setDate(now.getDate()-1);
+  const day=d.toDateString()===yesterday.toDateString()?"أمس":sameDay?"اليوم":new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"short"}).format(d);
+  return `آخر ظهور ${day} الساعة ${formatTime(d)}`;
 }
 function formatDay(value){
   const d=new Date(value);
@@ -1051,15 +1070,29 @@ function normalizePhone(value){
 }
 async function updateMyPresence(isOnline){
   if(!state.user)return;
-  const payload={user_id:state.user.id,is_online:isOnline,last_seen_at:isOnline?null:new Date().toISOString(),updated_at:new Date().toISOString()};
+  const now=new Date().toISOString();
+  const payload={user_id:state.user.id,is_online:isOnline,last_seen_at:isOnline?null:now,updated_at:now};
   const {error}=await supabase.from("chat_presence").upsert(payload,{onConflict:"user_id"});
   if(error)console.warn("presence update",error);
 }
+function startPresenceHeartbeat(){
+  clearInterval(state.heartbeatTimer);
+  state.heartbeatTimer=setInterval(()=>{
+    if(document.visibilityState==="visible")updateMyPresence(true);
+  },20000);
+}
+function presenceIsOnline(p){
+  if(!p?.is_online||!p.updated_at)return false;
+  const age=Date.now()-new Date(p.updated_at).getTime();
+  return Number.isFinite(age)&&age>=-5000&&age<=60000;
+}
 async function refreshOtherPresence(){
-  if(!state.other?.id){$("headerStatus").textContent="محادثة خاصة";return}
-  const {data,error}=await supabase.from("chat_presence").select("is_online,last_seen_at").eq("user_id",state.other.id).maybeSingle();
-  if(error){$("headerStatus").textContent="محادثة خاصة";return}
-  $("headerStatus").textContent=data?.is_online?"متصل الآن":(data?.last_seen_at?"آخر ظهور "+formatTime(data.last_seen_at):"غير متصل");
+  if(!state.other?.id){$("headerStatus").textContent="";return}
+  const {data,error}=await supabase.from("chat_presence").select("is_online,last_seen_at,updated_at").eq("user_id",state.other.id).maybeSingle();
+  if(error){$("headerStatus").textContent="";return}
+  state.presenceByUser.set(state.other.id,data||null);
+  $("headerStatus").textContent=presenceIsOnline(data)?"متصل الآن":formatLastSeen(data?.last_seen_at||data?.updated_at);
+  saveConversationCache();
 }
 function isVerified(profile){
   return profile?.is_verified===true;
@@ -1069,6 +1102,25 @@ function verifiedMark(profile){
   const vip=profile?.is_vip===true?'<span class="vip-mini" title="عضوية VIP الأعلى">VIP ∞</span>':"";
   return verified+vip;
 }
+function chatCacheKey(){return state.user?.id?`lames-chat-cache-v2:${state.user.id}`:""}
+function readChatCache(){try{const raw=localStorage.getItem(chatCacheKey());return raw?JSON.parse(raw):{}}catch{return {}}}
+function saveConversationCache(){
+  if(!state.user)return;
+  try{
+    const cache=readChatCache();cache.conversations=state.conversations.slice(0,100);cache.presence=Object.fromEntries(state.presenceByUser||[]);
+    cache.messages=cache.messages||{};
+    if(state.current?.id&&state.messages.length)cache.messages[state.current.id]=state.messages.slice(-100);
+    const keys=Object.keys(cache.messages);if(keys.length>30)keys.slice(0,keys.length-30).forEach(k=>delete cache.messages[k]);
+    localStorage.setItem(chatCacheKey(),JSON.stringify(cache));
+  }catch(e){console.warn("chat cache",e)}
+}
+function restoreConversationCache(){
+  const cache=readChatCache();
+  if(Array.isArray(cache.conversations))state.conversations=cache.conversations;
+  state.presenceByUser=new Map(Object.entries(cache.presence||{}));
+  renderConversationList();
+}
+function getCachedMessages(id){const cache=readChatCache();return Array.isArray(cache.messages?.[id])?cache.messages[id]:[]}
 function showModal(id){$(id).classList.add("show")}
 function openPage(id){document.querySelectorAll(".lames-full-page").forEach(p=>p.hidden=true);$(id).hidden=false;document.body.classList.add("page-open");document.body.classList.remove("chat-open")}
 function closePages(){document.querySelectorAll(".lames-full-page").forEach(p=>p.hidden=true);document.body.classList.remove("page-open")}
@@ -1251,10 +1303,15 @@ async function initialize(){
   if(phoneError)throw phoneError;
   if(!phoneEntry){location.replace("phone-setup.html");return}
   if(phoneEntry.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
+  restoreConversationCache();
   await updateMyPresence(true);
-  await loadStories();
+  startPresenceHeartbeat();
+  loadStories().catch(error=>console.warn("stories unavailable",error));
   subscribeToStories();
-  await loadConversations();
+  await loadConversations().catch(error=>{
+    console.warn("conversation refresh unavailable",error);
+    if(!state.conversations.length)renderConversationList();
+  });
   subscribeToList();
   const params=new URLSearchParams(location.search);
   const requested=params.get("conversation_id");
@@ -1290,19 +1347,22 @@ async function loadConversations(){
   if(membersError)throw membersError;
 
   const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==state.user.id).map(x=>x.user_id))];
-  const [profilesResult,contactsResult,messagesResult]=await Promise.all([
+  const [profilesResult,contactsResult,messagesResult,presenceResult]=await Promise.all([
     otherIds.length
       ? supabase.from("profiles").select("id,full_name,username,avatar_path,is_verified,member_code").in("id",otherIds)
       : Promise.resolve({data:[],error:null}),
     supabase.from("lames_contacts").select("contact_user_id,display_name").eq("owner_id",state.user.id),
     supabase.from("messages").select("id,conversation_id,sender_id,body,message_type,created_at,deleted_at")
-      .in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(Math.min(250,ids.length*12))
+      .in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(Math.min(250,ids.length*12)),
+    otherIds.length?supabase.from("chat_presence").select("user_id,is_online,last_seen_at,updated_at").in("user_id",otherIds):Promise.resolve({data:[],error:null})
   ]);
   if(profilesResult.error)throw profilesResult.error;
   if(contactsResult.error)throw contactsResult.error;
   if(messagesResult.error)throw messagesResult.error;
+  if(presenceResult.error)console.warn("presence list unavailable",presenceResult.error);
   const contactNames=new Map((contactsResult.data||[]).map(x=>[x.contact_user_id,x.display_name]));
   const profiles=(profilesResult.data||[]).map(p=>({...p,display_name:contactNames.get(p.id)||""}));
+  state.presenceByUser=new Map((presenceResult.data||[]).map(p=>[p.user_id,p]));
   const recentMessages=messagesResult.data||[];
 
   state.conversations=(conversations||[]).map(c=>{
@@ -1320,6 +1380,7 @@ async function loadConversations(){
   });
   subscribeToListTyping();
   renderConversationList();
+  saveConversationCache();
 }
 
 function subscribeToListTyping(){
@@ -1372,6 +1433,8 @@ function renderConversationList(){
   $("conversationList").innerHTML=items.map(c=>{
     const p=c.otherProfile||{};
     const name=c.conversation_type==="group"?(c.title||"مجموعة"):profileName(p);
+    const presence=state.presenceByUser.get(p.id);
+    const online=presenceIsOnline(presence);
     const preview=state.typingConversations.has(c.id)?"يكتب الآن...":c.lastMessage
       ? (c.lastMessage.deleted_at?"تم حذف الرسالة":
         c.lastMessage.message_type==="image"?"📷 صورة":
@@ -1385,7 +1448,7 @@ function renderConversationList(){
         ${avatarMarkup(p)}
         <div class="conversation-info">
           <div class="conversation-top">
-            <div class="conversation-name">${escapeHTML(name)} ${verifiedMark(p)}</div>
+            <div class="conversation-name">${escapeHTML(name)} ${verifiedMark(p)} ${online?'<span class="list-online">متصل الآن</span>':""}</div>
             <time class="conversation-time">${formatTime(c.lastMessage?.created_at||c.updated_at)}</time>
           </div>
           <div class="conversation-bottom">
@@ -1398,6 +1461,7 @@ function renderConversationList(){
   $("conversationList").querySelectorAll("[data-conversation]").forEach(btn=>{
     btn.addEventListener("click",()=>openConversation(btn.dataset.conversation));
   });
+  saveConversationCache();
 }
 
 async function openConversation(id){
@@ -1414,14 +1478,16 @@ async function openConversation(id){
     ?conversation.title||"مجموعة"
     :profileName(state.other);
   $("headerName").innerHTML=escapeHTML(name)+" "+verifiedMark(state.other);
-  $("headerStatus").textContent=state.other?.username?"@"+state.other.username:"محادثة خاصة";
-  await refreshOtherPresence();
+  $("headerStatus").textContent="";
+  refreshOtherPresence().catch(()=>{});
   $("headerAvatar").src=avatarUrl(state.other?.avatar_path)||"";
   $("headerAvatar").onerror=()=>{$("headerAvatar").src="";};
   $("headerProfileLink").href=state.other?.id?`member.html?id=${encodeURIComponent(state.other.id)}`:"#";
-  await loadSettings();
-  await loadMessages();
-  await markConversationRead();
+  loadSettings().catch(error=>console.warn("chat settings",error));
+  state.messages=getCachedMessages(id);
+  if(state.messages.length)renderMessages().catch(()=>{});
+  loadMessages().catch(error=>console.warn("messages refresh unavailable",error));
+  markConversationRead().catch(()=>{});
   subscribeToConversation();
   renderConversationList();
   history.replaceState(null,"",`chat.html?conversation_id=${encodeURIComponent(id)}`);
@@ -1429,14 +1495,17 @@ async function openConversation(id){
 }
 
 async function loadMessages(){
+  const conversationId=state.current?.id;if(!conversationId)return;
   const {data,error}=await supabase
     .from("messages")
     .select("id,conversation_id,sender_id,body,message_type,attachment_path,reply_to,edited_at,deleted_at,created_at,delivered_at")
-    .eq("conversation_id",state.current.id)
+    .eq("conversation_id",conversationId)
     .order("created_at",{ascending:true})
     .limit(100);
-  if(error)throw error;
+  if(error){if(!state.messages.length)throw error;return}
+  if(state.current?.id!==conversationId)return;
   state.messages=data||[];
+  saveConversationCache();
   await renderMessages();
 }
 
@@ -1498,6 +1567,7 @@ async function renderMessages(){
       </div>`;
   }
   box.innerHTML=html||'<div class="empty-state"><p>ابدأ أول رسالة في هذه المحادثة.</p></div>';
+  saveConversationCache();
   box.querySelectorAll("[data-message]").forEach(el=>{
     el.addEventListener("click",()=>openMessageActions(el.dataset.message));
     el.addEventListener("contextmenu",e=>{e.preventDefault();openMessageActions(el.dataset.message)});
@@ -2076,21 +2146,21 @@ function bindEvents(){
 
 window.addEventListener("pagehide",()=>{
   stopQrScan();
+  clearInterval(state.heartbeatTimer);
   updateMyPresence(false);
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
   if(state.storiesChannel)supabase.removeChannel(state.storiesChannel);
 });
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible")updateMyPresence(true);
+  if(document.visibilityState==="visible"){updateMyPresence(true);startPresenceHeartbeat()}
   else updateMyPresence(false);
 });
 
 bindEvents();
 initialize().catch(error=>{
   console.error("MAS CHAT INIT:",error);
-  toast("تعذر تحميل المحادثات. تحقق من اتصال الحساب.");
-  $("conversationList").innerHTML='<div class="empty-state"><p>تعذر تحميل المحادثات. أعد تحميل الصفحة وحاول مرة أخرى.</p></div>';
+  toast("تعذر تهيئة الحساب. تحقق من تسجيل الدخول.");
 });
 </script>
 </body>
