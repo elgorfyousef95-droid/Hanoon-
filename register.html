@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090a10">
-  <title>HANOON WORLD — إنشاء الحساب</title>
+  <title>MAS — إنشاء الحساب</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -544,7 +544,7 @@
 
       <header class="brand">
         <div class="brand-mark">H</div>
-        <h1>HANOON WORLD</h1>
+        <h1>MAS</h1>
         <p>عالمك.. أصدقاؤك.. لحظاتك</p>
       </header>
 
@@ -578,7 +578,7 @@
           <!-- STEP 1 -->
           <div class="step" data-step="1">
             <div class="heading">
-              <h2>أهلًا بك في هنون</h2>
+              <h2>أهلًا بك في ماس</h2>
               <p>ابدأ بإنشاء حسابك واختيار بيانات الدخول الخاصة بك.</p>
             </div>
 
@@ -627,7 +627,7 @@
           <div class="step hidden" data-step="3">
             <div class="heading">
               <h2>صورة الحساب</h2>
-              <p>اختر صورة واضحة تمثلك داخل عالم هنون.</p>
+              <p>اختر صورة واضحة تمثلك داخل عالم ماس.</p>
             </div>
 
             <div class="upload-box">
@@ -661,11 +661,11 @@
           <div class="step hidden" data-step="5">
             <div class="heading">
               <h2>بطاقة عضويتك</h2>
-              <p>تم إنشاء حسابك. هذه هويتك الخاصة داخل HANOON WORLD.</p>
+              <p>تم إنشاء حسابك. هذه هويتك الخاصة داخل MAS.</p>
             </div>
 
             <div class="member-card">
-              <h3>HANOON WORLD</h3>
+              <h3>MAS</h3>
               <p>بطاقة العضوية الرقمية</p>
 
               <div id="qrCode"></div>
@@ -681,7 +681,7 @@
             </div>
 
             <div class="actions">
-              <button class="btn btn-primary" type="button" id="enterWorld">الدخول إلى هنون</button>
+              <button class="btn btn-primary" type="button" id="enterWorld">الدخول إلى ماس</button>
             </div>
           </div>
 
@@ -701,7 +701,7 @@
         <section id="loginView" class="hidden">
           <div class="heading">
             <h2>مرحبًا بعودتك</h2>
-            <p>سجل الدخول للعودة إلى عالم HANOON WORLD.</p>
+            <p>سجل الدخول للعودة إلى عالم MAS.</p>
           </div>
 
           <div class="field">
@@ -1005,7 +1005,7 @@
         }
 
         new QRCode($("qrCode"), {
-          text: "HANOON-MEMBER:" + createdMemberCode,
+          text: "MAS-MEMBER:" + createdMemberCode,
           width: 180,
           height: 180,
           colorDark: "#111111",
@@ -1017,7 +1017,7 @@
         updateStep();
 
       } catch (error) {
-        console.error("HANOON signup:", error);
+        console.error("MAS signup:", error);
 
         const message =
           error?.message ||
@@ -1052,7 +1052,7 @@
 
       const link = document.createElement("a");
       link.href = source;
-      link.download = "HANOON-MEMBER-QR.png";
+      link.download = "MAS-MEMBER-QR.png";
       link.click();
     });
 
@@ -1122,7 +1122,7 @@
         window.location.href = "./home.html";
 
       } catch (error) {
-        console.error("HANOON login:", error);
+        console.error("MAS login:", error);
         showMessage(
           $("loginMessage"),
           error?.message || "تعذر تسجيل الدخول. حاول مرة أخرى."
