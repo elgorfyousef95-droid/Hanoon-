@@ -78,7 +78,7 @@ export async function renderWalletSection({root,supabase,sessionToken}){
   root.innerHTML=`
     <div class="wallet-admin">
       <section class="hero">
-        <div class="kicker">HANOON WORLD • TREASURY</div>
+        <div class="kicker">MAS • TREASURY</div>
         <h2>المحفظة والأرصدة</h2>
         <p>إدارة العملات والجواهر، متابعة أرصدة الأعضاء، وتنفيذ التحويلات مع سجل واضح للمعاملات.</p>
       </section>
@@ -159,7 +159,7 @@ export async function renderWalletSection({root,supabase,sessionToken}){
       p_member_code:extra.memberCode ?? null,
       p_currency:extra.currency ?? "coins",
       p_amount:extra.amount ?? null,
-      p_reason:extra.reason ?? "إجراء من إدارة HANOON WORLD"
+      p_reason:extra.reason ?? "إجراء من إدارة MAS"
     });
     if(error) throw error;
     return data;
