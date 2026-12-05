@@ -612,6 +612,12 @@
             </div>
 
             <div class="field">
+              <label for="phoneNumber">رقم الهاتف</label>
+              <input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="+20 10xxxxxxxx">
+              <div class="hint">أدخل رقمك مع مفتاح الدولة. سيُستخدم للعثور عليك في Lames، ولن يظهر للآخرين.</div>
+            </div>
+
+            <div class="field">
               <label for="nickname">اللقب</label>
               <input id="nickname" maxlength="35" placeholder="اللقب الذي تحب أن يظهر للناس">
             </div>
@@ -752,6 +758,16 @@
       element.className = "message";
     }
 
+    function normalizePhone(value) {
+      const raw = String(value || "").trim();
+      let digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.startsWith("20")) return "+" + digits;
+      if (digits.startsWith("0")) return "+20" + digits.slice(1);
+      if (raw.startsWith("+")) return "+" + digits;
+      return "+20" + digits;
+    }
+
     function setBusy(button, busy, label) {
       button.disabled = busy;
       if (busy) {
@@ -832,6 +848,8 @@
 
       if (currentStep === 2) {
         const age = Number($("age").value);
+        const phone = normalizePhone($("phoneNumber").value);
+        if (!/^\\+[1-9][0-9]{7,14}$/.test(phone)) return "اكتب رقم هاتف صحيحًا مع مفتاح الدولة.";
         if (!$("nickname").value.trim()) return "اكتب اللقب الذي تريد ظهوره.";
         if (!Number.isInteger(age) || age < 13 || age > 120) {
           return "اكتب سنًا صحيحًا من 13 إلى 120.";
@@ -980,6 +998,19 @@
           .eq("id", createdUserId);
 
         if (updateError) throw updateError;
+
+        const { error: phoneError } = await supabase
+          .from("profile_phone_directory")
+          .upsert({
+            user_id: createdUserId,
+            phone_e164: normalizePhone($("phoneNumber").value),
+            phone_search_enabled: true,
+            updated_at: new Date().toISOString()
+          }, { onConflict: "user_id" });
+        if (phoneError) {
+          if (phoneError.code === "23505") throw new Error("رقم الهاتف مسجل بالفعل في حساب آخر.");
+          throw phoneError;
+        }
 
         const { data: profile, error: profileError } = await supabase
           .from("profiles")
