@@ -250,13 +250,14 @@
       <p class="description">سجّل الدخول لمتابعة رحلتك في عالم ماس.</p>
 
       <form id="loginForm">
-        <label for="username">اسم المستخدم</label>
+        <label for="username">رقم الهاتف</label>
         <input
           id="username"
-          type="text"
-          placeholder="اكتب اسم المستخدم"
-          autocomplete="username"
-          maxlength="24"
+          type="tel"
+          inputmode="tel"
+          placeholder="01012345678"
+          autocomplete="tel"
+          maxlength="18"
           required
         >
 
@@ -329,7 +330,13 @@
         window.location.replace("profile-setup.html");
         return;
       }
-
+      const { data: phoneEntry, error: phoneError } = await supabase
+        .from("profile_phone_directory").select("user_id").eq("user_id", userId).maybeSingle();
+      if (phoneError) throw phoneError;
+      if (!phoneEntry) {
+        window.location.replace("phone-setup.html");
+        return;
+      }
       window.location.replace("home.html");
     }
 
@@ -371,11 +378,11 @@
     $("loginForm").addEventListener("submit",async event => {
       event.preventDefault();
 
-      const username = $("username").value.trim().toLowerCase();
+      const username = $("username").value.trim();
       const password = $("password").value;
 
-      if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-        showMessage("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية.");
+      if (!username) {
+        showMessage("اكتب رقم الهاتف المسجل في حسابك.");
         return;
       }
 
