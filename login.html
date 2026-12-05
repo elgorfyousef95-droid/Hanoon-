@@ -377,7 +377,16 @@
         await supabase.auth.getUser();
 
       if (userError || !userData?.user) {
-        await supabase.auth.signOut();
+        /*
+         * Do not call the remote logout endpoint for a deleted-user JWT:
+         * Supabase returns 403 user_not_found for both /user and /logout.
+         * Clear only this browser's stale session and show the login form.
+         */
+        try {
+          localStorage.removeItem("sb-gjtgvczvclfwvlvcquxh-auth-token");
+        } catch (storageError) {
+          console.warn("Could not clear stale local MAS session:", storageError);
+        }
         showLogin();
         return;
       }
