@@ -1,6 +1,6 @@
 
 /* =========================================
-   HANOON WORLD
+   MAS
    CENTRAL DATABASE CONNECTION
    Supabase JavaScript Client
 ========================================= */
@@ -35,7 +35,7 @@ export const supabase = createClient(
 
     global: {
       headers: {
-        "X-Client-Info": "hanoon-world-web"
+        "X-Client-Info": "mas-social-web"
       }
     },
 
@@ -65,7 +65,7 @@ export async function checkDatabaseConnection() {
 
   } catch (error) {
     console.error(
-      "HANOON DATABASE ERROR:",
+      "MAS DATABASE ERROR:",
       error
     );
 
@@ -128,5 +128,5 @@ export function listenToAuthChanges(callback) {
 ----------------------------------------- */
 
 console.info(
-  "HANOON WORLD DATABASE CLIENT INITIALIZED"
+  "MAS DATABASE CLIENT INITIALIZED"
 );
