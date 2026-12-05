@@ -1005,7 +1005,8 @@ function renderProfile(profile) {
 
   if ($("founderBadge")) $("founderBadge").hidden = !isAdmin;
   if ($("adminBadge")) $("adminBadge").hidden = !isAdmin;
-  if ($("vipBadge")) $("vipBadge").hidden = !isAdmin;
+  if ($("vipBadge")) $("vipBadge").hidden = !(isAdmin || profile.is_vip === true);
+  if (profile.is_vip === true && !isAdmin) $("vipBadge").textContent = "LAMES VIP";
 
   const fullName = $("fullName");
   const verifiedBadge = $("verifiedBadge");
@@ -1022,7 +1023,7 @@ function renderProfile(profile) {
   setText("memberCode", code);
   setText("joinedDate", joined);
 
-  setText("accountType", isAdmin ? "حساب الإدارة" : "عضو ماس");
+  setText("accountType", isAdmin ? "حساب الإدارة" : profile.is_vip === true ? "عضوية Lames VIP" : "عضو Lames");
   setText("privacyBadge", profile.is_private ? "حساب خاص" : "حساب عام");
 
   const bio = String(profile.bio || "").trim();
@@ -1101,7 +1102,7 @@ async function loadProfile() {
   const profileResult = await Promise.race([
     supabase.from("profiles")
       .select(`
-        id,is_verified,role,member_code,full_name,nickname,username,
+        id,is_verified,is_vip,role,member_code,full_name,nickname,username,
         avatar_path,cover_path,bio,hobbies,interests,reading_interests,
         profile_completed,is_private,created_at
       `)
