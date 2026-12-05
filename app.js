@@ -258,7 +258,7 @@ function setAuthMode(mode) {
   $("#register-fields")?.classList.toggle("hidden", mode !== "register");
 
   $("#auth-title").textContent =
-    mode === "login" ? "مرحبًا بعودتك" : "انضم إلى MAS";
+    mode === "login" ? "مرحبًا بعودتك" : "انضم إلى Lames";
 
   $("#auth-subtitle").textContent =
     mode === "login"
@@ -644,7 +644,7 @@ async function loadProfile() {
   const displayName =
     data.full_name ||
     data.username ||
-    "MAS Member";
+    "Lames Member";
 
   const memberCode = data.member_code || "—";
   const avatarURL = getAvatarURL(data);
