@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090914">
-<title>HANOON WORLD</title>
+<title>MAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -275,7 +275,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 <header class="topbar">
 <a class="brand" href="home.html">
 <div class="brand-mark"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 4.5 31.5 11v18L20 35.5 8.5 29V11L20 4.5Z" stroke="white" stroke-width="1.5" stroke-opacity=".72"/><path d="M12 26V14h4l8 8V14h4v12h-4l-8-8v8h-4Z" fill="white"/><circle cx="31" cy="9" r="3" fill="#65d9d1" stroke="#fff" stroke-width="1"/></svg></div>
-<div><div class="brand-name">HANOON WORLD</div><div class="brand-sub">YOUR SOCIAL UNIVERSE</div></div>
+<div><div class="brand-name">MAS</div><div class="brand-sub">YOUR SOCIAL UNIVERSE</div></div>
 </a>
 
 <div class="header-actions">
@@ -309,7 +309,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 <div class="search-area">
 <label class="search-box">
 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
-<input id="globalSearch" type="search" placeholder="ابحث في هنون: أعضاء، ألعاب، غرف، مهام، أقسام...">
+<input id="globalSearch" type="search" placeholder="ابحث في ماس: أعضاء، ألعاب، غرف، مهام، أقسام...">
 <span class="search-shortcut">بحث</span>
 </label>
 <button class="search-filter" id="settingsToggle" type="button" aria-label="الإعدادات السريعة" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg></button>
@@ -318,14 +318,14 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 </div>
 
 <section class="intro">
-<div><h1>مرحباً بك في <span>عالم هنون</span></h1><p>مساحتك للألعاب والتواصل والتجارب المختلفة</p></div>
+<div><h1>مرحباً بك في <span>عالم ماس</span></h1><p>مساحتك للألعاب والتواصل والتجارب المختلفة</p></div>
 <div class="intro-mark">اكتشف عالمك</div>
 </section>
 
 <section class="hero">
 <div class="hero-bg"></div>
 <div class="hero-content">
-<div class="hero-label">HANOON WORLD EXPERIENCE</div>
+<div class="hero-label">MAS EXPERIENCE</div>
 <h2>هنا تبدأ<br><span>حكايتك الجديدة</span></h2>
 <p>اكتشف ألعاباً مختلفة، ادخل غرف المجتمع، وشارك في عالم مليء بالتجارب والمنافسات.</p>
 <div class="hero-buttons">
@@ -339,7 +339,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 <div class="section-head">
 <div class="section-heading">
 <div class="section-icon"><svg viewBox="0 0 24 24"><path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg></div>
-<div><h3>استكشف عالم هنون</h3><p>وجهات مختلفة داخل عالم واحد</p></div>
+<div><h3>استكشف عالم ماس</h3><p>وجهات مختلفة داخل عالم واحد</p></div>
 </div>
 </div>
 <div class="category-grid">
@@ -384,7 +384,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 <div class="promo-content">
 <small>YOUR WORLD · YOUR EXPERIENCE</small>
 <h3>مكانك بين أصدقائك</h3>
-<p>تصفح الغرف العامة واكتشف مساحات اللعب والتفاعل داخل مجتمع هنون.</p>
+<p>تصفح الغرف العامة واكتشف مساحات اللعب والتفاعل داخل مجتمع ماس.</p>
 <a class="btn-primary" href="rooms.html">اكتشف الغرف</a>
 </div>
 </div>
@@ -416,7 +416,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 </div>
 </section>
 
-<footer style="text-align:center;color:#77728e;font-size:10px;padding:35px 0 15px">HANOON WORLD · YOUR SOCIAL UNIVERSE</footer>
+<footer style="text-align:center;color:#77728e;font-size:10px;padding:35px 0 15px">MAS · YOUR SOCIAL UNIVERSE</footer>
 </div>
 
 <nav class="bottom-nav">
@@ -525,7 +525,7 @@ const title=game.title_ar||game.title_en||"لعبة";
 const cover=isURL(game.cover_path)?game.cover_path:"";
 const key=encodeURIComponent(game.slug||game.game_id);
 const plays=Number(game.play_count)||0;
-return `<article class="game-card"><div class="game-image">${cover?`<img src="${esc(cover)}" alt="${esc(title)}" loading="lazy">`:""}</div><div class="game-info"><h4>${esc(title)}</h4><p>${esc(game.title_en||"من ألعاب هنون")}</p><div class="card-footer"><span class="card-type">${plays.toLocaleString("ar-EG")} مرات لعب</span><a class="card-link" href="game.html?game=${key}">التفاصيل</a></div></div></article>`;
+return `<article class="game-card"><div class="game-image">${cover?`<img src="${esc(cover)}" alt="${esc(title)}" loading="lazy">`:""}</div><div class="game-info"><h4>${esc(title)}</h4><p>${esc(game.title_en||"من ألعاب ماس")}</p><div class="card-footer"><span class="card-type">${plays.toLocaleString("ar-EG")} مرات لعب</span><a class="card-link" href="game.html?game=${key}">التفاصيل</a></div></div></article>`;
 }).join("");
 }
 function renderRooms(rooms){
@@ -561,7 +561,7 @@ box.innerHTML=items.length?items.map(item=>`<div class="search-result"><div><str
 }
 
 async function safeTask(task,label){
-try{await task()}catch(error){console.error(`HANOON ${label}:`,error)}
+try{await task()}catch(error){console.error(`MAS ${label}:`,error)}
 }
 async function loadAll(){
 const valid=await loadSession();
@@ -618,7 +618,7 @@ try{
 await initializeNotificationCore(refreshNotificationBadge);
 await refreshNotificationBadge();
 }catch(error){
-console.error("HANOON notification initialization:",error);
+console.error("MAS notification initialization:",error);
 }
 }
   <script type="module" src="./site-page-runtime.js"></script>
