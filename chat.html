@@ -1123,7 +1123,7 @@ async function createStory(file){
   toast("تم نشر حالتك لمدة 24 ساعة");
   await loadStories();
 }
-async async function showStoryViewers(){
+async function showStoryViewers(){
  const storyId=state.currentStoryId;
  if(!storyId)return;
  $("storyViewsList").textContent="جارٍ تحميل المشاهدات...";
@@ -1139,7 +1139,7 @@ async async function showStoryViewers(){
   return '<div class="story-viewer-row">'+avatarMarkup(p)+'<div><strong>'+escapeHTML(profileName(p))+'</strong><small>'+escapeHTML(formatTime(v.viewed_at))+'</small></div></div>';
  }).join(""):'<p class="empty-state">لم يشاهد أحد هذه الحالة بعد.</p>';
 }
-function viewStories(userId){
+async function viewStories(userId){
   const items=state.stories.filter(x=>x.user_id===userId);
   if(!items.length)return;
   const p=userId===state.user.id?state.profile:(await supabase.from("profiles").select("full_name,username,avatar_path").eq("id",userId).maybeSingle()).data;
@@ -1863,7 +1863,6 @@ function bindEvents(){
   $("callsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("callsNavBtn");toast("سجل المكالمات الحقيقي لم يُربط بعد")});
   document.querySelectorAll("[data-page-back]").forEach(btn=>btn.addEventListener("click",closePages));
   $("updatesAddStoryTop").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
-  $("plusNewChat").addEventListener("click",()=>{closePages();showModal("newChatModal")});
   $("plusNewContact").addEventListener("click",()=>{$("plusContactName").focus()});
   $("plusNewChat").addEventListener("click",()=>{$("plusContactPhone").focus()});
   $("plusFindContact").addEventListener("click",findAndAddContact);
