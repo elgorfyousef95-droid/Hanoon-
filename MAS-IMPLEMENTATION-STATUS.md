@@ -24,14 +24,14 @@
 - Fixed a server-side Domino bug where the first played tile was not appended to the board.
 - Added a server-side forfeit/leave operation for online Domino matches.
 - Connected the Domino quick-match entry point to the existing two-player matchmaking RPCs and server-authoritative play/draw/pass operations.
+- Added two complete offline games (2048 and Memory Match), registered their routes, and activated their catalog entries. The game library now only marks a title playable when its actual game file exists.
 - Ran transactional database tests for two-player matchmaking, match lookup, initialization, first move persistence, participant-only snapshots, and forfeits. Test transactions were rolled back; no test matches or users were left behind.
 - JavaScript syntax compilation check passed for the updated Domino engine.
 
 ## Current limits — do not present these as completed
 
 - Domino quick matchmaking currently targets two players. Three/four-player online rooms, room creation/join, and friend invites still need a complete match lifecycle and UI.
-- Domino local/AI play is available separately from online play.
-- Ludo and XO currently have local gameplay code but do not have verified online synchronization.
+- Five games currently have playable files: Domino, Ludo, XO, 2048, and Memory Match. Domino supports local/AI play plus two-player online quick match; Ludo, XO, 2048, and Memory Match are offline/local only at this stage.
 - Voice/video calls, live broadcasts, and screen sharing require a complete media/WebRTC service integration and device testing.
 - The existing chat, gifts, store, wallet, and notification systems require page-by-page integration tests before they can be marked complete.
 - The full visual redesign, background library, and responsive polish still need a dedicated implementation and device review.
