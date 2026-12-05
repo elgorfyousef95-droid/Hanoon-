@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090914">
-<title>الأعضاء | HANOON WORLD</title>
+<title>الأعضاء | MAS</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -878,7 +878,7 @@ svg{
         </svg>
       </div>
       <div>
-        <div class="brand-name">HANOON WORLD</div>
+        <div class="brand-name">MAS</div>
         <div class="brand-sub">YOUR SOCIAL UNIVERSE</div>
       </div>
     </a>
@@ -908,10 +908,10 @@ svg{
 
   <section class="page-intro">
     <div class="intro-content">
-      <div class="intro-label">HANOON WORLD COMMUNITY</div>
-      <h1>اكتشف <span>أعضاء هنون</span></h1>
+      <div class="intro-label">MAS COMMUNITY</div>
+      <h1>اكتشف <span>أعضاء ماس</span></h1>
       <p>
-        تعرّف على أعضاء مجتمع هنون، وابحث عن أصدقائك باستخدام الاسم
+        تعرّف على أعضاء مجتمع ماس، وابحث عن أصدقائك باستخدام الاسم
         أو اسم المستخدم أو كود العضوية.
       </p>
     </div>
@@ -962,7 +962,7 @@ svg{
         </div>
         <div>
           <h2 id="sectionHeading">أعضاء المجتمع</h2>
-          <p>ملفات الأعضاء المسجلين في هنون</p>
+          <p>ملفات الأعضاء المسجلين في ماس</p>
         </div>
       </div>
 
@@ -973,7 +973,7 @@ svg{
       <div class="state-box">
         <div class="loader"></div>
         <h3>جارٍ تحميل الأعضاء</h3>
-        <p>نبحث في دليل أعضاء هنون.</p>
+        <p>نبحث في دليل أعضاء ماس.</p>
       </div>
     </div>
 
@@ -1046,7 +1046,7 @@ svg{
 <script>
 "use strict";
 
-/* إعداد الاتصال بقاعدة هنون */
+/* إعداد الاتصال بقاعدة ماس */
 const SUPABASE_URL = "https://gjtgvczvclfwvlvcquxh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
 
@@ -1163,7 +1163,7 @@ async function loadMembers(){
     <div class="state-box">
       <div class="loader"></div>
       <h3>جارٍ تحميل الأعضاء</h3>
-      <p>يتم جلب البيانات الحقيقية من دليل أعضاء هنون.</p>
+      <p>يتم جلب البيانات الحقيقية من دليل أعضاء ماس.</p>
     </div>`;
 
   try{
@@ -1186,7 +1186,7 @@ async function loadMembers(){
     applyFilters();
 
   }catch(error){
-    console.error("HANOON members:",error);
+    console.error("MAS members:",error);
 
     showState(
       "تعذر تحميل الأعضاء",
@@ -1257,7 +1257,7 @@ function renderMembers(){
 
     const message = state.search
       ? "جرّب البحث باستخدام الاسم أو اسم المستخدم أو كود عضوية صحيح."
-      : "سيظهر الأعضاء هنا عندما تتوفر ملفات عضوية مكتملة في دليل هنون.";
+      : "سيظهر الأعضاء هنا عندما تتوفر ملفات عضوية مكتملة في دليل ماس.";
 
     showState(title,message);
     return;
@@ -1268,7 +1268,7 @@ function renderMembers(){
       member.full_name ||
       member.username ||
       member.member_code ||
-      "عضو هنون";
+      "عضو ماس";
 
     const avatar = publicAvatar(member.avatar_path);
 
@@ -1304,7 +1304,7 @@ function renderMembers(){
             : ""}
 
           <p class="member-bio">
-            ${bio ? esc(bio) : "عضو في مجتمع هنون"}
+            ${bio ? esc(bio) : "عضو في مجتمع ماس"}
           </p>
 
           <a
@@ -1408,7 +1408,7 @@ try{
   await initializeNotificationCore(refreshNotificationBadge);
   await refreshNotificationBadge();
 }catch(error){
-  console.error("HANOON members notifications:",error);
+  console.error("MAS members notifications:",error);
 }
 </script>
 
