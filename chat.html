@@ -587,6 +587,33 @@ body{background:#080b13}
   .story-caption{bottom:42px}
 }
 
+
+/* WhatsApp-inspired layout with a distinct Lames visual identity */
+:root{--bg:#07111b;--panel:#101d2b;--panel2:#15283a;--text:#f4f8ff;--muted:#a6b8c9;--purple:#8d79ff;--cyan:#64dfd0;--line:rgba(185,215,235,.13)}
+body{background:#07111b}
+.app:before{background:radial-gradient(ellipse at 6% 8%,#167c8c55,transparent 32%),radial-gradient(ellipse at 92% 78%,#7754b855,transparent 34%),radial-gradient(ellipse at 52% 48%,#1b587333,transparent 55%),linear-gradient(145deg,#08121f,#10172a 48%,#071923)}
+body:after{opacity:.24;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23a9e6e3' stroke-opacity='.25' stroke-width='.7'%3E%3Cpath d='M0 70Q35 0 70 70T140 70M0 105Q35 35 70 105T140 105M0 35Q35 -35 70 35T140 35'/%3E%3C/g%3E%3C/svg%3E")}
+.panel{background:linear-gradient(155deg,rgba(17,34,49,.94),rgba(9,22,34,.96));border-color:#a7d4dc22;box-shadow:0 24px 80px #0008}
+.sidebar:before{opacity:.9;background:radial-gradient(ellipse at 4% 0%,#29c4bc21,transparent 40%),radial-gradient(ellipse at 100% 72%,#8b69ff24,transparent 42%)}
+.brandbar{min-height:73px;padding:10px 16px}.brand-logo{background:linear-gradient(145deg,#65e3d0,#6b64e8 62%,#b27ad9);box-shadow:0 9px 28px #4acdc655}
+.brand-sub{color:#9ac7d2}.brand-actions{display:flex;gap:7px}.brand-actions .icon-btn{width:38px;height:38px;border-radius:13px}
+.sidebar-search{height:48px;margin:12px 14px 9px;border-radius:24px;background:#e7f4ff12;border-color:#9edee52a}.sidebar-search input{font-size:12px}
+.meta-ai-mark{width:27px;height:27px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:#e7faff0c}.meta-ai-mark svg{width:24px;height:24px}
+.inbox-heading{padding:6px 17px 8px;display:flex;align-items:center;justify-content:space-between}.inbox-heading h1{font-size:18px;margin:0}
+.new-contact-link{border:0;background:transparent;color:#7fe1d4;font-size:10px;font-weight:800}
+.story-section{padding:11px 15px 13px;background:linear-gradient(100deg,#2b9f9a0c,#8b75ee0a)}.story-ring{background:linear-gradient(140deg,#65e4d2,#8c75ff 52%,#e4a0d1)}.story-add{background:#36c59c}
+.tabs{gap:7px;padding:0 14px 12px}.tabs button{border-radius:24px;padding:7px 13px;background:#d9f4ff0a;border-color:#b4dce01c}.tabs button.active{background:linear-gradient(110deg,#1b9e8d55,#7d6ae933);border-color:#62d7ca66}
+.conversation-list{padding:0 11px 12px}.conversation-item{min-height:78px;padding:11px 8px;border-radius:16px;border-bottom:1px solid #b5d4e20b}.conversation-item:hover{background:#d8f5ff0a}.conversation-item.active{background:linear-gradient(100deg,#2eafa21e,#8470e81b);border-color:#75d8d033}
+.avatar{border-radius:50%;width:52px;height:52px;border:1px solid #c6eced2a}.conversation-name{font-size:13px}.conversation-preview{font-size:10.5px;color:#a9bac9}.conversation-time{color:#88a1b5}
+.inbox-bottom-nav{height:76px;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:#091725ed;border-top-color:#a9d6dc1c;justify-content:space-around}
+.inbox-bottom-nav button{min-width:0;flex:1;gap:4px;font-size:9px;color:#91a8bb}.inbox-bottom-nav button svg{width:21px;height:21px}.inbox-bottom-nav button.active{color:#73e2d0}.inbox-bottom-nav button.active svg{filter:drop-shadow(0 0 7px #61dfd277)}
+.floating-new-chat{position:absolute;z-index:8;bottom:91px;right:22px;width:57px;height:57px;border:0;border-radius:19px;background:linear-gradient(145deg,#54e0b0,#1aaf83);color:#062a25;display:grid;place-items:center;box-shadow:0 12px 28px #1ba77b66}.floating-new-chat svg{width:27px;height:27px;stroke:#062a25;stroke-width:2.3}
+.chat-header{background:linear-gradient(100deg,#122b3cf5,#121a31f5);border-bottom-color:#b5dce21a}
+.chat-content{background-color:#091827;background-image:radial-gradient(ellipse at 12% 15%,#35b5aa1c,transparent 38%),radial-gradient(ellipse at 90% 85%,#8464df1c,transparent 42%),linear-gradient(135deg,#091827,#111b31 55%,#0b202b)}
+.composer-wrap{background:#0c1b2bf2;border-top-color:#b5dce21a}.composer-input{background:#d9f6ff0b;border-color:#b9dce222}.send-btn{background:linear-gradient(145deg,#64dfcf,#6572e8)}
+.story-viewer{background:#07121d}.qr-modal{text-align:center}.qr-code-box{width:220px;height:220px;margin:15px auto;padding:12px;background:white;border-radius:18px;display:grid;place-items:center}.qr-code-box img,.qr-code-box canvas{max-width:100%;max-height:100%}.qr-account{font-size:10px;color:#a9c2d0;margin:9px 0;text-align:center}
+@media(max-width:650px){.brandbar{min-height:66px}.inbox-heading{padding:6px 15px 8px}.story-section{padding:9px 13px 11px}.tabs{padding-bottom:10px}.conversation-item{min-height:76px}.floating-new-chat{bottom:91px;right:18px;width:58px;height:58px}.inbox-bottom-nav button{font-size:8px}.inbox-bottom-nav button svg{width:22px;height:22px}}
+
 </style>
 </head>
 <body>
@@ -602,24 +629,20 @@ body{background:#080b13}
           <div class="brand-sub">PRIVATE CONNECTIONS</div>
         </div>
       </div>
-      <button class="icon-btn" id="myPhoneBtn" title="إضافة أو تعديل رقم الهاتف">
-        <svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg>
-      </button>
-      <button class="icon-btn" id="newChatBtn" title="محادثة جديدة">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
+      <div class="brand-actions">
+        <button class="icon-btn" id="myPhoneBtn" title="رقم هاتفي"><svg viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M10 18h4"/></svg></button>
+        <button class="icon-btn" id="myQrBtn" title="رمز QR الخاص بي"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v2M14 20h2M19 19v2M21 21h-2"/></svg></button>
+        <button class="icon-btn" id="newChatBtn" title="محادثة جديدة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
     </div>
 
     <label class="sidebar-search">
       <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
-      <input id="searchChats" type="search" placeholder="ابحث في المحادثات...">
+      <button class="meta-ai-mark" id="metaAiBtn" type="button" title="مساعد Lames الذكي" aria-label="مساعد Lames الذكي"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="url(#aiGrad)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#68e4d0"/><stop offset=".5" stop-color="#8d78ff"/><stop offset="1" stop-color="#f0a2d5"/></linearGradient></defs></svg></button>
+      <input id="searchChats" type="search" placeholder="اسأل Lames AI أو ابحث">
     </label>
 
-    <div class="inbox-heading">
-      <div class="eyebrow">LAMES • CONNECT</div>
-      <h1>محادثاتك</h1>
-      <p>كل لحظة مهمة، في مكان واحد.</p>
-    </div>
+    <div class="inbox-heading"><h1>الدردشات</h1><button class="new-contact-link" id="newContactBtn" type="button">جهة اتصال جديدة</button></div>
 
     <section class="story-section" aria-label="الحالات">
       <div class="story-heading"><strong>الحالات</strong><span>تختفي بعد 24 ساعة</span></div>
@@ -635,7 +658,8 @@ body{background:#080b13}
     <div class="tabs" id="chatTabs">
       <button class="active" data-filter="all">الكل</button>
       <button data-filter="unread">غير مقروءة</button>
-      <button data-filter="pinned">المثبتة</button>
+      <button data-filter="favorites">المفضلة</button>
+      <button data-filter="groups">المجموعات</button>
       <button data-filter="archived">الأرشيف</button>
     </div>
 
@@ -647,15 +671,12 @@ body{background:#080b13}
     </div>
 
     <nav class="inbox-bottom-nav" aria-label="التنقل الرئيسي">
-      <button class="active" type="button" aria-current="page" id="chatsNavBtn">
-        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg>
-        <span>الدردشات</span>
-      </button>
-      <button type="button" id="updatesNavBtn">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-        <span>الحالات</span>
-      </button>
+      <button type="button" id="callsNavBtn"><svg viewBox="0 0 24 24"><path d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z"/></svg><span>المكالمات</span></button>
+      <button type="button" id="groupsNavBtn"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M15 15c3.5-.3 5.5 1.4 6 4"/></svg><span>المجموعات</span></button>
+      <button type="button" id="updatesNavBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>التحديثات</span></button>
+      <button class="active" type="button" aria-current="page" id="chatsNavBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><span>الدردشات</span></button>
     </nav>
+    <button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="محادثة جديدة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
 
   <main class="panel main" id="mainPanel">
@@ -766,6 +787,9 @@ body{background:#080b13}
   </div>
 </div>
 
+<div class="modal-backdrop" id="myQrModal"><div class="modal qr-modal"><div class="modal-head"><h3>رمز Lames الخاص بي</h3><button class="modal-close" data-close="myQrModal">×</button></div><p>شارك الرمز ليتمكن الآخرون من فتح محادثة معك. لا يحتوي الرمز على رسائلك أو بيانات محادثاتك.</p><div id="myQrCode" class="qr-code-box"></div><div class="qr-account" id="qrAccountLabel"></div><div class="modal-actions"><button class="primary-btn" id="downloadQrBtn">حفظ الرمز</button><button class="icon-btn" id="scanQrBtn">مسح رمز</button></div></div></div>
+<div class="modal-backdrop" id="scanQrModal"><div class="modal"><div class="modal-head"><h3>مسح رمز QR</h3><button class="modal-close" data-close="scanQrModal">×</button></div><p>وجّه الكاميرا إلى رمز Lames لفتح حساب صاحبه.</p><video id="qrScannerVideo" playsinline style="width:100%;border-radius:16px;background:#080b13;max-height:340px"></video><div id="qrScanStatus" class="qr-account">استعد لقراءة الرمز...</div><div class="modal-actions"><button class="icon-btn" id="stopQrScanBtn">إيقاف الكاميرا</button></div></div></div>
+<div class="modal-backdrop" id="aiInfoModal"><div class="modal"><div class="modal-head"><h3>Lames AI</h3><button class="modal-close" data-close="aiInfoModal">×</button></div><p>واجهة المساعد الذكي جاهزة للتصميم، لكن تشغيل إجابات الذكاء الاصطناعي يحتاج ربط خدمة AI آمنة من الخادم.</p><div class="modal-actions"><button class="primary-btn" data-close="aiInfoModal">حسنًا</button></div></div></div>
 <div class="modal-backdrop" id="phoneSettingsModal">
   <div class="modal">
     <div class="modal-head">
@@ -1180,7 +1204,8 @@ function renderConversationList(){
     const match=!q||name.includes(q)||(c.otherProfile?.username||"").toLowerCase().includes(q);
     if(!match)return false;
     if(state.filter==="unread")return c.unread>0;
-    if(state.filter==="pinned")return !!c.own?.pinned_at;
+    if(state.filter==="pinned"||state.filter==="favorites")return !!c.own?.pinned_at;
+    if(state.filter==="groups")return c.conversation_type==="group";
     if(state.filter==="archived")return !!c.own?.archived_at;
     return !c.own?.archived_at;
   });
@@ -1650,14 +1675,27 @@ function subscribeToList(){
     .subscribe();
 }
 
+function setBottomTab(id){document.querySelectorAll(".inbox-bottom-nav button").forEach(b=>{b.classList.toggle("active",b.id===id);if(b.id===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
+function ensureQrLibrary(){return new Promise((resolve,reject)=>{if(window.QRCode)return resolve();const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";script.onload=()=>window.QRCode?resolve():reject(new Error("QR unavailable"));script.onerror=()=>reject(new Error("QR load failed"));document.head.appendChild(script)})}
+async function openMyQr(){$("myQrCode").innerHTML="";$("qrAccountLabel").textContent=profileName(state.profile);showModal("myQrModal");try{await ensureQrLibrary();new window.QRCode($("myQrCode"),{text:"LAMES:USER:"+state.user.id,width:190,height:190,colorDark:"#102331",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel.M})}catch(e){$("myQrCode").textContent="تعذر إنشاء الرمز. تحقق من الاتصال."}}
+function downloadMyQr(){const canvas=$("myQrCode").querySelector("canvas"),image=$("myQrCode").querySelector("img"),url=canvas?.toDataURL("image/png")||image?.src;if(!url){toast("رمز QR غير جاهز");return}const a=document.createElement("a");a.href=url;a.download="lames-qr.png";a.click()}
+let qrStream=null,qrFrame=null;
+async function startQrScan(){if(!("BarcodeDetector" in window)){toast("مسح QR غير مدعوم في هذا المتصفح");return}try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("qrScannerVideo").srcObject=qrStream;await $("qrScannerVideo").play();showModal("scanQrModal");const detector=new BarcodeDetector({formats:["qr_code"]});const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect($("qrScannerVideo"));const value=codes[0]?.rawValue||"";if(value.startsWith("LAMES:USER:")){const id=value.slice(11);stopQrScan();closeModal("scanQrModal");if(id===state.user.id){toast("هذا رمز حسابك");return}await openDirectChat(id)}}catch(e){}if(qrStream)qrFrame=requestAnimationFrame(scan)};scan()}catch(e){toast("اسمح باستخدام الكاميرا لمسح رمز QR")}}
+function stopQrScan(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;if($("qrScannerVideo"))$("qrScannerVideo").srcObject=null}
 function bindEvents(){
   $("newChatBtn").addEventListener("click",()=>showModal("newChatModal"));
   $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
-  $("updatesNavBtn").addEventListener("click",()=>{
-    $("storyRail").scrollIntoView({behavior:"smooth",block:"center"});
-    $("storyRail").querySelector(".story-card[data-story-user]")?.focus();
-  });
-  $("chatsNavBtn").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+  $("updatesNavBtn").addEventListener("click",()=>{setBottomTab("updatesNavBtn");$("storyRail").scrollIntoView({behavior:"smooth",block:"center"})});
+  $("chatsNavBtn").addEventListener("click",()=>{setBottomTab("chatsNavBtn");$("chatTabs").querySelector('[data-filter="all"]').click()});
+  $("groupsNavBtn").addEventListener("click",()=>{setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
+  $("callsNavBtn").addEventListener("click",()=>{setBottomTab("callsNavBtn");toast("سجل المكالمات سيظهر بعد ربط خدمة المكالمات الحقيقية")});
+  $("floatingNewChat").addEventListener("click",()=>showModal("newChatModal"));
+  $("newContactBtn").addEventListener("click",()=>showModal("newChatModal"));
+  $("metaAiBtn").addEventListener("click",()=>showModal("aiInfoModal"));
+  $("myQrBtn").addEventListener("click",openMyQr);
+  $("downloadQrBtn").addEventListener("click",downloadMyQr);
+  $("scanQrBtn").addEventListener("click",startQrScan);
+  $("stopQrScanBtn").addEventListener("click",stopQrScan);
   $("storyFileInput").addEventListener("change",async e=>{
     const file=e.target.files?.[0];if(!file)return;
     await createStory(file);e.target.value="";
@@ -1772,6 +1810,7 @@ function bindEvents(){
 }
 
 window.addEventListener("pagehide",()=>{
+  stopQrScan();
   updateMyPresence(false);
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
