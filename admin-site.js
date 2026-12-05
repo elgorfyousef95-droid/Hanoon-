@@ -1,12 +1,12 @@
 
 /* =====================================================
-   HANOON WORLD — SITE DESIGN EDITOR
+   MAS — SITE DESIGN EDITOR
    File: admin-site.js
    Connected to Supabase RPC
 ===================================================== */
 
 const SITE_DEFAULTS = {
-  brand: "HANOON WORLD",
+  brand: "MAS",
   title: "عالمك يبدأ من هنا",
   description: "اكتشف مجتمع هَنون وتواصل مع الأصدقاء.",
   buttonText: "اكتشف الموقع",
@@ -117,7 +117,7 @@ export function mountSiteEditor(options = {}) {
 
       <header class="page-head">
         <div>
-          <div class="eyebrow">HANOON WORLD • DESIGN STUDIO</div>
+          <div class="eyebrow">MAS • DESIGN STUDIO</div>
           <h1>محرر تصميم الموقع</h1>
           <p>تحكم في الهوية البصرية والنصوص والخلفيات وترتيب الأقسام.</p>
         </div>
@@ -165,7 +165,7 @@ export function mountSiteEditor(options = {}) {
           </div>
 
           <div class="hw-preview" id="se-preview">
-            <div class="hw-chip">HANOON WORLD</div>
+            <div class="hw-chip">MAS</div>
             <h2 id="se-preview-title">عالمك يبدأ من هنا</h2>
             <p id="se-preview-description">اكتشف مجتمع هَنون وتواصل مع الأصدقاء.</p>
             <button class="hw-action primary" type="button" id="se-preview-button">
