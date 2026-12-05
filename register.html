@@ -1123,10 +1123,24 @@
 
       } catch (error) {
         console.error("MAS login:", error);
-        showMessage(
-          $("loginMessage"),
-          error?.message || "تعذر تسجيل الدخول. حاول مرة أخرى."
-        );
+
+        let friendlyMessage = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        try {
+          const response = error?.context;
+          if (response && typeof response.clone === "function") {
+            const payload = await response.clone().json();
+            friendlyMessage =
+              payload?.error ||
+              payload?.message ||
+              friendlyMessage;
+          } else if (error?.message && !error.message.includes("Edge Function returned")) {
+            friendlyMessage = error.message;
+          }
+        } catch (_) {
+          // Keep the safe Arabic fallback when the response body is unavailable.
+        }
+
+        showMessage($("loginMessage"), friendlyMessage);
       } finally {
         setBusy(button, false);
       }
