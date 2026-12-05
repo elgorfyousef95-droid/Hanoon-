@@ -1019,9 +1019,18 @@
       } catch (error) {
         console.error("MAS signup:", error);
 
-        const message =
-          error?.message ||
-          "حدث خطأ أثناء إنشاء الحساب. تحقق من البيانات وحاول مرة أخرى.";
+        let message = "حدث خطأ أثناء إنشاء الحساب. حاول مرة أخرى.";
+        try {
+          const response = error?.context;
+          if (response && typeof response.clone === "function") {
+            const payload = await response.clone().json();
+            message = payload?.error || payload?.message || message;
+          } else if (error?.message && !error.message.includes("Edge Function returned")) {
+            message = error.message;
+          }
+        } catch (_) {
+          // Keep the Arabic fallback if the response body cannot be read.
+        }
 
         showMessage($("registerMessage"), message);
       } finally {
