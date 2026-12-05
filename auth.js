@@ -34,37 +34,40 @@ function normalizeUsername(username) {
     .toLowerCase();
 }
 
-function validateCredentials(username, password) {
-  const cleanUsername = normalizeUsername(username);
+function normalizePhone(value) {
+  const raw = String(value || "").trim();
+  let digits = raw.replace(/\\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("20")) return "+" + digits;
+  if (digits.startsWith("0")) return "+20" + digits.slice(1);
+  if (raw.startsWith("+")) return "+" + digits;
+  return "+20" + digits;
+}
 
-  if (!/^[a-z0-9_]{3,24}$/.test(cleanUsername)) {
-    throw new Error(
-      "اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو _"
-    );
+function validateCredentials(identifier, password) {
+  const raw = String(identifier || "").trim();
+  const cleanUsername = normalizeUsername(raw);
+  const looksLikePhone = /[+\\s()-]/.test(raw) || /^01[0-9]{8,9}$/.test(raw) || /^20[0-9]{9,10}$/.test(raw);
+  const cleanIdentifier = looksLikePhone ? normalizePhone(raw) : cleanUsername;
+
+  if (looksLikePhone && !/^\\+[1-9][0-9]{7,14}$/.test(cleanIdentifier)) {
+    throw new Error("اكتب رقم هاتف صحيحًا مثل 01012345678.");
   }
-
-  if (
-    typeof password !== "string" ||
-    password.length < 8 ||
-    password.length > 72
-  ) {
-    throw new Error(
-      "كلمة المرور يجب أن تكون من 8 إلى 72 حرفًا"
-    );
+  if (!looksLikePhone && !/^[a-z0-9_]{3,24}$/.test(cleanIdentifier)) {
+    throw new Error("اكتب رقم هاتف صحيحًا أو اسم المستخدم القديم.");
   }
-
-  return cleanUsername;
+  if (typeof password !== "string" || password.length < 8 || password.length > 72) {
+    throw new Error("كلمة المرور يجب أن تكون من 8 إلى 72 حرفًا");
+  }
+  return { identifier: cleanIdentifier, isPhone: looksLikePhone };
 }
 
 /* -----------------------------------------
    EDGE FUNCTION REQUEST
 ----------------------------------------- */
 
-async function requestAuthentication(action, username, password) {
-  const cleanUsername = validateCredentials(
-    username,
-    password
-  );
+async function requestAuthentication(action, identifier, password, extra = {}) {
+  const validated = validateCredentials(identifier, password);
 
   let response;
 
@@ -80,7 +83,9 @@ async function requestAuthentication(action, username, password) {
 
       body: JSON.stringify({
         action,
-        username: cleanUsername,
+        identifier: validated.identifier,
+        ...(validated.isPhone ? {} : { username: validated.identifier }),
+        ...(extra.phone ? { phone: normalizePhone(extra.phone) } : {}),
         password
       })
     });
@@ -147,10 +152,10 @@ async function saveSession(session) {
    SIGN IN
 ----------------------------------------- */
 
-export async function signIn(username, password) {
+export async function signIn(identifier, password) {
   const result = await requestAuthentication(
     "signin",
-    username,
+    identifier,
     password
   );
 
@@ -170,11 +175,12 @@ export async function signIn(username, password) {
    SIGN UP
 ----------------------------------------- */
 
-export async function signUp(username, password) {
+export async function signUp(username, password, phone) {
   const result = await requestAuthentication(
     "signup",
     username,
-    password
+    password,
+    { phone }
   );
 
   const authenticated = await saveSession(
