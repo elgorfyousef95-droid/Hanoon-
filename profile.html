@@ -446,6 +446,11 @@ body.vip-profile .hero{border:1px solid #e5c57866;box-shadow:0 0 45px #d9b35a20,
 body.vip-profile .cover-label{background:#211b30dd;border:1px solid #f0d18c66;color:#ffe4a6}
 body.vip-profile .pill.vip{display:inline-flex;background:linear-gradient(120deg,#f7e7b5,#c59a48);color:#241a0b;border-color:#fff0c0;box-shadow:0 5px 24px #d6ac5c55}
 
+body.vip-profile .hero{border:1px solid #e5c57888;box-shadow:0 0 50px #d9b35a24,0 30px 90px #0008}
+body.vip-profile .name{color:#f4d58f;text-shadow:0 0 22px #d8b35d55}
+body.vip-profile .pill.vip{display:inline-flex;background:linear-gradient(120deg,#fff0b9,#d7ad56 52%,#fff0bd);color:#261b08;border:1px solid #fff0c0;font-weight:950;letter-spacing:.5px;box-shadow:0 5px 24px #d6ac5c55}
+body.vip-profile .stat-card strong{color:#f3d68f;text-shadow:0 0 20px #d9b35a55}
+
 </style>
 </head>
 
@@ -892,8 +897,9 @@ async function loadCounts(userId) {
 
   setText("followingCount", number(following));
   setText("giftsCount", number(gifts));
-  setText("coinsCount", number(wallet?.coins || 0));
-  setText("gemsCount", number(wallet?.gems || 0));
+  const founderVip = state.profile?.member_code === "MAS-E09C2EDC05" && state.profile?.is_vip === true;
+  setText("coinsCount", founderVip ? "∞" : number(wallet?.coins || 0));
+  setText("gemsCount", founderVip ? "∞" : number(wallet?.gems || 0));
 
   const leaderboard = leaderboardResult?.data || [];
   const myRank = leaderboard.find(row => row.member_id === userId);
@@ -1013,7 +1019,7 @@ function renderProfile(profile) {
   if ($("founderBadge")) $("founderBadge").hidden = !isAdmin;
   if ($("adminBadge")) $("adminBadge").hidden = !isAdmin;
   if ($("vipBadge")) $("vipBadge").hidden = !(isAdmin || profile.is_vip === true);
-  if (profile.is_vip === true && !isAdmin) $("vipBadge").textContent = "LAMES VIP";
+  if (profile.is_vip === true && !isAdmin) $("vipBadge").textContent = "VIP ∞";
 
   const fullName = $("fullName");
   const verifiedBadge = $("verifiedBadge");
@@ -1030,7 +1036,7 @@ function renderProfile(profile) {
   setText("memberCode", code);
   setText("joinedDate", joined);
 
-  setText("accountType", isAdmin ? "حساب الإدارة" : profile.is_vip === true ? "عضوية Lames VIP" : "عضو Lames");
+  setText("accountType", isAdmin ? "حساب الإدارة" : profile.is_vip === true ? "VIP ∞ · العضوية الأعلى" : "عضو Lames");
   setText("privacyBadge", profile.is_private ? "حساب خاص" : "حساب عام");
 
   const bio = String(profile.bio || "").trim();
