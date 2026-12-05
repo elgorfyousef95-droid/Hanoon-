@@ -1001,7 +1001,8 @@ const state = {
   settings:{wallpaper_key:"default",bubble_theme:"violet",chat_theme:"dark",read_receipts:true,media_auto_download:"wifi"},
   signedUrls:new Map(),
   presenceByUser:new Map(),
-  heartbeatTimer:null
+  heartbeatTimer:null,
+  typingHeaderTimer:null
 };
 
 const WALLPAPERS = {
@@ -1659,7 +1660,13 @@ function subscribeToConversation(){
   });
   state.typingChannel.on("broadcast",{event:"typing"},payload=>{
     if(payload.payload?.user_id!==state.user.id){
-      $("typingIndicator").textContent=payload.payload?.typing?"يكتب الآن...":"";
+      const typing=!!payload.payload?.typing;
+      $("typingIndicator").textContent=typing?"يكتب الآن...":"";
+      clearTimeout(state.typingHeaderTimer);
+      if(typing){
+        $("headerStatus").textContent="يكتب الآن...";
+        state.typingHeaderTimer=setTimeout(()=>refreshOtherPresence().catch(()=>{}),4000);
+      }else refreshOtherPresence().catch(()=>{});
     }
   }).subscribe();
 }
