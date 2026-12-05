@@ -694,6 +694,10 @@ body{background:#071321!important}
 .story-viewer-row .avatar{width:39px;height:39px;border-radius:50%}
 .story-viewer-row strong{display:block;font-size:11px}.story-viewer-row small{display:block;font-size:9px;color:#9bb0c2;margin-top:3px}
 
+
+.story-privacy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto 15px;padding:13px 15px;border:1px solid #c2e8ee24;border-radius:15px;background:rgba(5,21,35,.78)}
+.story-privacy-row label{font-size:11px;color:#c5d5e1}.story-privacy-row select{max-width:190px;border:1px solid #c2e8ee28;border-radius:10px;padding:8px 10px;background:#071a2a;color:#f5f8ff;font:700 10px Cairo}
+
 </style>
 </head>
 <body>
@@ -743,7 +747,7 @@ body{background:#071321!important}
     <button class="floating-ai" id="floatingAiBtn" type="button" aria-label="Lames AI" title="Lames AI"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="إضافة" title="إضافة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
 
-<section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStoryTop">＋</button></header><div class="full-page-content updates-content"><input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden><h3>الحالات</h3><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
+<section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStoryTop">＋</button></header><div class="full-page-content updates-content"><input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden><h3>الحالات</h3><div class="story-privacy-row"><label for="storyVisibilitySelect">من يمكنه مشاهدة حالتك؟</label><select id="storyVisibilitySelect"><option value="contacts">جهات اتصالي المتبادلة</option><option value="everyone">الجميع</option><option value="only_me">أنا فقط</option></select></div><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
 <section class="lames-full-page" id="plusActionsPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>إضافة وبدء جديد</strong><small>اعثر على أصحابك وابدأ التواصل</small></div></header><div class="full-page-content plus-page-content">
 <div class="contact-create-card"><div class="contact-create-title"><span class="action-symbol">＋</span><div><b>إضافة صديق أو جهة اتصال</b><small>اكتب الرقم والاسم اللي هيظهر عندك</small></div></div>
 <label for="plusContactName">الاسم عندك</label><input id="plusContactName" class="field" maxlength="60" placeholder="مثال: أحمد صاحبي">
@@ -1117,7 +1121,7 @@ async function createStory(file){
   const {error:uploadError}=await supabase.storage.from("lames-stories").upload(path,file,{contentType:file.type,upsert:false});
   if(uploadError){toast("تعذر رفع الحالة: "+uploadError.message);return}
   const {error}=await supabase.from("lames_stories").insert({
-    user_id:state.user.id,media_path:path,media_type:type,caption:"",expires_at:new Date(Date.now()+86400000).toISOString()
+    user_id:state.user.id,media_path:path,media_type:type,caption:"",visibility:$("storyVisibilitySelect").value,expires_at:new Date(Date.now()+86400000).toISOString()
   });
   if(error){await supabase.storage.from("lames-stories").remove([path]);toast("تعذر نشر الحالة");return}
   toast("تم نشر حالتك لمدة 24 ساعة");
