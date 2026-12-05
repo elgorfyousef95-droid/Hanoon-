@@ -849,7 +849,7 @@
       if (currentStep === 2) {
         const age = Number($("age").value);
         const phone = normalizePhone($("phoneNumber").value);
-        if (!/^\\+[1-9][0-9]{7,14}$/.test(phone)) return "اكتب رقم هاتف صحيحًا مع مفتاح الدولة.";
+        if (!/^\+[1-9][0-9]{7,14}$/.test(phone)) return "اكتب رقم هاتف صحيحًا مع مفتاح الدولة.";
         if (!$("nickname").value.trim()) return "اكتب اللقب الذي تريد ظهوره.";
         if (!Number.isInteger(age) || age < 13 || age > 120) {
           return "اكتب سنًا صحيحًا من 13 إلى 120.";
