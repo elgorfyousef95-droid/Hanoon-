@@ -36,7 +36,7 @@ function normalizeUsername(username) {
 
 function normalizePhone(value) {
   const raw = String(value || "").trim();
-  let digits = raw.replace(/\\D/g, "");
+  let digits = raw.replace(/\D/g, "");
   if (digits.startsWith("00")) digits = digits.slice(2);
   if (digits.startsWith("20")) return "+" + digits;
   if (digits.startsWith("0")) return "+20" + digits.slice(1);
@@ -47,10 +47,10 @@ function normalizePhone(value) {
 function validateCredentials(identifier, password) {
   const raw = String(identifier || "").trim();
   const cleanUsername = normalizeUsername(raw);
-  const looksLikePhone = /[+\\s()-]/.test(raw) || /^01[0-9]{8,9}$/.test(raw) || /^20[0-9]{9,10}$/.test(raw);
+  const looksLikePhone = /[+\s()-]/.test(raw) || /^01[0-9]{8,9}$/.test(raw) || /^20[0-9]{9,10}$/.test(raw);
   const cleanIdentifier = looksLikePhone ? normalizePhone(raw) : cleanUsername;
 
-  if (looksLikePhone && !/^\\+[1-9][0-9]{7,14}$/.test(cleanIdentifier)) {
+  if (looksLikePhone && !/^\+[1-9][0-9]{7,14}$/.test(cleanIdentifier)) {
     throw new Error("اكتب رقم هاتف صحيحًا مثل 01012345678.");
   }
   if (!looksLikePhone && !/^[a-z0-9_]{3,24}$/.test(cleanIdentifier)) {
