@@ -498,7 +498,11 @@ const state = {
   2) كان ملفها المستقل موجودًا ضمن قائمة الملفات الجاهزة.
 */
 const READY_GAME_FILES = new Set([
-  "tic-tac-toe"
+  "domino",
+  "ludo",
+  "tic-tac-toe",
+  "2048",
+  "memory-match"
 ]);
 
 function isGameFileReady(game){
@@ -735,7 +739,7 @@ function renderGames(){
   $("gamesGrid").innerHTML = games.map((game,index)=>{
     const title = game.title_ar || game.title_en || "لعبة";
     const description =
-      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة هنون.";
+      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة MAS.";
     const category = CATEGORY_NAMES[game.category] || "ألعاب متنوعة";
     const ready = isGameFileReady(game);
     const cover = getCover(game);
@@ -825,7 +829,7 @@ async function loadGames(){
 
     renderGames();
   }catch(error){
-    console.error("HANOON games:",error);
+    console.error("MAS games:",error);
     $("gamesCount").textContent = "تعذر التحميل";
     showEmpty("تعذر تحميل الألعاب","حدث خطأ أثناء الاتصال بقاعدة البيانات. حاول مرة أخرى.",true);
   }
@@ -859,7 +863,7 @@ async function startPage(){
     await Promise.allSettled([loadProfile(),loadWallet()]);
     await loadGames();
   }catch(error){
-    console.error("HANOON games startup:",error);
+    console.error("MAS games startup:",error);
     showEmpty("تعذر فتح الصفحة","حدث خطأ أثناء تجهيز الصفحة. أعد تحميلها.");
   }
 }
