@@ -45,7 +45,7 @@ button:disabled{opacity:.55}
 import {supabase} from "./supabase.js";
 const $=id=>document.getElementById(id);
 function normalizeEgyptPhone(value){
- let d=String(value||"").replace(/\\D/g,"");
+ let d=String(value||"").replace(/\D/g,"");
  if(d.startsWith("0020"))d=d.slice(4);
  else if(d.startsWith("20"))d=d.slice(2);
  if(d.startsWith("0"))d=d.slice(1);
