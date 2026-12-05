@@ -1830,15 +1830,12 @@ function bindEvents() {
     });
   });
 
-  [
-    "createRoomButton",
-    "joinRoomButton",
-    "quickMatchButton",
-    "inviteFriendButton"
-  ].forEach(id => {
-    $(id)?.addEventListener("click", () => {
-      toast("نظام الغرف والبحث عن اللاعبين لم يُربط بعد.");
-    });
+  $("quickMatchButton")?.addEventListener("click", () => {
+    document.querySelector('#playerOptions [data-value="2"]')?.click();
+    document.querySelector('#playTypeOptions [data-value="online"]')?.click();
+    state.playersCount = 2;
+    state.playType = "online";
+    startOnlineDomino();
   });
 }
 
