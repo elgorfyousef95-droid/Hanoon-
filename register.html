@@ -1150,13 +1150,15 @@
           );
           return;
         }
-
+        const {data:phoneEntry,error:phoneError}=await supabase.from("profile_phone_directory").select("user_id").eq("user_id",data.user.id).maybeSingle();
+        if(phoneError)throw phoneError;
+        if(!phoneEntry){window.location.href="./phone-setup.html";return}
         window.location.href = "./home.html";
 
       } catch (error) {
         console.error("MAS login:", error);
 
-        let friendlyMessage = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+        let friendlyMessage = "رقم الهاتف أو كلمة المرور غير صحيحة.";
         try {
           const response = error?.context;
           if (response && typeof response.clone === "function") {
