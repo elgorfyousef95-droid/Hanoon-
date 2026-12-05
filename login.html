@@ -225,7 +225,8 @@
       .card { padding:23px 19px; }
       .brand h1 { font-size:22px; }
     }
-  </style>
+  .phone-input-row{display:flex;align-items:center;gap:8px;direction:ltr}.phone-input-row span{height:49px;min-width:62px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#1b2430;color:#b9eee6;font-weight:900;font-size:13px}.phone-input-row input{flex:1;min-width:0;text-align:left}
+</style>
 </head>
 
 <body>
@@ -251,7 +252,7 @@
 
       <form id="loginForm">
         <label for="username">رقم الهاتف</label>
-        <input
+        <div class="phone-input-row"><span>+20</span><input
           id="username"
           type="tel"
           inputmode="tel"
@@ -259,7 +260,7 @@
           autocomplete="tel"
           maxlength="18"
           required
-        >
+        ></div>
 
         <label for="password">كلمة المرور</label>
         <div class="password-wrap">
