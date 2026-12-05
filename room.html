@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090914">
-<title>صالة الغرفة | HANOON WORLD</title>
+<title>صالة الغرفة | MAS</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -57,7 +57,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 <div class="backdrop"></div>
 <div class="wrap">
 <header>
-<a class="brand" href="rooms.html">HANOON WORLD<small>ROOM LOBBY</small></a>
+<a class="brand" href="rooms.html">MAS<small>ROOM LOBBY</small></a>
 <a class="btn" href="rooms.html">العودة إلى الساحة</a>
 </header>
 
@@ -99,7 +99,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 </aside>
 </div>
 </main>
-<footer>HANOON WORLD · PLAY TOGETHER</footer>
+<footer>MAS · PLAY TOGETHER</footer>
 </div>
 
 <script>
@@ -171,7 +171,7 @@ async function copyCode(){
 }
 async function shareRoom(){
  const url=location.href,code=room.room_code;
- const text="انضم إلى غرفتي في HANOON WORLD. كود الغرفة: "+code+"\n"+url;
+ const text="انضم إلى غرفتي في MAS. كود الغرفة: "+code+"\n"+url;
  if(navigator.share){try{await navigator.share({title:"دعوة إلى غرفة هنون",text,url})}catch(e){}}
  else{try{await navigator.clipboard.writeText(text);feedback("تم نسخ رابط الدعوة والكود.")}catch(e){feedback("كود الغرفة: "+code)}}
 }
