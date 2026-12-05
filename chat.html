@@ -1653,7 +1653,6 @@ function subscribeToList(){
 function bindEvents(){
   $("newChatBtn").addEventListener("click",()=>showModal("newChatModal"));
   $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
-  $("cameraNavBtn").addEventListener("click",()=> $("storyFileInput").click());
   $("updatesNavBtn").addEventListener("click",()=>{
     $("storyRail").scrollIntoView({behavior:"smooth",block:"center"});
     $("storyRail").querySelector(".story-card[data-story-user]")?.focus();
