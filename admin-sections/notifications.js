@@ -120,7 +120,7 @@ export async function renderNotificationsSection({
       <div class="hn-card">
         <h2 class="hn-title">مركز الإشعارات</h2>
         <div class="hn-muted">
-          إرسال إشعارات رسمية إلى أعضاء HANOON WORLD
+          إرسال إشعارات رسمية إلى أعضاء MAS
         </div>
       </div>
 
@@ -174,7 +174,7 @@ export async function renderNotificationsSection({
             <div class="hn-logo">H</div>
             <div>
               <div style="font-weight:900">
-                إدارة HANOON WORLD
+                إدارة MAS
                 <span class="hn-verified">✓</span>
               </div>
               <div class="hn-official">المرسل الرسمي الموثّق</div>
