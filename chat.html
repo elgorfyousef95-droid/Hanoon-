@@ -984,6 +984,7 @@ const state = {
   messages:[],
   channel:null,
   listChannel:null,
+  listPresenceChannel:null,
   typingChannel:null,
   presenceChannel:null,
   storiesChannel:null,
@@ -1109,7 +1110,7 @@ function saveConversationCache(){
   try{
     const cache=readChatCache();cache.conversations=state.conversations.slice(0,100);cache.presence=Object.fromEntries(state.presenceByUser||[]);
     cache.messages=cache.messages||{};
-    if(state.current?.id&&state.messages.length)cache.messages[state.current.id]=state.messages.slice(-100);
+    if(state.current?.id)cache.messages[state.current.id]=state.messages.slice(-100);
     const keys=Object.keys(cache.messages);if(keys.length>30)keys.slice(0,keys.length-30).forEach(k=>delete cache.messages[k]);
     localStorage.setItem(chatCacheKey(),JSON.stringify(cache));
   }catch(e){console.warn("chat cache",e)}
@@ -1293,17 +1294,19 @@ async function initialize(){
     return;
   }
   state.user=user;
+  restoreConversationCache();
   const {data:profile,error:profileError}=await supabase
     .from("profiles")
     .select("id,full_name,username,avatar_path,is_verified,is_vip,member_code")
     .eq("id",user.id).maybeSingle();
-  if(profileError)throw profileError;
-  state.profile=profile;
+  if(profileError)console.warn("profile refresh unavailable",profileError);
+  state.profile=profile||null;
   const {data:phoneEntry,error:phoneError}=await supabase.from("profile_phone_directory").select("phone_e164").eq("user_id",user.id).maybeSingle();
-  if(phoneError)throw phoneError;
-  if(!phoneEntry){location.replace("phone-setup.html");return}
-  if(phoneEntry.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
-  restoreConversationCache();
+  if(phoneError){
+    console.warn("phone directory unavailable",phoneError);
+    if(!state.conversations.length)throw phoneError;
+  }else if(!phoneEntry){location.replace("phone-setup.html");return}
+  if(phoneEntry?.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
   await updateMyPresence(true);
   startPresenceHeartbeat();
   loadStories().catch(error=>console.warn("stories unavailable",error));
@@ -1329,8 +1332,8 @@ async function loadConversations(){
   if(error)throw error;
   const ids=(members||[]).map(x=>x.conversation_id);
   if(!ids.length){
-    state.conversations=[];
-    renderConversationList();
+    state.conversations=[];state.presenceByUser=new Map();
+    renderConversationList();saveConversationCache();
     return;
   }
   const {data:conversations,error:convError}=await supabase
@@ -1979,11 +1982,22 @@ async function openDirectChat(otherId){
 
 function subscribeToList(){
   if(state.listChannel)supabase.removeChannel(state.listChannel);
+  if(state.listPresenceChannel)supabase.removeChannel(state.listPresenceChannel);
   state.listChannel=supabase.channel("hanoon-chat-list-"+state.user.id)
     .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
       if(payload.new?.sender_id!==state.user.id)loadConversations().catch(()=>{});
     })
     .subscribe();
+  state.listPresenceChannel=supabase.channel("lames-presence-list-"+state.user.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"chat_presence"},payload=>{
+      const row=payload.new;if(!row?.user_id)return;
+      if(state.conversations.some(c=>c.otherProfile?.id===row.user_id)){
+        state.presenceByUser.set(row.user_id,row);
+        renderConversationList();
+        if(state.other?.id===row.user_id)refreshOtherPresence().catch(()=>{});
+        saveConversationCache();
+      }
+    }).subscribe();
 }
 
 function setBottomTab(id){document.querySelectorAll(".inbox-bottom-nav button").forEach(b=>{b.classList.toggle("active",b.id===id);if(b.id===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
@@ -2150,6 +2164,7 @@ window.addEventListener("pagehide",()=>{
   updateMyPresence(false);
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
+  if(state.listPresenceChannel)supabase.removeChannel(state.listPresenceChannel);
   if(state.storiesChannel)supabase.removeChannel(state.storiesChannel);
 });
 document.addEventListener("visibilitychange",()=>{
