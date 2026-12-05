@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080914">
-<title>حسابي | HANOON WORLD</title>
+<title>حسابي | MAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -450,7 +450,7 @@ body.admin-profile .membership-card{
     <span class="brand-mark">
       <svg viewBox="0 0 24 24"><path d="M4 19V5l8 10 8-10v14M3 22h18"/></svg>
     </span>
-    <span>HANOON WORLD</span>
+    <span>MAS</span>
   </a>
   <div class="top-actions">
     <a class="icon-btn" href="home.html" aria-label="الرئيسية">
@@ -473,7 +473,7 @@ body.admin-profile .membership-card{
   <div class="loading" id="loadingState">
     <div class="spinner"></div>
     <strong>جاري تجهيز حسابك</strong>
-    <p>نحمّل بياناتك ومقتنياتك وإحصائياتك من HANOON WORLD.</p>
+    <p>نحمّل بياناتك ومقتنياتك وإحصائياتك من MAS.</p>
   </div>
 
   <section class="error-state" id="errorState" hidden>
@@ -490,7 +490,7 @@ body.admin-profile .membership-card{
     <section class="hero">
       <div class="cover">
         <img class="cover-image" id="coverImage" alt="غلاف الحساب" hidden>
-        <div class="cover-label">HANOON WORLD · PERSONAL SPACE</div>
+        <div class="cover-label">MAS · PERSONAL SPACE</div>
       </div>
 
       <div class="profile-body">
@@ -507,7 +507,7 @@ body.admin-profile .membership-card{
           <div class="identity">
             <div class="eyebrow">
               <svg viewBox="0 0 24 24"><path d="m12 3 2.7 2.7 3.7.2.8 3.5 2 2.6-1.5 3.2.2 3.4-3.3 1.1-2.4 2.1-3.2-1.5-3.4.2-1.1-3.2-2.1-2.4 1.5-3.2-.2-3.4 3.3-1.1z"/><path d="m8.5 12 2.3 2.3 4.8-5"/></svg>
-              HANOON MEMBER PROFILE
+              MAS MEMBER PROFILE
             </div>
 
             <h1 class="name" id="fullName">
@@ -523,12 +523,12 @@ body.admin-profile .membership-card{
             <div class="username" id="username">—</div>
 
             <div class="identity-tags">
-              <span class="pill" id="accountType">عضو هنون</span>
-              <span class="pill admin" id="adminBadge" hidden>إدارة HANOON</span>
+              <span class="pill" id="accountType">عضو ماس</span>
+              <span class="pill admin" id="adminBadge" hidden>إدارة MAS</span>
               <span class="pill vip" id="vipBadge" hidden>VIP ADMIN</span>
               <span class="founder-mark" id="founderBadge" hidden>
                 <svg viewBox="0 0 24 24"><path d="m12 2 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/><path d="m9 12 2 2 4-4"/></svg>
-                مؤسس HANOON WORLD
+                مؤسس MAS
               </span>
               <span class="pill" id="privacyBadge">حساب عام</span>
             </div>
@@ -644,7 +644,7 @@ body.admin-profile .membership-card{
             </span>
             <div>
               <h2>بيانات الحساب</h2>
-              <p>هويتك ومعلوماتك الأساسية داخل عالم هنون</p>
+              <p>هويتك ومعلوماتك الأساسية داخل عالم ماس</p>
             </div>
           </div>
 
@@ -687,11 +687,11 @@ body.admin-profile .membership-card{
         <section class="panel" id="membershipPanel" hidden>
           <div class="panel-heading">
             <span class="panel-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg></span>
-            <div><h2>بطاقة عضويتك</h2><p>هويتك الرقمية في HANOON WORLD</p></div>
+            <div><h2>بطاقة عضويتك</h2><p>هويتك الرقمية في MAS</p></div>
           </div>
           <div class="membership-card">
             <div class="membership-top">
-              <strong>HANOON WORLD</strong>
+              <strong>MAS</strong>
               <span id="cardStatus">MEMBER</span>
             </div>
             <div class="membership-person">
@@ -713,7 +713,7 @@ body.admin-profile .membership-card{
     </div>
   </div>
 
-  <footer class="footer">HANOON WORLD · YOUR WORLD · YOUR IDENTITY</footer>
+  <footer class="footer">MAS · YOUR WORLD · YOUR IDENTITY</footer>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -987,7 +987,7 @@ function renderProfile(profile) {
   const name =
     profile.full_name ||
     profile.nickname ||
-    "عضو هنون";
+    "عضو ماس";
 
   const username = profile.username
     ? "@" + profile.username
@@ -1022,7 +1022,7 @@ function renderProfile(profile) {
   setText("memberCode", code);
   setText("joinedDate", joined);
 
-  setText("accountType", isAdmin ? "حساب الإدارة" : "عضو هنون");
+  setText("accountType", isAdmin ? "حساب الإدارة" : "عضو ماس");
   setText("privacyBadge", profile.is_private ? "حساب خاص" : "حساب عام");
 
   const bio = String(profile.bio || "").trim();
@@ -1068,7 +1068,7 @@ function renderProfile(profile) {
   renderTags("interestsList", profile.interests, "gold");
   renderTags("readingList", profile.reading_interests, "cyan");
 
-  document.title = name + " | HANOON WORLD";
+  document.title = name + " | MAS";
 }
 
 /* تحميل الحساب */
@@ -1204,8 +1204,8 @@ async function shareProfile() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: (state.profile.full_name || "عضو هنون") + " | HANOON WORLD",
-        text: "شاهد حسابي على HANOON WORLD",
+        title: (state.profile.full_name || "عضو ماس") + " | MAS",
+        text: "شاهد حسابي على MAS",
         url
       });
     } else {
@@ -1256,7 +1256,7 @@ supabase.auth.onAuthStateChange(event => {
 
 /* تشغيل الصفحة */
 loadProfile().catch(error => {
-  console.error("HANOON profile error:", error);
+  console.error("MAS profile error:", error);
   showError(
     "تعذر تجهيز صفحة حسابك",
     error?.message || "حدث خطأ أثناء تجهيز الحساب."
