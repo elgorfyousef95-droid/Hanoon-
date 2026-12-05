@@ -719,7 +719,7 @@ newGame();
 const LUDO_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
 const LUDO_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
 const ludoDb=window.supabase.createClient(LUDO_URL,LUDO_KEY);
-let ludoUser=null,ludoRoom=null,ludoRoster=[],ludoRevision=0,ludoChannel=null,ludoRecorder=null,ludoChunks=[];
+let ludoUser=null,ludoRoom=null,ludoRoster=[],ludoRevision=0,ludoChannel=null,ludoRecorder=null,ludoChunks=[],ludoRecordStarted=0;
 const L=id=>document.getElementById(id);
 const ludoNames={red:"الأحمر",green:"الأخضر",yellow:"الأصفر",blue:"الأزرق"};
 const ludoEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -842,9 +842,9 @@ async function recordDbVoice(){
  ludoRecorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());L("ludoVoiceRecord").textContent="تسجيل صوت";
  try{const blob=new Blob(ludoChunks,{type:ludoRecorder.mimeType||"audio/webm"});if(blob.size>12582912)throw new Error("التسجيل أكبر من 12 ميجابايت");const ext=blob.type.includes("ogg")?"ogg":blob.type.includes("mp4")?"mp4":"webm",path=ludoRoom.id+"/"+ludoUser.id+"/"+Date.now()+"."+ext;
  const up=await ludoDb.storage.from("ludo-voice").upload(path,blob,{contentType:blob.type});if(up.error)throw up.error;
- const ins=await ludoDb.from("ludo_v2_chat").insert({room_id:ludoRoom.id,sender_id:ludoUser.id,message_type:"voice",media_path:path,duration_ms:blob.size});if(ins.error)throw ins.error;L("ludoVoiceStatus").textContent="تم إرسال الرسالة الصوتية.";
+ const ins=await ludoDb.from("ludo_v2_chat").insert({room_id:ludoRoom.id,sender_id:ludoUser.id,message_type:"voice",media_path:path,duration_ms:Math.max(0,Date.now()-ludoRecordStarted)});if(ins.error)throw ins.error;L("ludoVoiceStatus").textContent="تم إرسال الرسالة الصوتية.";
  }catch(e){L("ludoVoiceStatus").textContent="تعذر إرسال الصوت: "+ludoErr(e)}};
- ludoRecorder.start();L("ludoVoiceRecord").textContent="إيقاف التسجيل";L("ludoVoiceStatus").textContent="جاري التسجيل… اضغط مرة أخرى للإيقاف.";
+ ludoRecordStarted=Date.now();ludoRecorder.start();L("ludoVoiceRecord").textContent="إيقاف التسجيل";L("ludoVoiceStatus").textContent="جاري التسجيل… اضغط مرة أخرى للإيقاف.";
  }catch(e){L("ludoVoiceStatus").textContent="تعذر تشغيل الميكروفون: "+ludoErr(e)}
 }
 async function ludoV2Init(){
