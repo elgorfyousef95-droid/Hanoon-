@@ -698,6 +698,7 @@ body{background:#071321!important}
 .story-privacy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto 15px;padding:13px 15px;border:1px solid #c2e8ee24;border-radius:15px;background:rgba(5,21,35,.78)}
 .story-privacy-row label{font-size:11px;color:#c5d5e1}.story-privacy-row select{max-width:190px;border:1px solid #c2e8ee28;border-radius:10px;padding:8px 10px;background:#071a2a;color:#f5f8ff;font:700 10px Cairo}
 
+.danger-action{color:#ff9aa8!important;border-color:#ff80902a!important;background:#ff657812!important}
 </style>
 </head>
 <body>
@@ -944,10 +945,13 @@ body{background:#071321!important}
     <div class="modal-actions">
       <button class="primary-btn" id="replyMessageBtn">الرد على الرسالة</button>
       <button class="icon-btn" id="copyMessageBtn">نسخ النص</button>
+      <button class="icon-btn" id="editMessageBtn" hidden>تعديل</button>
+      <button class="icon-btn danger-action" id="deleteMessageBtn">حذف الرسالة</button>
     </div>
   </div>
 </div>
 
+<div class="modal-backdrop" id="messageEditModal"><div class="modal"><div class="modal-head"><h3>تعديل الرسالة</h3><button class="modal-close" data-close="messageEditModal">×</button></div><textarea id="messageEditInput" class="field" rows="5" maxlength="10000" placeholder="اكتب تعديلك هنا"></textarea><div class="modal-actions"><button class="primary-btn" id="saveMessageEdit">حفظ التعديل</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -1701,9 +1705,27 @@ async function openMessageActions(id){
   if(!message)return;
   state.selectedMessage=message;
   $("copyMessageBtn").disabled=!message.body;
+  $("editMessageBtn").hidden=message.sender_id!==state.user.id||!message.body||!!message.deleted_at;
+  $("deleteMessageBtn").hidden=message.sender_id!==state.user.id||!!message.deleted_at;
   showModal("messageActionsModal");
 }
 
+async function saveMessageEdit(){
+ const m=state.selectedMessage;if(!m||m.sender_id!==state.user.id)return;
+ const body=$("messageEditInput").value.trim();
+ if(!body){toast("الرسالة لا يمكن أن تكون فارغة");return}
+ const {data,error}=await supabase.from("messages").update({body,edited_at:new Date().toISOString()}).eq("id",m.id).eq("sender_id",state.user.id).select().single();
+ if(error){toast("تعذر تعديل الرسالة");return}
+ const i=state.messages.findIndex(x=>x.id===m.id);if(i>=0)state.messages[i]=data;
+ closeModal("messageEditModal");closeModal("messageActionsModal");await renderMessages();toast("تم تعديل الرسالة");
+}
+async function deleteSelectedMessage(){
+ const m=state.selectedMessage;if(!m||m.sender_id!==state.user.id)return;
+ const {data,error}=await supabase.from("messages").update({deleted_at:new Date().toISOString(),body:""}).eq("id",m.id).eq("sender_id",state.user.id).select().single();
+ if(error){toast("تعذر حذف الرسالة");return}
+ const i=state.messages.findIndex(x=>x.id===m.id);if(i>=0)state.messages[i]=data;
+ closeModal("messageActionsModal");await renderMessages();toast("تم حذف الرسالة من المحادثة");
+}
 async function addReaction(emoji){
   const m=state.selectedMessage;
   if(!m)return;
@@ -1971,6 +1993,9 @@ function bindEvents(){
     btn.addEventListener("click",()=>addReaction(btn.dataset.reaction));
   });
   $("replyMessageBtn").addEventListener("click",()=>state.selectedMessage&&setReply(state.selectedMessage));
+  $("editMessageBtn").addEventListener("click",()=>{if(!state.selectedMessage)return;$("messageEditInput").value=state.selectedMessage.body||"";closeModal("messageActionsModal");showModal("messageEditModal");$("messageEditInput").focus()});
+  $("saveMessageEdit").addEventListener("click",saveMessageEdit);
+  $("deleteMessageBtn").addEventListener("click",deleteSelectedMessage);
   $("copyMessageBtn").addEventListener("click",async()=>{
     if(!state.selectedMessage?.body)return;
     try{await navigator.clipboard.writeText(state.selectedMessage.body);toast("تم نسخ الرسالة");closeModal("messageActionsModal")}
