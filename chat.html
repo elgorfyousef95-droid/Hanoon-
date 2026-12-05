@@ -688,6 +688,7 @@ body{background:#071321!important}
 @media(max-width:650px){.floating-ai{right:22px;bottom:157px;width:43px;height:43px}.floating-new-chat{bottom:91px!important;right:16px!important}.contact-create-card{padding:16px}.plus-tools-grid{gap:10px}}
 
 
+.story-ring.unseen{border:2px solid transparent;background:linear-gradient(#071321,#071321) padding-box,linear-gradient(135deg,#62e1cf,#9a7aff,#ffb56b) border-box}.story-ring.seen{border:2px solid #73849388}
 .story-viewers-btn{border:1px solid #d8f3ff35;border-radius:18px;background:#ffffff12;color:#eaf7ff;padding:6px 12px;font:700 10px Cairo}
 .story-views-list{max-height:55dvh;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .story-viewer-row{display:flex;align-items:center;gap:11px;padding:9px;border-bottom:1px solid #ffffff12}
@@ -1095,6 +1096,12 @@ async function renderStories(){
     profiles=data||[];
   }
   const byId=new Map(profiles.map(p=>[p.id,p]));
+  const storyIds=state.stories.map(x=>x.id);
+  let viewedIds=new Set();
+  if(storyIds.length){
+    const {data:views}=await supabase.from("lames_story_views").select("story_id").eq("viewer_id",state.user.id).in("story_id",storyIds);
+    viewedIds=new Set((views||[]).map(x=>x.story_id));
+  }
   const own=groups.get(state.user.id)||[];
   const ownProfile=state.profile||{};
   const ownUrl=avatarUrl(ownProfile.avatar_path);
@@ -1107,8 +1114,9 @@ async function renderStories(){
       const p=byId.get(id)||{};
       const name=profileName(p);
       const url=avatarUrl(p.avatar_path);
+      const unseen=items.some(item=>!viewedIds.has(item.id));
       return `<button class="story-card" data-story-user="${escapeHTML(id)}">
-        <span class="story-ring">${url?'<img src="'+escapeHTML(url)+'" alt="">':'<span class="story-placeholder">'+escapeHTML(name.slice(0,1))+'</span>'}</span>
+        <span class="story-ring ${unseen?"unseen":"seen"}">${url?'<img src="'+escapeHTML(url)+'" alt="">':'<span class="story-placeholder">'+escapeHTML(name.slice(0,1))+'</span>'}</span>
         <small>${escapeHTML(name)}</small>
       </button>`;
     }).join("");
