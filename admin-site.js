@@ -6,9 +6,9 @@
 ===================================================== */
 
 const SITE_DEFAULTS = {
-  brand: "MAS",
+  brand: "Lames",
   title: "عالمك يبدأ من هنا",
-  description: "اكتشف مجتمع هَنون وتواصل مع الأصدقاء.",
+  description: "اكتشف مجتمع Lames وتواصل مع الأصدقاء.",
   buttonText: "اكتشف الموقع",
   accent: "#a982f5",
   background: "#090711",
@@ -117,7 +117,7 @@ export function mountSiteEditor(options = {}) {
 
       <header class="page-head">
         <div>
-          <div class="eyebrow">MAS • DESIGN STUDIO</div>
+          <div class="eyebrow">LAMES • DESIGN STUDIO</div>
           <h1>محرر تصميم الموقع</h1>
           <p>تحكم في الهوية البصرية والنصوص والخلفيات وترتيب الأقسام.</p>
         </div>
@@ -165,9 +165,9 @@ export function mountSiteEditor(options = {}) {
           </div>
 
           <div class="hw-preview" id="se-preview">
-            <div class="hw-chip">MAS</div>
+            <div class="hw-chip">Lames</div>
             <h2 id="se-preview-title">عالمك يبدأ من هنا</h2>
-            <p id="se-preview-description">اكتشف مجتمع هَنون وتواصل مع الأصدقاء.</p>
+            <p id="se-preview-description">اكتشف مجتمع Lames وتواصل مع الأصدقاء.</p>
             <button class="hw-action primary" type="button" id="se-preview-button">
               اكتشف الموقع
             </button>
