@@ -724,7 +724,7 @@ body{background:#071321!important}
     <button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="المزيد"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
 
-<section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStory">＋</button></header><div class="full-page-content updates-content"><input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden><h3>الحالات</h3><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
+<section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStoryTop">＋</button></header><div class="full-page-content updates-content"><input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden><h3>الحالات</h3><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
 <section class="lames-full-page" id="plusActionsPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>إضافة وبدء جديد</strong><small>أدوات التواصل في مكان واحد</small></div></header><div class="full-page-content action-grid">
 <button class="action-tile" id="plusNewChat"><span class="action-symbol">＋</span><b>محادثة جديدة</b><small>ابحث عن شخص برقم هاتفه</small></button><button class="action-tile" id="plusNewContact"><span class="action-symbol">♙</span><b>جهة اتصال جديدة</b><small>اعثر على مستخدم Lames</small></button><button class="action-tile" id="plusNewGroup"><span class="action-symbol">♧</span><b>إنشاء مجموعة</b><small>ابدأ محادثة جماعية</small></button><button class="action-tile" id="plusMyQr"><span class="action-symbol">▦</span><b>رمز QR الخاص بي</b><small>شارك رمز حسابك</small></button><button class="action-tile" id="plusScanQr"><span class="action-symbol">⌗</span><b>مسح رمز QR</b><small>افتح حسابًا عن طريق الكود</small></button><button class="action-tile" id="plusPhone"><span class="action-symbol">☎</span><b>رقم هاتفي</b><small>إضافة أو تحديث رقمك</small></button></div></section>
 <section class="lames-full-page" id="lamesAiPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div class="ai-title-mark">✧</div><div><strong>Lames AI</strong><small>مساعدك الذكي</small></div></header><div class="full-page-content ai-page-content"><div class="ai-orb">✧</div><h2>Lames AI</h2><p>مساعدك داخل Lames.</p><div class="ai-status-note">واجهة المساعد جاهزة؛ تشغيل الإجابات يتطلب ربط محرك الذكاء الاصطناعي من الخادم.</div></div></section>
@@ -1078,6 +1078,7 @@ async function renderStories(){
         <small>${escapeHTML(name)}</small>
       </button>`;
     }).join("");
+  rail.querySelector("#updatesAddStory")?.addEventListener("click",()=>{if(own.length)viewStories(state.user.id);else $("storyFileInput").click()});
   rail.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>viewStories(btn.dataset.storyUser)));
 }
 async function createStory(file){
@@ -1777,7 +1778,7 @@ function bindEvents(){
   $("groupsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
   $("callsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("callsNavBtn");toast("سجل المكالمات الحقيقي لم يُربط بعد")});
   document.querySelectorAll("[data-page-back]").forEach(btn=>btn.addEventListener("click",closePages));
-  $("updatesAddStory").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
+  $("updatesAddStoryTop").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
   $("plusNewChat").addEventListener("click",()=>{closePages();showModal("newChatModal")});
   $("plusNewContact").addEventListener("click",()=>{closePages();showModal("newChatModal")});
   $("plusNewGroup").addEventListener("click",()=>{closePages();showModal("createGroupModal")});
