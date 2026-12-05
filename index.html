@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#10091e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>HANOON WORLD</title>
+<title>MAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ body{position:fixed;inset:0;color:white;user-select:none;-webkit-user-select:non
 <main class="splash">
 <div class="overlay"></div>
 <section class="content">
-<div class="emblem" aria-label="HANOON WORLD emblem">
+<div class="emblem" aria-label="MAS emblem">
 <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M60 8L72 24L91 19L89 39L108 49L96 66L101 85L81 91L60 111L39 91L19 85L24 66L12 49L31 39L29 19L48 24L60 8Z" stroke="#F2D89E" stroke-width="2.5" stroke-linejoin="round"/>
 <path d="M39 47V35L49 43L60 27L71 43L81 35V47" stroke="#FFE9B9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -52,7 +52,7 @@ body{position:fixed;inset:0;color:white;user-select:none;-webkit-user-select:non
 <circle cx="86" cy="35" r="2" fill="#FFF0C4"/>
 </svg>
 </div>
-<h1 class="brand">HANOON<span>WORLD</span></h1>
+<h1 class="brand">MAS<span>WORLD</span></h1>
 <div class="ornament"></div>
 <p class="tagline">عالم يجمعنا</p>
 <p class="description">أصدقاء · ألعاب · غرف · مغامرات</p>
@@ -61,7 +61,7 @@ body{position:fixed;inset:0;color:white;user-select:none;-webkit-user-select:non
 <div class="loader"></div>
 <p class="loading-text" id="loadingText">جاري تجهيز عالمك...</p>
 </div>
-<div class="version">HANOON WORLD</div>
+<div class="version">MAS</div>
 </main>
 
 <script type="module">
@@ -110,7 +110,7 @@ async function decideDestination(){
 
     return "home.html";
   }catch(error){
-    console.error("HANOON startup:",error);
+    console.error("MAS startup:",error);
     loadingText.textContent="تعذر استعادة الجلسة، جارٍ فتح تسجيل الدخول...";
     return "login.html";
   }
