@@ -1308,7 +1308,7 @@ async function initialize(){
     if(!state.conversations.length)throw phoneError;
   }else if(!phoneEntry){location.replace("phone-setup.html");return}
   if(phoneEntry?.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
-  await updateMyPresence(true);
+  updateMyPresence(true).catch(error=>console.warn("presence startup unavailable",error));
   startPresenceHeartbeat();
   loadStories().catch(error=>console.warn("stories unavailable",error));
   subscribeToStories();
@@ -2168,15 +2168,15 @@ function bindEvents(){
 window.addEventListener("pagehide",()=>{
   stopQrScan();
   clearInterval(state.heartbeatTimer);
-  updateMyPresence(false);
+  updateMyPresence(false).catch(()=>{});
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
   if(state.listPresenceChannel)supabase.removeChannel(state.listPresenceChannel);
   if(state.storiesChannel)supabase.removeChannel(state.storiesChannel);
 });
 document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"){updateMyPresence(true);startPresenceHeartbeat()}
-  else updateMyPresence(false);
+  if(document.visibilityState==="visible"){updateMyPresence(true).catch(()=>{});startPresenceHeartbeat()}
+  else updateMyPresence(false).catch(()=>{});
 });
 
 bindEvents();
