@@ -700,6 +700,10 @@ body{background:#071321!important}
 .story-privacy-row label{font-size:11px;color:#c5d5e1}.story-privacy-row select{max-width:190px;border:1px solid #c2e8ee28;border-radius:10px;padding:8px 10px;background:#071a2a;color:#f5f8ff;font:700 10px Cairo}
 
 .danger-action{color:#ff9aa8!important;border-color:#ff80902a!important;background:#ff657812!important}
+.forward-target-list{display:grid;gap:8px;max-height:55vh;overflow:auto}.forward-target{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #ffffff18;border-radius:14px;background:#ffffff08;color:#fff;text-align:right}.forward-target small{color:#9c92b8;font-size:10px}
+@media(max-width:700px){.composer-wrap{position:fixed;left:0;right:0;bottom:var(--lames-keyboard-offset,0px);z-index:80;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #0005}.chat-content{padding-bottom:74px}}
+body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
+
 </style>
 </head>
 <body>
@@ -946,6 +950,7 @@ body{background:#071321!important}
     <div class="modal-actions">
       <button class="primary-btn" id="replyMessageBtn">الرد على الرسالة</button>
       <button class="icon-btn" id="copyMessageBtn">نسخ النص</button>
+      <button class="icon-btn" id="forwardMessageBtn">إعادة توجيه</button>
       <button class="icon-btn" id="editMessageBtn" hidden>تعديل</button>
       <button class="icon-btn danger-action" id="deleteMessageBtn">حذف الرسالة</button>
     </div>
@@ -953,6 +958,7 @@ body{background:#071321!important}
 </div>
 
 <div class="modal-backdrop" id="messageEditModal"><div class="modal"><div class="modal-head"><h3>تعديل الرسالة</h3><button class="modal-close" data-close="messageEditModal">×</button></div><textarea id="messageEditInput" class="field" rows="5" maxlength="10000" placeholder="اكتب تعديلك هنا"></textarea><div class="modal-actions"><button class="primary-btn" id="saveMessageEdit">حفظ التعديل</button></div></div></div>
+<div class="modal-backdrop" id="forwardMessageModal"><div class="modal"><div class="modal-head"><h3>إعادة توجيه الرسالة</h3><button class="modal-close" data-close="forwardMessageModal">×</button></div><p>اختر المحادثة التي تريد إرسال الرسالة إليها.</p><div id="forwardConversationList" class="forward-target-list"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -1560,31 +1566,16 @@ function subscribeToConversation(){
 }
 
 async function sendMessage(){
-  const input=$("messageInput");
-  const body=input.value.trim();
-  if(!body||!state.current)return;
-  $("sendBtn").disabled=true;
-  const payload={
-    conversation_id:state.current.id,
-    sender_id:state.user.id,
-    body,
-    message_type:"text",
-    reply_to:state.replyTo?.id||null
-  };
-  const {data,error}=await supabase.from("messages").insert(payload).select().single();
-  $("sendBtn").disabled=false;
-  if(error){toast(error.message||"تعذر إرسال الرسالة");return}
-  input.value="";
-  input.style.height="auto";
-  state.replyTo=null;
-  $("replyBar").hidden=true;
-  if(data&&!state.messages.some(m=>m.id===data.id)){
-    state.messages.push(data);
-    await renderMessages();
-  }
-  $("messages").scrollTop=$("messages").scrollHeight;
-  loadConversations().catch(()=>{});
-  if(state.typingChannel)state.typingChannel.send({type:"broadcast",event:"typing",payload:{user_id:state.user.id,typing:false}});
+ const input=$("messageInput"),body=input.value.trim();if(!body||!state.current)return;
+ const tempId="pending-"+crypto.randomUUID();
+ const optimistic={id:tempId,conversation_id:state.current.id,sender_id:state.user.id,body,message_type:"text",reply_to:state.replyTo?.id||null,created_at:new Date().toISOString(),pending:true};
+ state.messages.push(optimistic);input.value="";input.style.height="auto";$("sendBtn").disabled=true;state.replyTo=null;$("replyBar").hidden=true;
+ await renderMessages();$("messages").scrollTop=$("messages").scrollHeight;
+ const {data,error}=await supabase.from("messages").insert({conversation_id:state.current.id,sender_id:state.user.id,body,message_type:"text",reply_to:optimistic.reply_to}).select().single();
+ if(error){state.messages=state.messages.filter(m=>m.id!==tempId);input.value=body;$("sendBtn").disabled=!body;await renderMessages();toast("تعذر إرسال الرسالة، حاول مرة أخرى");return}
+ state.messages=state.messages.filter(m=>m.id!==tempId&&m.id!==data.id);state.messages.push(data);$("sendBtn").disabled=true;await renderMessages();
+ $("messages").scrollTop=$("messages").scrollHeight;loadConversations().catch(()=>{});
+ if(state.typingChannel)state.typingChannel.send({type:"broadcast",event:"typing",payload:{user_id:state.user.id,typing:false}});
 }
 
 
@@ -1718,6 +1709,23 @@ async function openMessageActions(id){
   showModal("messageActionsModal");
 }
 
+async function forwardSelectedMessage(){
+ const message=state.selectedMessage;
+ if(!message?.body){toast("إعادة توجيه المرفقات غير متاحة بعد");return}
+ const targets=state.conversations.filter(c=>c.id!==state.current?.id);
+ if(!targets.length){toast("لا توجد محادثة أخرى لإعادة التوجيه إليها");return}
+ $("forwardConversationList").innerHTML=targets.map(c=>{
+  const name=c.conversation_type==="group"?c.title||"مجموعة":profileName(c.otherProfile);
+  return `<button class="forward-target" data-forward-id="${escapeHTML(c.id)}"><span>${escapeHTML(name)}</span><small>إرسال الرسالة</small></button>`;
+ }).join("");
+ closeModal("messageActionsModal");showModal("forwardMessageModal");
+ $("forwardConversationList").querySelectorAll("[data-forward-id]").forEach(button=>button.addEventListener("click",async()=>{
+  const conversationId=button.dataset.forwardId;button.disabled=true;
+  const {error}=await supabase.from("messages").insert({conversation_id:conversationId,sender_id:state.user.id,body:message.body,message_type:"text"});
+  if(error){button.disabled=false;toast("تعذرت إعادة توجيه الرسالة");return}
+  closeModal("forwardMessageModal");toast("تمت إعادة توجيه الرسالة");loadConversations().catch(()=>{});
+ }));
+}
 async function saveMessageEdit(){
  const m=state.selectedMessage;if(!m||m.sender_id!==state.user.id)return;
  const body=$("messageEditInput").value.trim();
@@ -1889,6 +1897,16 @@ function downloadMyQr(){const canvas=$("myQrCode").querySelector("canvas"),image
 let qrStream=null,qrFrame=null;
 async function startQrScan(){if(!("BarcodeDetector" in window)){toast("مسح QR غير مدعوم في هذا المتصفح");return}try{qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("qrScannerVideo").srcObject=qrStream;await $("qrScannerVideo").play();showModal("scanQrModal");const detector=new BarcodeDetector({formats:["qr_code"]});const scan=async()=>{if(!qrStream)return;try{const codes=await detector.detect($("qrScannerVideo"));const value=codes[0]?.rawValue||"";if(value.startsWith("LAMES:USER:")){const id=value.slice(11);stopQrScan();closeModal("scanQrModal");if(id===state.user.id){toast("هذا رمز حسابك");return}await openDirectChat(id)}}catch(e){}if(qrStream)qrFrame=requestAnimationFrame(scan)};scan()}catch(e){toast("اسمح باستخدام الكاميرا لمسح رمز QR")}}
 function stopQrScan(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=null;if(qrStream)qrStream.getTracks().forEach(t=>t.stop());qrStream=null;if($("qrScannerVideo"))$("qrScannerVideo").srcObject=null}
+function bindKeyboardViewport(){
+ const viewport=window.visualViewport;if(!viewport)return;
+ const update=()=>{
+  const keyboard=Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop);
+  document.documentElement.style.setProperty("--lames-keyboard-offset",keyboard+"px");
+  document.body.classList.toggle("keyboard-open",keyboard>120);
+  if(document.activeElement===$("messageInput"))requestAnimationFrame(()=>{$("messages").scrollTop=$("messages").scrollHeight});
+ };
+ viewport.addEventListener("resize",update);viewport.addEventListener("scroll",update);window.addEventListener("orientationchange",()=>setTimeout(update,250));update();
+}
 function bindEvents(){
   $("openPlusPage").addEventListener("click",()=>openPage("plusActionsPage"));
   $("floatingNewChat").addEventListener("click",()=>openPage("plusActionsPage"));
@@ -1943,6 +1961,7 @@ function bindEvents(){
       renderConversationList();
     });
   });
+  bindKeyboardViewport();
   $("sendBtn").addEventListener("click",sendMessage);
   $("messageInput").addEventListener("input",()=>{
     const el=$("messageInput");
@@ -2004,6 +2023,7 @@ function bindEvents(){
   $("editMessageBtn").addEventListener("click",()=>{if(!state.selectedMessage)return;$("messageEditInput").value=state.selectedMessage.body||"";closeModal("messageActionsModal");showModal("messageEditModal");$("messageEditInput").focus()});
   $("saveMessageEdit").addEventListener("click",saveMessageEdit);
   $("deleteMessageBtn").addEventListener("click",deleteSelectedMessage);
+  $("forwardMessageBtn").addEventListener("click",forwardSelectedMessage);
   $("copyMessageBtn").addEventListener("click",async()=>{
     if(!state.selectedMessage?.body)return;
     try{await navigator.clipboard.writeText(state.selectedMessage.body);toast("تم نسخ الرسالة");closeModal("messageActionsModal")}
