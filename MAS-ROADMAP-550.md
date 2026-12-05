@@ -760,8 +760,11 @@
 كل خاصية تسجل في لوحة المشروع بحالة: مقترحة / مصممة / قيد التطوير / مكتملة / مختبرة / مؤجلة. لا تُعلن مكتملة إلا بعد اختبارها على الهاتف والتابلت، واختبار الصلاحيات وحالات الخطأ والانقطاع.
 
 ## مصادر عامة للدراسة
-- https://www.whatsapp.com/features
-- https://telegram.org/faq
-- https://support.discord.com/hc/en-us/articles/33023827550359-Discord-Server-Setup-Guide
-- https://play.google.com/store/apps/details?id=com.big.ludocafe
-- https://apps.apple.com/eg/app/domono-dominoes-with-friends/id6765519076
+- WhatsApp — المحادثات والمجموعات والمكالمات والحالات والخصوصية: https://www.whatsapp.com/
+- Telegram — المجموعات والقنوات والقصص والهدايا والروبوتات والبحث: https://telegram.org/faq
+- Discord — قنوات النص والصوت والمنتديات وصلاحيات المجتمعات: https://support.discord.com/hc/en-us/articles/33023827550359-Discord-Server-Setup-Guide
+- Discord Stages — إدارة المتحدثين والجمهور والفعاليات: https://support.discord.com/hc/en-us/articles/1500005513722-Stage-Channels-FAQ
+- Domino Cafe — أوضاع الدومينو أونلاين، اللعب مع الأصدقاء، المهام، الفعاليات، المتصدرين والمظاهر: https://play.google.com/store/apps/details?id=com.big.ludocafe
+- Temu — أنشطة العروض والمكافآت والإحالات والرصيد الترويجي (نأخذ الأنماط المناسبة فقط، وليس نسخ برنامج تجاري): https://www.temu.com/affiliate_question.html و https://www.temu.com/support/c2/support-f-58.html
+
+**تنبيه بحثي:** لم أتعامل مع عبارة "Temu Club" كمنتج رسمي مستقل لعدم العثور على صفحة رسمية موثوقة بهذا الاسم؛ لذلك استخدمت مصادر Temu الرسمية لآليات العروض والإحالات، ومصادر Domino Cafe وWhatsApp وTelegram وDiscord للخصائص الاجتماعية والألعاب.
