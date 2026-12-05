@@ -5,8 +5,38 @@
    Supabase JavaScript Client
 ========================================= */
 
-import { createClient } from
-  "https://esm.sh/@supabase/supabase-js@2";
+/* Use two independent ESM CDNs so one blocked host cannot freeze startup. */
+async function loadSupabaseSDK() {
+  const sources = [
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+    "https://esm.sh/@supabase/supabase-js@2"
+  ];
+
+  let lastError;
+
+  for (const source of sources) {
+    try {
+      const loaded = await Promise.race([
+        import(source),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Supabase SDK CDN timeout")), 6500)
+        )
+      ]);
+
+      if (typeof loaded.createClient === "function") {
+        return loaded.createClient;
+      }
+      throw new Error("Supabase SDK did not expose createClient");
+    } catch (error) {
+      lastError = error;
+      console.warn("MAS SDK source unavailable:", source, error);
+    }
+  }
+
+  throw lastError || new Error("Unable to load Supabase SDK");
+}
+
+const createClient = await loadSupabaseSDK();
 
 /* -----------------------------------------
    DATABASE CONFIGURATION
