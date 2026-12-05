@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0b17">
-<title>المراسلة | MAS</title>
+<title>المحادثات | Lames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -49,8 +49,8 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   margin:auto;
   padding:13px;
   display:grid;
-  grid-template-columns:370px minmax(0,1fr);
-  gap:13px;
+  display:block;
+  max-width:980px;
 }
 .panel{
   min-width:0;
@@ -193,9 +193,12 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .side-footer a{color:#c0afff;font-weight:800}
 .main{
   min-width:0;min-height:0;
-  display:flex;flex-direction:column;
+  display:none;flex-direction:column;
   position:relative;
 }
+body.chat-open .sidebar{display:none}
+body.chat-open .main{display:flex}
+.back-btn{display:grid}
 .chat-header{
   min-height:75px;padding:11px 17px;
   display:flex;align-items:center;gap:12px;
@@ -263,6 +266,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   margin-top:4px;color:#ffffffa0;font-size:8px;
 }
 .message-meta .receipt{font-size:10px;color:#a9e9f0}
+.message-meta .receipt.read{color:#54d9ff}
 .message-media{
   display:block;max-width:100%;max-height:340px;
   border-radius:12px;object-fit:contain;
@@ -445,7 +449,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
           <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg>
         </div>
         <div>
-          <div class="brand-name">MAS MESSAGES</div>
+          <div class="brand-name">LAMES MESSAGES</div>
           <div class="brand-sub">PRIVATE CONNECTIONS</div>
         </div>
       </div>
@@ -474,7 +478,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
     </div>
 
     <div class="side-footer">
-      <span>MAS · MESSAGING</span>
+      <span>LAMES · MESSAGING</span>
       <a href="home.html">العودة للرئيسية</a>
     </div>
   </aside>
@@ -552,8 +556,8 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
       <h3>بدء محادثة جديدة</h3>
       <button class="modal-close" data-close="newChatModal">×</button>
     </div>
-    <p>اكتب كود العضوية أو اسم المستخدم للشخص الذي تريد مراسلته. يجب وجود متابعة بين الحسابين.</p>
-    <input class="field" id="memberSearchInput" placeholder="كود العضوية أو اسم المستخدم">
+    <p>اكتب رقم الهاتف المسجل في حساب Lames مع مفتاح الدولة. لن نعرض رقم الهاتف في نتائج البحث.</p>
+    <input class="field" id="memberSearchInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 10xxxxxxxx" aria-label="رقم الهاتف">
     <div id="memberSearchResults" style="margin-top:12px"></div>
     <div class="modal-actions">
       <button class="primary-btn" id="memberSearchBtn">بحث عن العضو</button>
@@ -640,6 +644,7 @@ const state = {
   channel:null,
   listChannel:null,
   typingChannel:null,
+  presenceChannel:null,
   typingTimer:null,
   replyTo:null,
   selectedMessage:null,
@@ -694,7 +699,28 @@ function avatarMarkup(profile,sizeClass="avatar"){
   return `<div class="${sizeClass} avatar-fallback">${escapeHTML(name.slice(0,1)||"؟")}</div>`;
 }
 function profileName(profile){
-  return profile?.full_name||profile?.username||"عضو هَنون";
+  return profile?.full_name||profile?.username||"عضو Lames";
+}
+function normalizePhone(value){
+  const raw=String(value||"").trim();
+  let digits=raw.replace(/\D/g,"");
+  if(digits.startsWith("00"))digits=digits.slice(2);
+  if(digits.startsWith("20"))return "+"+digits;
+  if(digits.startsWith("0"))return "+20"+digits.slice(1);
+  if(raw.startsWith("+"))return "+"+digits;
+  return "+20"+digits;
+}
+async function updateMyPresence(isOnline){
+  if(!state.user)return;
+  const payload={user_id:state.user.id,is_online:isOnline,last_seen_at:isOnline?null:new Date().toISOString(),updated_at:new Date().toISOString()};
+  const {error}=await supabase.from("chat_presence").upsert(payload,{onConflict:"user_id"});
+  if(error)console.warn("presence update",error);
+}
+async function refreshOtherPresence(){
+  if(!state.other?.id){$("headerStatus").textContent="محادثة خاصة";return}
+  const {data,error}=await supabase.from("chat_presence").select("is_online,last_seen_at").eq("user_id",state.other.id).maybeSingle();
+  if(error){$("headerStatus").textContent="محادثة خاصة";return}
+  $("headerStatus").textContent=data?.is_online?"متصل الآن":(data?.last_seen_at?"آخر ظهور "+formatTime(data.last_seen_at):"غير متصل");
 }
 function isVerified(profile){
   return profile?.is_verified===true;
@@ -718,6 +744,7 @@ async function initialize(){
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
   state.profile=profile;
+  await updateMyPresence(true);
   await loadConversations();
   subscribeToList();
   const params=new URLSearchParams(location.search);
@@ -857,6 +884,7 @@ async function openConversation(id){
     :profileName(state.other);
   $("headerName").innerHTML=escapeHTML(name)+" "+verifiedMark(state.other);
   $("headerStatus").textContent=state.other?.username?"@"+state.other.username:"محادثة خاصة";
+  await refreshOtherPresence();
   $("headerAvatar").src=avatarUrl(state.other?.avatar_path)||"";
   $("headerAvatar").onerror=()=>{$("headerAvatar").src="";};
   $("headerProfileLink").href=state.other?.id?`member.html?id=${encodeURIComponent(state.other.id)}`:"#";
@@ -918,7 +946,9 @@ async function renderMessages(){
       }
       if(m.body)content+=`<div class="message-text">${escapeHTML(m.body)}</div>`;
     }
-    const receipt=mine?(m.delivered_at?"✓✓":"✓"):"";
+    const otherReadAt=state.current?.otherMember?.last_read_at;
+    const isRead=!!otherReadAt&&new Date(otherReadAt)>=new Date(m.created_at);
+    const receipt=mine?(isRead?"✓✓":m.delivered_at?"✓✓":"✓"):"";
     const edited=m.edited_at?" · معدّلة":"";
     html+=`
       <div class="message-row ${mine?"mine":""}" data-message-row="${m.id}">
@@ -926,7 +956,7 @@ async function renderMessages(){
           ${content}
           <div class="message-meta">
             <span>${formatTime(m.created_at)}${edited}</span>
-            ${mine?`<span class="receipt">${receipt}</span>`:""}
+            \${mine?\`<span class="receipt \${isRead?'read':''}">\${receipt}</span>\`:""}
           </div>
         </div>
         <div class="message-reactions" id="reactions-${m.id}"></div>
@@ -979,6 +1009,7 @@ async function markConversationRead(){
 function unsubscribeConversation(){
   if(state.channel){supabase.removeChannel(state.channel);state.channel=null}
   if(state.typingChannel){supabase.removeChannel(state.typingChannel);state.typingChannel=null}
+  if(state.presenceChannel){supabase.removeChannel(state.presenceChannel);state.presenceChannel=null}
 }
 
 function subscribeToConversation(){
@@ -998,9 +1029,23 @@ function subscribeToConversation(){
       }
       loadConversations().catch(()=>{});
     })
-    .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:`conversation_id=eq.${id}`},()=>loadReactions())
+    .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions",filter:\`conversation_id=eq.\${id}\`},()=>loadReactions())
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversation_members",filter:\`conversation_id=eq.\${id}\`},async payload=>{
+      if(payload.new?.user_id!==state.user.id){
+        state.current.otherMember=payload.new;
+        const item=state.conversations.find(c=>c.id===id);
+        if(item)item.otherMember=payload.new;
+        await renderMessages();
+      }
+    })
     .subscribe();
 
+  if(state.presenceChannel)supabase.removeChannel(state.presenceChannel);
+  if(state.other?.id){
+    state.presenceChannel=supabase.channel("hanoon-presence-"+state.other.id)
+      .on("postgres_changes",{event:"*",schema:"public",table:"chat_presence",filter:\`user_id=eq.\${state.other.id}\`},()=>refreshOtherPresence())
+      .subscribe();
+  }
   state.typingChannel=supabase.channel("hanoon-typing-"+id,{
     config:{presence:{key:state.user.id},broadcast:{self:false}}
   });
@@ -1155,34 +1200,36 @@ function setReply(message){
 }
 
 async function searchMembers(){
-  const value=$("memberSearchInput").value.trim().replace(/^@/,"");
-  if(!value){toast("اكتب اسم المستخدم أو كود العضوية");return}
-  $("memberSearchResults").innerHTML='<p>جارٍ البحث...</p>';
-  let query=supabase.from("profiles")
-    .select("id,full_name,username,avatar_path,is_verified,member_code")
-    .neq("id",state.user.id).limit(12);
-  if(value.startsWith("HN-")){
-    query=query.eq("member_code",value.toUpperCase());
-  }else{
-    query=query.ilike("username",value);
+  const raw=$("memberSearchInput").value.trim();
+  const phone=normalizePhone(raw);
+  if(!/^\+[1-9][0-9]{7,14}$/.test(phone)){
+    toast("اكتب رقم هاتف صحيحًا مع مفتاح الدولة");
+    return;
   }
-  const {data,error}=await query;
-  if(error){$("memberSearchResults").innerHTML='<p>تعذر البحث عن العضو.</p>';return}
-  if(!data?.length){$("memberSearchResults").innerHTML='<p>لم يتم العثور على حساب مطابق.</p>';return}
-  $("memberSearchResults").innerHTML=data.map(p=>`
+  $("memberSearchResults").innerHTML='<p>جارٍ البحث عن الرقم...</p>';
+  const {data,error}=await supabase.rpc("hanoon_find_user_by_phone",{p_phone:phone});
+  if(error){
+    console.error("phone lookup",error);
+    $("memberSearchResults").innerHTML='<p>تعذر البحث الآن. حاول مرة أخرى.</p>';
+    return;
+  }
+  const p=Array.isArray(data)?data[0]:data;
+  if(!p){
+    $("memberSearchResults").innerHTML='<p>لا يوجد حساب مرتبط بهذا الرقم، أو أن صاحبه لم يضف رقم هاتفه بعد.</p>';
+    return;
+  }
+  $("memberSearchResults").innerHTML=\`
     <div class="setting-row" style="margin-bottom:8px">
       <div style="display:flex;align-items:center;gap:9px;min-width:0">
-        ${avatarMarkup(p)}
+        \${avatarMarkup(p)}
         <div style="min-width:0">
-          <strong style="font-size:11px">${escapeHTML(profileName(p))} ${verifiedMark(p)}</strong>
-          <small>@${escapeHTML(p.username||"")}</small>
+          <strong style="font-size:11px">\${escapeHTML(profileName(p))} \${verifiedMark(p)}</strong>
+          <small>@\${escapeHTML(p.username||"")}</small>
         </div>
       </div>
-      <button class="primary-btn" data-open-member="${p.id}" style="padding:8px 11px">مراسلة</button>
-    </div>`).join("");
-  $("memberSearchResults").querySelectorAll("[data-open-member]").forEach(btn=>{
-    btn.addEventListener("click",()=>openDirectChat(btn.dataset.openMember));
-  });
+      <button class="primary-btn" data-open-member="\${p.id}" style="padding:8px 11px">مراسلة</button>
+    </div>\`;
+  $("memberSearchResults").querySelector("[data-open-member]")?.addEventListener("click",()=>openDirectChat(p.id));
 }
 
 async function openDirectChat(otherId){
@@ -1286,8 +1333,13 @@ function bindEvents(){
 }
 
 window.addEventListener("pagehide",()=>{
+  updateMyPresence(false);
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")updateMyPresence(true);
+  else updateMyPresence(false);
 });
 
 bindEvents();
