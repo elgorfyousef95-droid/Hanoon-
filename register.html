@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#090a10">
-  <title>MAS — إنشاء الحساب</title>
+  <title>Lames — إنشاء الحساب</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -544,7 +544,7 @@
 
       <header class="brand">
         <div class="brand-mark">H</div>
-        <h1>MAS</h1>
+        <h1>Lames</h1>
         <p>عالمك.. أصدقاؤك.. لحظاتك</p>
       </header>
 
@@ -635,7 +635,7 @@
           <div class="step hidden" data-step="3">
             <div class="heading">
               <h2>صورة الحساب</h2>
-              <p>اختر صورة واضحة تمثلك داخل عالم ماس.</p>
+              <p>اختر صورة واضحة تمثلك داخل عالم Lames.</p>
             </div>
 
             <div class="upload-box">
@@ -689,7 +689,7 @@
             </div>
 
             <div class="actions">
-              <button class="btn btn-primary" type="button" id="enterWorld">الدخول إلى ماس</button>
+              <button class="btn btn-primary" type="button" id="enterWorld">الدخول إلى Lames</button>
             </div>
           </div>
 
@@ -713,8 +713,8 @@
           </div>
 
           <div class="field">
-            <label for="loginUsername">اسم المستخدم</label>
-            <input id="loginUsername" class="ltr" placeholder="username" autocomplete="username">
+            <label for="loginUsername">رقم الهاتف</label>
+            <input id="loginUsername" type="tel" inputmode="tel" class="ltr" placeholder="01012345678" autocomplete="tel">
           </div>
 
           <div class="field">
@@ -1094,13 +1094,13 @@
 
     $("loginBtn").addEventListener("click", async () => {
       const button = $("loginBtn");
-      const username = $("loginUsername").value.trim().toLowerCase();
+      const username = $("loginUsername").value.trim();
       const password = $("loginPassword").value;
 
       clearMessage($("loginMessage"));
 
-      if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-        showMessage($("loginMessage"), "اكتب اسم المستخدم بشكل صحيح.");
+      if (!username) {
+        showMessage($("loginMessage"), "اكتب رقم الهاتف المسجل في حسابك.");
         return;
       }
 
@@ -1117,7 +1117,7 @@
           {
             body: {
               action: "signin",
-              username,
+              identifier: username,
               password
             }
           }
