@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090812">
-<title>هنون | النادي الاجتماعي</title>
+<title>ماس | النادي الاجتماعي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -249,7 +249,7 @@ header{
 <header>
 <a class="brand" href="home.html">
 <span class="mark"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-2v-6h5M4 14h5v6H7a3 3 0 0 1-3-3z"/></svg></span>
-<span>HANOON WORLD<small>SOCIAL VOICE CLUB</small></span>
+<span>MAS<small>SOCIAL VOICE CLUB</small></span>
 </a>
 <div class="header-actions">
 <a class="btn" href="broadcasts.html">البث المباشر</a>
@@ -259,7 +259,7 @@ header{
 <section class="hero">
 <img src="https://loremflickr.com/1600/900/luxury,lounge,interior?lock=88001" alt="مساحة اجتماعية فاخرة">
 <div class="hero-content">
-<div class="eyebrow">✦ HANOON SOCIAL CLUB</div>
+<div class="eyebrow">✦ MAS SOCIAL CLUB</div>
 <h1>غرفتك.. <span>عالمك.</span></h1>
 <p>ادخل مجتمعًا صوتيًا يجمعك بالناس. افتح غرفتك، اختار خلفيتها، استقبل أصحابك، واتكلموا في مساحة فيها صوت وشات وتفاعل وإدارة كاملة للمضيف.</p>
 <div class="hero-actions">
@@ -325,7 +325,7 @@ header{
 
 <div class="field">
 <label>اسم الغرفة</label>
-<input id="roomTitle" maxlength="100" placeholder="مثلاً: سهرة أصدقاء هنون">
+<input id="roomTitle" maxlength="100" placeholder="مثلاً: سهرة أصدقاء ماس">
 </div>
 
 <div class="field">
@@ -366,7 +366,7 @@ header{
 <label>اختر خلفية الغرفة</label>
 <div class="gallery" id="backgroundGallery"></div>
 <button class="btn" id="moreBackgrounds" style="width:100%;margin-top:9px">عرض خلفيات أخرى</button>
-<p class="hint">الخلفيات المعروضة صور خارجية للاختيار، وليست ملفات محفوظة داخل مساحة تخزين هنون.</p>
+<p class="hint">الخلفيات المعروضة صور خارجية للاختيار، وليست ملفات محفوظة داخل مساحة تخزين ماس.</p>
 </div>
 
 <button class="btn primary submit" id="createSubmit">إنشاء الغرفة والدخول إليها</button>
@@ -503,7 +503,7 @@ function roomCard(room){
  const title=escapeHTML(room.title);
  const description=escapeHTML(room.description||"غرفة اجتماعية مفتوحة للتعارف والتفاعل");
  const background=escapeHTML(room.background_url||"");
- const hostName=escapeHTML(host.full_name||host.username||"عضو هنون");
+ const hostName=escapeHTML(host.full_name||host.username||"عضو ماس");
  const count=Number(room.viewerCount||0);
 
  return `
