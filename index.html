@@ -100,7 +100,17 @@ async function decideDestination(){
     const {data:userData,error:userError}=await supabase.auth.getUser();
 
     if(userError||!userData?.user){
-      await supabase.auth.signOut();
+      /*
+       * A deleted account can leave an old JWT in this device's localStorage.
+       * Auth then returns 403 user_not_found; calling remote signOut can also
+       * return 403 and hold the splash screen. Remove only this browser's
+       * stale project session, without touching the surviving account.
+       */
+      try {
+        localStorage.removeItem("sb-gjtgvczvclfwvlvcquxh-auth-token");
+      } catch (storageError) {
+        console.warn("Could not clear stale local MAS session:", storageError);
+      }
       return "login.html";
     }
 
