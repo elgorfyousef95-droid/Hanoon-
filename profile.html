@@ -440,6 +440,12 @@ body.admin-profile .membership-card{
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+body.vip-profile .cover{box-shadow:inset 0 0 0 2px #f1d18c88,0 0 36px #d5ad5a25}
+body.vip-profile .avatar-aura{background:conic-gradient(from 0deg,#fff5c9,#d6a84e,#fff0b2,#a77cff,#f0cc72,#fff5c9);filter:blur(2px);animation-duration:5s}
+body.vip-profile .hero{border:1px solid #e5c57866;box-shadow:0 0 45px #d9b35a20,0 30px 90px #0008}
+body.vip-profile .cover-label{background:#211b30dd;border:1px solid #f0d18c66;color:#ffe4a6}
+body.vip-profile .pill.vip{display:inline-flex;background:linear-gradient(120deg,#f7e7b5,#c59a48);color:#241a0b;border-color:#fff0c0;box-shadow:0 5px 24px #d6ac5c55}
+
 </style>
 </head>
 
@@ -1002,6 +1008,7 @@ function renderProfile(profile) {
     profile.id === ADMIN_ID;
 
   document.body.classList.toggle("admin-profile", isAdmin);
+  document.body.classList.toggle("vip-profile", profile.is_vip === true);
 
   if ($("founderBadge")) $("founderBadge").hidden = !isAdmin;
   if ($("adminBadge")) $("adminBadge").hidden = !isAdmin;
