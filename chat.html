@@ -23,18 +23,12 @@
   --line:rgba(255,255,255,.085);
   --mine:linear-gradient(135deg,#7654d9,#9b78f5);
   --other:#20243a;
-  --wallpaper:
-    radial-gradient(ellipse at 15% 10%,rgba(118,84,232,.15),transparent 38%),
-    radial-gradient(ellipse at 90% 80%,rgba(55,183,190,.09),transparent 35%),
-    #0d1020;
+  --wallpaper:linear-gradient(180deg,rgba(4,12,22,.62),rgba(4,12,22,.80)),url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=90") center/cover fixed;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden}
 body{
-  background:
-    radial-gradient(ellipse at 5% 0%,rgba(115,81,210,.16),transparent 34%),
-    radial-gradient(ellipse at 100% 80%,rgba(45,157,170,.1),transparent 32%),
-    var(--bg);
+  background:#071321 url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=90") center/cover fixed;
   color:var(--text);
   font-family:Cairo,sans-serif;
 }
@@ -55,11 +49,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 }
 .app:before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:
-    radial-gradient(ellipse at 12% 12%,rgba(161,119,255,.22),transparent 34%),
-    radial-gradient(ellipse at 88% 82%,rgba(64,202,193,.15),transparent 32%),
-    radial-gradient(ellipse at 52% 48%,rgba(125,83,208,.08),transparent 52%),
-    #080a16;
+  background:linear-gradient(180deg,rgba(4,12,22,.66),rgba(4,12,22,.82)),url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=90") center/cover no-repeat;
 }
 body:after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;
@@ -674,6 +664,29 @@ body{background:#071321!important}
 #mainPanel{background:rgba(6,15,27,.78)!important}
 .lames-full-page{background-image:url("https://www.corexia.es/_next/image?q=75&url=%2F_next%2Fstatic%2Fmedia%2Fhero-bg.7f224f58.jpg&w=3840")!important;background-size:cover!important;background-position:center!important}
 
+
+/* Lames photographic wallpaper and refined contact-first plus page */
+.panel{background:rgba(5,15,27,.76)!important;backdrop-filter:blur(18px)}
+#sidebar{background:rgba(5,15,27,.72)!important}
+.lames-full-page{background:#071321 url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2400&q=90") center/cover no-repeat!important}
+.lames-full-page:before{background:linear-gradient(180deg,rgba(3,10,20,.78),rgba(4,13,25,.88))!important}
+.chat-content{background:var(--wallpaper)!important}
+.floating-new-chat{bottom:92px!important;right:18px!important}
+.floating-ai{position:absolute;z-index:9;right:25px;bottom:164px;width:46px;height:46px;border-radius:16px;border:1px solid #c9e7ff45;background:rgba(12,31,49,.92);color:#78e6d8;display:grid;place-items:center;box-shadow:0 10px 32px #0007,0 0 22px #68d9d455}
+.floating-ai svg{width:25px;height:25px}
+.plus-page-content{display:block}
+.contact-create-card{max-width:720px;margin:0 auto 24px;padding:20px;border:1px solid #bde5f02e;border-radius:23px;background:rgba(5,21,35,.83);box-shadow:0 18px 45px #0004}
+.contact-create-title{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.contact-create-title b{display:block;font-size:14px}.contact-create-title small{display:block;color:#a7bdce;font-size:10px;margin-top:4px}
+.contact-create-card label{display:block;font-size:11px;color:#bfd1df;margin:14px 0 7px}
+.contact-create-card .field{width:100%;height:47px;border:1px solid #c3e4f022;border-radius:13px;background:#061522d9;color:white;padding:0 13px;outline:none}
+.phone-entry-row{display:flex;align-items:center;gap:8px;direction:ltr}.phone-entry-row span{height:47px;display:grid;place-items:center;padding:0 14px;border-radius:13px;background:#17364b;color:#bceee9;font-size:12px;font-weight:900}.phone-entry-row .field{text-align:left;direction:ltr}
+.contact-add-btn{width:100%;margin-top:16px;min-height:45px;border-radius:13px}
+.contact-result{margin-top:12px;font-size:11px;color:#bfd1df;line-height:1.8}
+.plus-section-title{max-width:720px;margin:0 auto 13px;font-size:13px;font-weight:900;color:#eaf4fb}
+.plus-tools-grid{max-width:720px;margin:auto}
+@media(max-width:650px){.floating-ai{right:22px;bottom:157px;width:43px;height:43px}.floating-new-chat{bottom:91px!important;right:16px!important}.contact-create-card{padding:16px}.plus-tools-grid{gap:10px}}
+
 </style>
 </head>
 <body>
@@ -694,8 +707,7 @@ body{background:#071321!important}
 
     <label class="sidebar-search">
       <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
-      <button class="meta-ai-mark" id="lamesAiBtn" type="button" title="Lames AI" aria-label="Lames AI"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="url(#aiGrad)" stroke-width="4" stroke-linecap="round"/><defs><linearGradient id="aiGrad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#68e4d0"/><stop offset=".5" stop-color="#8d78ff"/><stop offset="1" stop-color="#f0a2d5"/></linearGradient></defs></svg></button>
-      <input id="searchChats" type="search" placeholder="اسأل Lames AI أو ابحث">
+      <input id="searchChats" type="search" placeholder="ابحث في المحادثات والرسائل">
     </label>
 
     <div class="inbox-heading"><h1>الدردشات</h1></div>
@@ -721,12 +733,18 @@ body{background:#071321!important}
       <button type="button" id="updatesNavBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>التحديثات</span></button>
       <button class="active" type="button" aria-current="page" id="chatsNavBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><span>الدردشات</span></button>
     </nav>
-    <button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="المزيد"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="floating-ai" id="floatingAiBtn" type="button" aria-label="Lames AI" title="Lames AI"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="إضافة" title="إضافة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
 
 <section class="lames-full-page" id="updatesPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>التحديثات</strong><small>الحالات تختفي بعد 24 ساعة</small></div><button class="page-action" id="updatesAddStoryTop">＋</button></header><div class="full-page-content updates-content"><input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden><h3>الحالات</h3><div id="updatesStoryRail" class="story-rail updates-story-rail"></div><div class="updates-info"><strong>شارك لحظاتك مع جهات اتصالك</strong><p>انشر صورة أو فيديو وتحكم في من يمكنه مشاهدته.</p></div></div></section>
-<section class="lames-full-page" id="plusActionsPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>إضافة وبدء جديد</strong><small>أدوات التواصل في مكان واحد</small></div></header><div class="full-page-content action-grid">
-<button class="action-tile" id="plusNewChat"><span class="action-symbol">＋</span><b>محادثة جديدة</b><small>ابحث عن شخص برقم هاتفه</small></button><button class="action-tile" id="plusNewContact"><span class="action-symbol">♙</span><b>جهة اتصال جديدة</b><small>اعثر على مستخدم Lames</small></button><button class="action-tile" id="plusNewGroup"><span class="action-symbol">♧</span><b>إنشاء مجموعة</b><small>ابدأ محادثة جماعية</small></button><button class="action-tile" id="plusMyQr"><span class="action-symbol">▦</span><b>رمز QR الخاص بي</b><small>شارك رمز حسابك</small></button><button class="action-tile" id="plusScanQr"><span class="action-symbol">⌗</span><b>مسح رمز QR</b><small>افتح حسابًا عن طريق الكود</small></button><button class="action-tile" id="plusPhone"><span class="action-symbol">☎</span><b>رقم هاتفي</b><small>إضافة أو تحديث رقمك</small></button></div></section>
+<section class="lames-full-page" id="plusActionsPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div><strong>إضافة وبدء جديد</strong><small>اعثر على أصحابك وابدأ التواصل</small></div></header><div class="full-page-content plus-page-content">
+<div class="contact-create-card"><div class="contact-create-title"><span class="action-symbol">＋</span><div><b>إضافة صديق أو جهة اتصال</b><small>اكتب الرقم والاسم اللي هيظهر عندك</small></div></div>
+<label for="plusContactName">الاسم عندك</label><input id="plusContactName" class="field" maxlength="60" placeholder="مثال: أحمد صاحبي">
+<label for="plusContactPhone">رقم الهاتف المصري</label><div class="phone-entry-row"><span>+20</span><input id="plusContactPhone" class="field" type="tel" inputmode="numeric" placeholder="01012345678" maxlength="14"></div>
+<button class="primary-btn contact-add-btn" id="plusFindContact">بحث وإضافة جهة الاتصال</button><div id="plusContactResult" class="contact-result"></div>
+</div>
+<div class="plus-section-title">أدوات Lames</div><div class="action-grid plus-tools-grid">
+<button class="action-tile" id="plusNewChat"><span class="action-symbol">✉</span><b>محادثة جديدة</b><small>ابدأ محادثة مع جهة اتصال محفوظة</small></button><button class="action-tile" id="plusNewContact"><span class="action-symbol">♙</span><b>جهة اتصال جديدة</b><small>إضافة صديق برقم الهاتف</small></button><button class="action-tile" id="plusNewGroup"><span class="action-symbol">♧</span><b>إنشاء مجموعة</b><small>ابدأ محادثة جماعية</small></button><button class="action-tile" id="plusMyQr"><span class="action-symbol">▦</span><b>رمز QR الخاص بي</b><small>شارك رمز حسابك</small></button><button class="action-tile" id="plusScanQr"><span class="action-symbol">⌗</span><b>مسح رمز QR</b><small>افتح حسابًا عن طريق الكود</small></button><button class="action-tile" id="plusPhone"><span class="action-symbol">☎</span><b>رقم هاتفي</b><small>إضافة أو تحديث رقمك</small></button></div></div></section>
 <section class="lames-full-page" id="lamesAiPage" hidden><header class="full-page-header"><button class="page-back" data-page-back>‹</button><div class="ai-title-mark">✧</div><div><strong>Lames AI</strong><small>مساعدك الذكي</small></div></header><div class="full-page-content ai-page-content"><div class="ai-orb">✧</div><h2>Lames AI</h2><p>مساعدك داخل Lames.</p><div class="ai-status-note">واجهة المساعد جاهزة؛ تشغيل الإجابات يتطلب ربط محرك الذكاء الاصطناعي من الخادم.</div></div></section>
   <main class="panel main" id="mainPanel">
     <div class="empty-state" id="welcomeState">
@@ -1672,6 +1690,30 @@ function setReply(message){
   $("messageInput").focus();
 }
 
+async function findAndAddContact(){
+ const raw=$("plusContactPhone").value.trim();
+ const displayName=$("plusContactName").value.trim();
+ const phone=normalizePhone(raw);
+ if(!/^\\+20[0-9]{10}$/.test(phone)){toast("اكتب رقم موبايل مصري صحيحًا مثل 01012345678");return}
+ $("plusFindContact").disabled=true;
+ $("plusContactResult").textContent="جارٍ البحث عن الحساب...";
+ try{
+  const {data,error}=await supabase.rpc("hanoon_find_user_by_phone",{p_phone:phone});
+  if(error)throw error;
+  const p=Array.isArray(data)?data[0]:data;
+  if(!p){$("plusContactResult").textContent="لم نجد حسابًا مرتبطًا بهذا الرقم. تأكد أن صاحب الرقم أضافه إلى Lames.";return}
+  const label=displayName||profileName(p);
+  const {error:saveError}=await supabase.from("lames_contacts").upsert({owner_id:state.user.id,contact_user_id:p.id,display_name:label,updated_at:new Date().toISOString()},{onConflict:"owner_id,contact_user_id"});
+  if(saveError)throw saveError;
+  $("plusContactResult").innerHTML='<div class="setting-row"><div style="display:flex;align-items:center;gap:10px">'+avatarMarkup(p)+'<div><strong>'+escapeHTML(label)+'</strong><small style="display:block;color:#9fb4c5">@'+escapeHTML(p.username||"Lames")+'</small></div></div><span class="verified">✓</span></div><p>تم حفظ جهة الاتصال بالاسم اللي اخترته.</p><button class="primary-btn" id="startContactChat" style="width:100%;margin-top:10px">فتح المحادثة</button>';
+  $("startContactChat").addEventListener("click",async()=>{
+   const {error:followError}=await supabase.from("follows").upsert({follower_id:state.user.id,following_id:p.id},{onConflict:"follower_id,following_id"});
+   if(followError){toast("تم حفظ جهة الاتصال. المراسلة المباشرة تتطلب قبول طلب المتابعة إذا كان الحساب خاصًا.");return}
+   await openDirectChat(p.id);
+  });
+ }catch(error){console.error("add contact",error);$("plusContactResult").textContent=error.message||"تعذر إضافة جهة الاتصال الآن."}
+ finally{$("plusFindContact").disabled=false}
+}
 async function searchMembers(){
   const raw=$("memberSearchInput").value.trim();
   const phone=normalizePhone(raw);
@@ -1772,7 +1814,7 @@ function stopQrScan(){if(qrFrame)cancelAnimationFrame(qrFrame);qrFrame=null;if(q
 function bindEvents(){
   $("openPlusPage").addEventListener("click",()=>openPage("plusActionsPage"));
   $("floatingNewChat").addEventListener("click",()=>openPage("plusActionsPage"));
-  $("lamesAiBtn").addEventListener("click",()=>openPage("lamesAiPage"));
+  $("floatingAiBtn").addEventListener("click",()=>openPage("lamesAiPage"));
   $("updatesNavBtn").addEventListener("click",()=>{setBottomTab("updatesNavBtn");openPage("updatesPage")});
   $("chatsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("chatsNavBtn");$("chatTabs").querySelector('[data-filter="all"]').click()});
   $("groupsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
@@ -1780,7 +1822,10 @@ function bindEvents(){
   document.querySelectorAll("[data-page-back]").forEach(btn=>btn.addEventListener("click",closePages));
   $("updatesAddStoryTop").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
   $("plusNewChat").addEventListener("click",()=>{closePages();showModal("newChatModal")});
-  $("plusNewContact").addEventListener("click",()=>{closePages();showModal("newChatModal")});
+  $("plusNewContact").addEventListener("click",()=>{$("plusContactName").focus()});
+  $("plusNewChat").addEventListener("click",()=>{$("plusContactPhone").focus()});
+  $("plusFindContact").addEventListener("click",findAndAddContact);
+  $("plusContactPhone").addEventListener("keydown",e=>{if(e.key==="Enter")findAndAddContact()});
   $("plusNewGroup").addEventListener("click",()=>{closePages();showModal("createGroupModal")});
   $("plusMyQr").addEventListener("click",()=>{closePages();openMyQr()});
   $("plusScanQr").addEventListener("click",()=>{closePages();startQrScan()});
