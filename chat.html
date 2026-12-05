@@ -974,12 +974,12 @@ const state = {
 };
 
 const WALLPAPERS = {
-  default:"radial-gradient(ellipse at 15% 10%,rgba(118,84,232,.15),transparent 38%),radial-gradient(ellipse at 90% 80%,rgba(55,183,190,.09),transparent 35%),#0d1020",
-  ocean:"radial-gradient(ellipse at 15% 10%,#12627655,transparent 42%),linear-gradient(145deg,#0b2639,#0c1222)",
-  sunset:"radial-gradient(ellipse at 85% 10%,#a64c8a55,transparent 45%),linear-gradient(145deg,#29162f,#151326)",
-  forest:"radial-gradient(ellipse at 15% 10%,#258c7050,transparent 42%),linear-gradient(145deg,#102b2a,#111923)",
-  midnight:"radial-gradient(ellipse at 80% 15%,#5b5ca455,transparent 40%),linear-gradient(145deg,#14172e,#080a16)",
-  rose:"radial-gradient(ellipse at 15% 10%,#a34c7950,transparent 42%),linear-gradient(145deg,#301b31,#171323)"
+  default:'linear-gradient(180deg,rgba(4,12,22,.60),rgba(4,12,22,.80)),url("https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2200&q=85") center/cover',
+  ocean:'linear-gradient(180deg,rgba(4,12,22,.56),rgba(4,12,22,.78)),url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2200&q=85") center/cover',
+  sunset:'linear-gradient(180deg,rgba(20,10,25,.58),rgba(20,10,25,.78)),url("https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2200&q=85") center/cover',
+  forest:'linear-gradient(180deg,rgba(4,18,16,.58),rgba(4,18,16,.78)),url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=2200&q=85") center/cover',
+  midnight:'linear-gradient(180deg,rgba(4,8,24,.58),rgba(4,8,24,.80)),url("https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2200&q=85") center/cover',
+  rose:'linear-gradient(180deg,rgba(25,8,23,.58),rgba(25,8,23,.80)),url("https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=2200&q=85") center/cover'
 };
 
 function escapeHTML(value=""){
@@ -1219,8 +1219,10 @@ async function initialize(){
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
   state.profile=profile;
-  const {data:phoneEntry}=await supabase.from("profile_phone_directory").select("phone_e164").eq("user_id",user.id).maybeSingle();
-  if(phoneEntry?.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
+  const {data:phoneEntry,error:phoneError}=await supabase.from("profile_phone_directory").select("phone_e164").eq("user_id",user.id).maybeSingle();
+  if(phoneError)throw phoneError;
+  if(!phoneEntry){location.replace("phone-setup.html");return}
+  if(phoneEntry.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
   await updateMyPresence(true);
   await loadStories();
   subscribeToStories();
@@ -1862,7 +1864,7 @@ function bindEvents(){
   $("groupsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("groupsNavBtn");$("chatTabs").querySelector('[data-filter="groups"]').click()});
   $("callsNavBtn").addEventListener("click",()=>{closePages();setBottomTab("callsNavBtn");toast("سجل المكالمات الحقيقي لم يُربط بعد")});
   document.querySelectorAll("[data-page-back]").forEach(btn=>btn.addEventListener("click",closePages));
-  $("updatesAddStoryTop").addEventListener("click",()=>{if((state.stories||[]).some(s=>s.user_id===state.user.id))viewStories(state.user.id);else $("storyFileInput").click()});
+  $("updatesAddStoryTop").addEventListener("click",()=> $("storyFileInput").click());
   $("plusNewContact").addEventListener("click",()=>{$("plusContactName").focus()});
   $("plusNewChat").addEventListener("click",()=>{$("plusContactPhone").focus()});
   $("plusFindContact").addEventListener("click",findAndAddContact);
