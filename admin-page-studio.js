@@ -1,6 +1,6 @@
 
 /* =========================================================
-   HANOON WORLD — VISUAL PAGE STUDIO
+   MAS — VISUAL PAGE STUDIO
    محرر الصفحات المرئي
    ========================================================= */
 
@@ -18,7 +18,7 @@ const DEFAULT_BLOCKS = [
     type: "hero",
     name: "القسم الرئيسي",
     visible: true,
-    eyebrow: "HANOON WORLD",
+    eyebrow: "MAS",
     title: "عالمك يبدأ من هنا",
     text: "اكتشف مجتمع هنون وتواصل مع الأصدقاء.",
     buttonText: "اكتشف الموقع",
@@ -398,7 +398,7 @@ export function mountPageStudio({
   app.innerHTML = `
     <header class="hps-head">
       <div>
-        <div class="hps-muted">HANOON WORLD · VISUAL STUDIO</div>
+        <div class="hps-muted">MAS · VISUAL STUDIO</div>
         <h1>استوديو تصميم الموقع</h1>
         <div class="hps-muted">
           تحكم في أقسام الصفحة وشاهد التعديلات مباشرة.
@@ -629,7 +629,7 @@ export function mountPageStudio({
 
       const kicker = document.createElement("div");
       kicker.className = "hps-kicker";
-      kicker.textContent = block.eyebrow || "HANOON WORLD";
+      kicker.textContent = block.eyebrow || "MAS";
 
       const heading = document.createElement("h2");
       heading.textContent = block.title || getLabel(block);
