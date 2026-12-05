@@ -64,6 +64,15 @@ body{position:fixed;inset:0;color:white;user-select:none;-webkit-user-select:non
 <div class="version">MAS</div>
 </main>
 
+<script>
+/* Independent watchdog: never leave a new device on the splash forever. */
+window.__masStartupDone = false;
+window.__masStartupWatchdog = setTimeout(() => {
+  if (!window.__masStartupDone) {
+    window.location.replace("./login.html?startup=timeout");
+  }
+}, 12000);
+</script>
 <script type="module">
 import { supabase } from "./supabase.js";
 
@@ -117,15 +126,19 @@ async function decideDestination(){
 }
 
 async function start(){
-  const startedAt=Date.now();
-  const destinationPromise=decideDestination();
+  const destinationPromise = Promise.race([
+    decideDestination(),
+    wait(8000).then(() => "login.html")
+  ]);
 
   await wait(5000);
-  const destination=await destinationPromise;
+  const destination = await destinationPromise;
 
-  if(moved)return;
-  moved=true;
-  window.location.replace("./"+destination);
+  if (moved) return;
+  moved = true;
+  window.__masStartupDone = true;
+  clearTimeout(window.__masStartupWatchdog);
+  window.location.replace("./" + destination);
 }
 
 start();
