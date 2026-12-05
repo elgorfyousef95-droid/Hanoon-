@@ -585,6 +585,12 @@
 
 
             <div class="field">
+              <label for="phoneNumber">رقم الهاتف</label>
+              <input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678">
+              <div class="hint">اكتب رقمك المصري كما تستخدمه يوميًا. سنضيف مفتاح مصر تلقائيًا، ولن يظهر رقمك للآخرين.</div>
+            </div>
+
+            <div class="field">
               <label for="fullName">الاسم الكامل</label>
               <input id="fullName" maxlength="70" placeholder="اكتب اسمك الكامل" autocomplete="name">
             </div>
@@ -611,12 +617,6 @@
             <div class="heading">
               <h2>معلوماتك الشخصية</h2>
               <p>أضف اللقب والسن حتى تكتمل بيانات عضويتك.</p>
-            </div>
-
-            <div class="field">
-              <label for="phoneNumber">رقم الهاتف</label>
-              <input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678">
-              <div class="hint">اكتب رقمك المصري كما تستخدمه يوميًا. سنضيف مفتاح مصر تلقائيًا، ولن يظهر رقمك للآخرين.</div>
             </div>
 
             <div class="field">
@@ -837,7 +837,7 @@
 
       if (currentStep === 1) {
         const phone = normalizePhone($("phoneNumber").value);
-        if (!/^\\+20[0-9]{10}$/.test(phone)) return "اكتب رقم هاتف مصري صحيحًا مثل 01012345678.";
+        if (!/^\+20[0-9]{10}$/.test(phone)) return "اكتب رقم هاتف مصري صحيحًا مثل 01012345678.";
         if (fullName.length < 2) return "اكتب الاسم الكامل بشكل صحيح.";
         if (!/^[a-z0-9_]{3,24}$/.test(username)) {
           return "اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو _.";
