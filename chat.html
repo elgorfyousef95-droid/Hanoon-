@@ -1284,28 +1284,20 @@ async function loadConversations(){
   if(membersError)throw membersError;
 
   const otherIds=[...new Set((allMembers||[]).filter(x=>x.user_id!==state.user.id).map(x=>x.user_id))];
-  let profiles=[];
-  if(otherIds.length){
-    const {data,error}=await supabase.from("profiles")
-      .select("id,full_name,username,avatar_path,is_verified,member_code")
-      .in("id",otherIds);
-    if(error)throw error;
-    profiles=data||[];
-  }
-  const {data:savedContacts,error:contactsError}=await supabase.from("lames_contacts")
-    .select("contact_user_id,display_name").eq("owner_id",state.user.id);
-  if(contactsError)throw contactsError;
-  const contactNames=new Map((savedContacts||[]).map(x=>[x.contact_user_id,x.display_name]));
-  profiles=profiles.map(p=>({...p,display_name:contactNames.get(p.id)||""}));
-
-  const {data:recentMessages,error:msgError}=await supabase
-    .from("messages")
-    .select("id,conversation_id,sender_id,body,message_type,created_at,deleted_at")
-    .in("conversation_id",ids)
-    .is("deleted_at",null)
-    .order("created_at",{ascending:false})
-    .limit(Math.min(250,ids.length*12));
-  if(msgError)throw msgError;
+  const [profilesResult,contactsResult,messagesResult]=await Promise.all([
+    otherIds.length
+      ? supabase.from("profiles").select("id,full_name,username,avatar_path,is_verified,member_code").in("id",otherIds)
+      : Promise.resolve({data:[],error:null}),
+    supabase.from("lames_contacts").select("contact_user_id,display_name").eq("owner_id",state.user.id),
+    supabase.from("messages").select("id,conversation_id,sender_id,body,message_type,created_at,deleted_at")
+      .in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(Math.min(250,ids.length*12))
+  ]);
+  if(profilesResult.error)throw profilesResult.error;
+  if(contactsResult.error)throw contactsResult.error;
+  if(messagesResult.error)throw messagesResult.error;
+  const contactNames=new Map((contactsResult.data||[]).map(x=>[x.contact_user_id,x.display_name]));
+  const profiles=(profilesResult.data||[]).map(p=>({...p,display_name:contactNames.get(p.id)||""}));
+  const recentMessages=messagesResult.data||[];
 
   state.conversations=(conversations||[]).map(c=>{
     const own=members.find(m=>m.conversation_id===c.id);
@@ -1502,7 +1494,7 @@ async function loadReactions(){
 }
 
 async function markConversationRead(){
-  if(!state.current)return;
+  if(!state.current||state.settings.read_receipts===false)return;
   const now=new Date().toISOString();
   const {error}=await supabase.from("conversation_members")
     .update({last_read_at:now})
