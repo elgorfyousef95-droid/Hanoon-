@@ -44,13 +44,25 @@ a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .app{
-  width:min(1500px,100%);
+  width:min(1180px,100%);
   height:100dvh;
   margin:auto;
-  padding:13px;
-  display:grid;
+  padding:12px;
   display:block;
   max-width:980px;
+  position:relative;
+}
+.app:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(161,119,255,.22),transparent 34%),
+    radial-gradient(ellipse at 88% 82%,rgba(64,202,193,.15),transparent 32%),
+    radial-gradient(ellipse at 52% 48%,rgba(125,83,208,.08),transparent 52%),
+    #080a16;
+}
+body:after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
 }
 .panel{
   height:100%;
@@ -82,6 +94,34 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .brand-logo svg{width:25px;height:25px;stroke:white}
 .brand-name{font-size:15px;font-weight:900;letter-spacing:.5px}
 .brand-sub{font-size:9px;color:#aaa1c8;letter-spacing:2px;margin-top:-4px}
+.inbox-heading{padding:17px 17px 2px}
+.inbox-heading .eyebrow{font-size:9px;letter-spacing:2px;color:#b8a5f4;font-weight:900}
+.inbox-heading h1{font-size:23px;line-height:1.35;margin:2px 0 0;font-weight:900}
+.inbox-heading p{font-size:10px;color:#9896b2;margin:3px 0 0}
+.story-section{padding:10px 13px 14px;border-bottom:1px solid var(--line)}
+.story-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
+.story-heading strong{font-size:11px;font-weight:900}
+.story-heading span{font-size:9px;color:#9c97b7}
+.story-rail{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 1px 5px}
+.story-rail::-webkit-scrollbar{display:none}
+.story-card{width:62px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:0}
+.story-ring{width:58px;height:58px;border-radius:21px;padding:3px;background:linear-gradient(135deg,#c5a8ff,#6f54df 55%,#5bd8c9);box-shadow:0 7px 20px #0005;position:relative}
+.story-ring img,.story-ring .story-placeholder{width:100%;height:100%;border-radius:18px;object-fit:cover;background:#22233b;display:grid;place-items:center}
+.story-ring .story-placeholder svg{width:22px;height:22px;color:#d8ccff}
+.story-card small{max-width:65px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5c1d8;font-size:9px}
+.story-add{position:absolute;bottom:-3px;left:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#9a79ef;border:2px solid #141528;color:white;font-size:15px;font-weight:900}
+.inbox-bottom-nav{height:66px;flex:none;display:flex;align-items:center;justify-content:space-around;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0d1020d9}
+.inbox-bottom-nav button{min-width:64px;border:0;background:transparent;color:#8e8ca8;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:800}
+.inbox-bottom-nav button svg{width:20px;height:20px}
+.inbox-bottom-nav button.active{color:#c5b0ff}
+.inbox-bottom-nav button.active svg{filter:drop-shadow(0 0 8px #a58aff80)}
+.camera-fab{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#bca7ff,#7451df);color:white!important;box-shadow:0 8px 24px #7955df55;display:grid!important;place-items:center}
+.story-viewer{width:min(440px,100%);height:min(82dvh,760px);position:relative;border-radius:24px;overflow:hidden;background:#070812;border:1px solid #ffffff25;display:flex;flex-direction:column}
+.story-viewer img,.story-viewer video{width:100%;height:100%;object-fit:contain;background:#080812}
+.story-viewer .story-caption{position:absolute;bottom:0;inset-inline:0;padding:40px 18px 18px;background:linear-gradient(transparent,#000b);font-size:13px}
+.story-viewer .story-close{position:absolute;top:12px;left:12px;z-index:2;border:0;background:#0008;border-radius:12px;width:38px;height:38px}
+.story-progress{height:3px;position:absolute;top:9px;left:12px;right:12px;background:#ffffff55;border-radius:9px;z-index:2}
+.story-progress span{display:block;height:100%;width:100%;background:white;border-radius:9px}
 .icon-btn{
   width:41px;height:41px;flex:none;
   display:grid;place-items:center;
@@ -467,6 +507,23 @@ body.chat-open .main{display:flex}
       <input id="searchChats" type="search" placeholder="ابحث في المحادثات...">
     </label>
 
+    <div class="inbox-heading">
+      <div class="eyebrow">LAMES • CONNECT</div>
+      <h1>محادثاتك</h1>
+      <p>كل لحظة مهمة، في مكان واحد.</p>
+    </div>
+
+    <section class="story-section" aria-label="الحالات">
+      <div class="story-heading"><strong>الحالات</strong><span>تختفي بعد 24 ساعة</span></div>
+      <div class="story-rail" id="storyRail">
+        <button class="story-card" id="addStoryBtn">
+          <span class="story-ring"><span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><i class="story-add">+</i></span>
+          <small>حالتي</small>
+        </button>
+      </div>
+      <input id="storyFileInput" type="file" accept="image/*,video/mp4,video/webm" hidden>
+    </section>
+
     <div class="tabs" id="chatTabs">
       <button class="active" data-filter="all">الكل</button>
       <button data-filter="unread">غير مقروءة</button>
@@ -481,10 +538,23 @@ body.chat-open .main{display:flex}
       </div>
     </div>
 
-    <div class="side-footer">
-      <span>LAMES · MESSAGING</span>
-      <a href="home.html">العودة للرئيسية</a>
-    </div>
+    <nav class="inbox-bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="active" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg>
+        <span>الدردشات</span>
+      </button>
+      <button type="button" id="updatesNavBtn">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>التحديثات</span>
+      </button>
+      <button type="button" id="cameraNavBtn" class="camera-fab" aria-label="إضافة حالة">
+        <svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button type="button" id="callsNavBtn">
+        <svg viewBox="0 0 24 24"><path d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z"/></svg>
+        <span>المكالمات</span>
+      </button>
+    </nav>
   </aside>
 
   <main class="panel main" id="mainPanel">
@@ -566,6 +636,15 @@ body.chat-open .main{display:flex}
     <div class="modal-actions">
       <button class="primary-btn" id="memberSearchBtn">بحث عن العضو</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="storyViewerModal">
+  <div class="story-viewer" id="storyViewerContent">
+    <button class="story-close" id="closeStoryViewer" aria-label="إغلاق">×</button>
+    <div class="story-progress"><span></span></div>
+    <div id="storyViewerMedia" style="width:100%;height:100%"></div>
+    <div class="story-caption" id="storyViewerCaption"></div>
   </div>
 </div>
 
@@ -664,6 +743,8 @@ const state = {
   listChannel:null,
   typingChannel:null,
   presenceChannel:null,
+  storiesChannel:null,
+  stories:[],
   typingTimer:null,
   replyTo:null,
   selectedMessage:null,
@@ -750,6 +831,95 @@ function verifiedMark(profile){
 function showModal(id){$(id).classList.add("show")}
 function closeModal(id){$(id).classList.remove("show")}
 
+
+async function loadStories(){
+  const {data,error}=await supabase.from("lames_stories")
+    .select("id,user_id,media_path,media_type,caption,created_at,expires_at")
+    .gt("expires_at",new Date().toISOString())
+    .order("created_at",{ascending:false}).limit(80);
+  if(error){console.warn("stories",error);return}
+  state.stories=data||[];
+  await renderStories();
+}
+async function renderStories(){
+  const rail=$("storyRail");
+  if(!rail)return;
+  const groups=new Map();
+  for(const story of state.stories){
+    if(!groups.has(story.user_id))groups.set(story.user_id,[]);
+    groups.get(story.user_id).push(story);
+  }
+  const ids=[...groups.keys()];
+  let profiles=[];
+  if(ids.length){
+    const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path").in("id",ids);
+    profiles=data||[];
+  }
+  const byId=new Map(profiles.map(p=>[p.id,p]));
+  const own=groups.get(state.user.id)||[];
+  const ownProfile=state.profile||{};
+  const ownUrl=avatarUrl(ownProfile.avatar_path);
+  rail.innerHTML=\`
+    <button class="story-card" id="addStoryBtn">
+      <span class="story-ring">\${ownUrl?'<img src="'+escapeHTML(ownUrl)+'" alt="">':'<span class="story-placeholder"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>'}<i class="story-add">+</i></span>
+      <small>حالتي</small>
+    </button>\`+
+    [...groups.entries()].filter(([id])=>id!==state.user.id).map(([id,items])=>{
+      const p=byId.get(id)||{};
+      const name=profileName(p);
+      const url=avatarUrl(p.avatar_path);
+      return \`<button class="story-card" data-story-user="\${escapeHTML(id)}">
+        <span class="story-ring">\${url?'<img src="'+escapeHTML(url)+'" alt="">':'<span class="story-placeholder">'+escapeHTML(name.slice(0,1))+'</span>'}</span>
+        <small>\${escapeHTML(name)}</small>
+      </button>\`;
+    }).join("");
+  $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
+  rail.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>viewStories(btn.dataset.storyUser)));
+}
+async function createStory(file){
+  if(!state.user)return;
+  const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":null;
+  if(!type){toast("اختر صورة أو فيديو");return}
+  if(file.size>50*1024*1024){toast("الحد الأقصى للحالة 50 ميجابايت");return}
+  const ext=(file.name.split(".").pop()||"bin").replace(/[^a-zA-Z0-9]/g,"").slice(0,8)||"bin";
+  const path=state.user.id+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await supabase.storage.from("lames-stories").upload(path,file,{contentType:file.type,upsert:false});
+  if(uploadError){toast("تعذر رفع الحالة: "+uploadError.message);return}
+  const {error}=await supabase.from("lames_stories").insert({
+    user_id:state.user.id,media_path:path,media_type:type,caption:"",expires_at:new Date(Date.now()+86400000).toISOString()
+  });
+  if(error){await supabase.storage.from("lames-stories").remove([path]);toast("تعذر نشر الحالة");return}
+  toast("تم نشر حالتك لمدة 24 ساعة");
+  await loadStories();
+}
+async function viewStories(userId){
+  const items=state.stories.filter(x=>x.user_id===userId);
+  if(!items.length)return;
+  const p=userId===state.user.id?state.profile:(await supabase.from("profiles").select("full_name,username").eq("id",userId).maybeSingle()).data;
+  let index=0;
+  const show=async()=>{
+    const story=items[index];if(!story)return closeModal("storyViewerModal");
+    const {data,error}=await supabase.storage.from("lames-stories").createSignedUrl(story.media_path,3600);
+    if(error){toast("تعذر تحميل الحالة");return closeModal("storyViewerModal")}
+    const host=$("storyViewerMedia");
+    host.innerHTML=story.media_type==="video"
+      ?'<video src="'+escapeHTML(data.signedUrl)+'" autoplay controls playsinline style="width:100%;height:100%;object-fit:contain"></video>'
+      :'<img src="'+escapeHTML(data.signedUrl)+'" alt="حالة" style="width:100%;height:100%;object-fit:contain">';
+    $("storyViewerCaption").textContent=story.caption||profileName(p);
+    $("storyViewerContent").onclick=e=>{
+      if(e.target.closest("button,video"))return;
+      index=(index+1)%items.length;show();
+    };
+  };
+  showModal("storyViewerModal");await show();
+}
+function subscribeToStories(){
+  if(state.storiesChannel)supabase.removeChannel(state.storiesChannel);
+  state.storiesChannel=supabase.channel("lames-stories-live")
+    .on("postgres_changes",{event:"*",schema:"public",table:"lames_stories"},()=>loadStories())
+    .subscribe();
+}
+
 async function initialize(){
   const {data:{user},error}=await supabase.auth.getUser();
   if(error||!user){
@@ -766,6 +936,8 @@ async function initialize(){
   const {data:phoneEntry}=await supabase.from("profile_phone_directory").select("phone_e164").eq("user_id",user.id).maybeSingle();
   if(phoneEntry?.phone_e164)$("myPhoneInput").value=phoneEntry.phone_e164;
   await updateMyPresence(true);
+  await loadStories();
+  subscribeToStories();
   await loadConversations();
   subscribeToList();
   const params=new URLSearchParams(location.search);
@@ -1274,6 +1446,15 @@ function subscribeToList(){
 
 function bindEvents(){
   $("newChatBtn").addEventListener("click",()=>showModal("newChatModal"));
+  $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
+  $("cameraNavBtn").addEventListener("click",()=> $("storyFileInput").click());
+  $("updatesNavBtn").addEventListener("click",()=> $("storyRail").scrollIntoView({behavior:"smooth",block:"center"}));
+  $("callsNavBtn").addEventListener("click",()=>toast("المكالمات الصوتية والفيديو قيد التجهيز"));
+  $("storyFileInput").addEventListener("change",async e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    await createStory(file);e.target.value="";
+  });
+  $("closeStoryViewer").addEventListener("click",()=>closeModal("storyViewerModal"));
   $("myPhoneBtn").addEventListener("click",()=>showModal("phoneSettingsModal"));
   $("saveMyPhoneBtn").addEventListener("click",async()=>{
     const phone=normalizePhone($("myPhoneInput").value);
@@ -1372,6 +1553,7 @@ window.addEventListener("pagehide",()=>{
   updateMyPresence(false);
   unsubscribeConversation();
   if(state.listChannel)supabase.removeChannel(state.listChannel);
+  if(state.storiesChannel)supabase.removeChannel(state.storiesChannel);
 });
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")updateMyPresence(true);
