@@ -535,7 +535,8 @@
         gap: 0;
       }
     }
-  </style>
+  .phone-input-row{display:flex;align-items:center;gap:8px;direction:ltr}.phone-input-row span{height:45px;min-width:58px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#182234;color:#b9eee6;font-weight:900;font-size:12px}.phone-input-row input{flex:1;min-width:0;text-align:left}
+</style>
 </head>
 
 <body>
@@ -578,7 +579,7 @@
           <!-- STEP 1 -->
           <div class="step" data-step="1">
             <div class="heading">
-              <h2>أهلًا بك في ماس</h2>
+              <h2>أهلًا بك في Lames</h2>
               <p>ابدأ بإنشاء حسابك واختيار بيانات الدخول الخاصة بك.</p>
             </div>
 
@@ -586,7 +587,7 @@
 
             <div class="field">
               <label for="phoneNumber">رقم الهاتف</label>
-              <input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678">
+              <div class="phone-input-row"><span>+20</span><input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
               <div class="hint">اكتب رقمك المصري كما تستخدمه يوميًا. سنضيف مفتاح مصر تلقائيًا، ولن يظهر رقمك للآخرين.</div>
             </div>
 
@@ -709,12 +710,12 @@
         <section id="loginView" class="hidden">
           <div class="heading">
             <h2>مرحبًا بعودتك</h2>
-            <p>سجل الدخول للعودة إلى عالم MAS.</p>
+            <p>سجل الدخول للعودة إلى عالم Lames.</p>
           </div>
 
           <div class="field">
             <label for="loginUsername">رقم الهاتف</label>
-            <input id="loginUsername" type="tel" inputmode="tel" class="ltr" placeholder="01012345678" autocomplete="tel">
+            <div class="phone-input-row"><span>+20</span><input id="loginUsername" type="tel" inputmode="tel" class="ltr" placeholder="01012345678" autocomplete="tel"></div>
           </div>
 
           <div class="field">
