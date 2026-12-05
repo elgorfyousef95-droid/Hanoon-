@@ -705,7 +705,7 @@ body{background:#071321!important}
 @media(max-width:700px){.composer-wrap{position:fixed;left:0;right:0;bottom:var(--lames-keyboard-offset,0px);z-index:80;padding-bottom:calc(8px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #0005}.chat-content{padding-bottom:74px}}
 body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
 
-</style>
+.vip-mini{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:5px;padding:2px 6px;border-radius:999px;background:linear-gradient(110deg,#fff0b8,#d3a34c);color:#241807;font-size:9px;font-weight:1000;letter-spacing:.3px;box-shadow:0 0 12px #d7ad5544}\n</style>
 </head>
 <body>
 <div class="app">
@@ -1065,7 +1065,9 @@ function isVerified(profile){
   return profile?.is_verified===true;
 }
 function verifiedMark(profile){
-  return isVerified(profile)?'<span class="verified" title="حساب موثّق">✓</span>':"";
+  const verified=isVerified(profile)?'<span class="verified" title="حساب موثّق">✓</span>':"";
+  const vip=profile?.is_vip===true?'<span class="vip-mini" title="عضوية VIP الأعلى">VIP ∞</span>':"";
+  return verified+vip;
 }
 function showModal(id){$(id).classList.add("show")}
 function openPage(id){document.querySelectorAll(".lames-full-page").forEach(p=>p.hidden=true);$(id).hidden=false;document.body.classList.add("page-open");document.body.classList.remove("chat-open")}
@@ -1102,7 +1104,7 @@ async function renderStories(){
   const ids=[...groups.keys()];
   let profiles=[];
   if(ids.length){
-    const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path").in("id",ids);
+    const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path,is_verified,is_vip").in("id",ids);
     profiles=data||[];
   }
   const byId=new Map(profiles.map(p=>[p.id,p]));
@@ -1241,7 +1243,7 @@ async function initialize(){
   state.user=user;
   const {data:profile,error:profileError}=await supabase
     .from("profiles")
-    .select("id,full_name,username,avatar_path,is_verified,member_code")
+    .select("id,full_name,username,avatar_path,is_verified,is_vip,member_code")
     .eq("id",user.id).maybeSingle();
   if(profileError)throw profileError;
   state.profile=profile;
