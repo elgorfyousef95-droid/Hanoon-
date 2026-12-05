@@ -1069,10 +1069,6 @@ async function renderStories(){
         <small>${escapeHTML(name)}</small>
       </button>`;
     }).join("");
-  $("updatesAddStory").addEventListener("click",()=>{
-    if(own.length)viewStories(state.user.id);
-    else $("storyFileInput").click();
-  });
   rail.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>viewStories(btn.dataset.storyUser)));
 }
 async function createStory(file){
