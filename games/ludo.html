@@ -177,6 +177,41 @@ a{color:inherit;text-decoration:none}
   .back{font-size:10px;padding:7px 9px}
 }
 </style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.online-hub{margin:0 0 18px;padding:17px;border:1px solid #bca4ff35;border-radius:22px;background:linear-gradient(145deg,#201d3aee,#12182bee);box-shadow:0 18px 50px #0005}
+.online-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
+.online-head h2{font-size:16px;font-weight:900}.online-head p{font-size:10px;color:var(--muted);margin-top:3px}
+.online-pill{padding:6px 10px;border-radius:30px;background:#55d6a51a;color:#78e2b5;border:1px solid #55d6a533;font-size:10px;font-weight:900}
+.online-tabs{display:flex;gap:8px;overflow:auto;margin-bottom:13px}
+.online-tab,.online-action{border:1px solid #ffffff18;border-radius:11px;background:#ffffff09;padding:9px 13px;font-size:11px;font-weight:800;white-space:nowrap}
+.online-tab.active{border-color:#ad94ff88;background:#a18aff22;color:#d7caff}
+.online-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.online-field{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff20;border-radius:11px;background:#0d1223;color:#fff;font:inherit;font-size:12px;outline:none}
+.online-field:focus{border-color:#a18aff}
+.online-action.primary{background:linear-gradient(120deg,#9b80f5,#6849ca);border:0}
+.online-action.gold{background:linear-gradient(120deg,#f0d69f,#b78d4c);color:#2b2115;border:0}
+.online-action:disabled{opacity:.45}
+.online-status{margin-top:10px;padding:10px 12px;border-radius:11px;background:#ffffff08;color:#c8c4d9;font-size:11px;line-height:1.8;min-height:40px}
+.online-results{display:grid;gap:7px;margin-top:10px;max-height:210px;overflow:auto}
+.online-user,.online-invite{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 10px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff08}
+.online-user-main{display:flex;align-items:center;gap:9px;min-width:0}
+.online-avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:#6d56b5;color:white;font-weight:900;overflow:hidden}
+.online-avatar img{width:100%;height:100%;object-fit:cover}
+.online-user strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.online-user small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.online-user button,.online-invite button{border:1px solid #a18aff55;border-radius:9px;background:#a18aff1c;padding:7px 10px;font-size:10px;font-weight:800}
+.online-invite-actions{display:flex;gap:5px}
+.online-invite-actions button.accept{border-color:#55d6a555;background:#55d6a51a;color:#8ce8bd}
+.online-invite-actions button.decline{border-color:#ef526955;background:#ef52691a;color:#ff9aa8}
+.online-room-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.online-room-tools .online-field{flex:1;min-width:110px}
+.online-only-hidden{display:none!important}
+.online-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fe0a8;box-shadow:0 0 10px #5fe0a8;margin-left:5px}
+@media(max-width:560px){.online-hub{padding:12px}.online-grid{grid-template-columns:1fr}.online-head h2{font-size:14px}}
+</style>
+
 </head>
 
 <body>
@@ -198,6 +233,38 @@ a{color:inherit;text-decoration:none}
 <section class="page-title">
   <h1>لودو</h1>
   <p>لعبة الطاولة الكلاسيكية. أخرج قطعك من القاعدة، وتحرك بالنرد، وكن أول من يوصل قطعه الأربع إلى المنتصف.</p>
+</section>
+
+
+<section class="online-hub" id="onlineHub">
+ <div class="online-head"><div><h2>العب أونلاين مع أصحابك</h2><p>غرف خاصة، دعوات مباشرة، ومتابعون مشتركين</p></div><span class="online-pill" id="onlineState">جارٍ التحقق</span></div>
+ <div class="online-tabs">
+  <button class="online-tab active" data-pane="create">إنشاء غرفة</button>
+  <button class="online-tab" data-pane="join">دخول بكود</button>
+  <button class="online-tab" data-pane="friends">دعوة متابع</button>
+  <button class="online-tab" data-pane="inbox">دعواتي <span id="inviteCount"></span></button>
+ </div>
+ <div id="pane-create">
+  <div class="online-grid">
+   <label><span style="display:block;font-size:10px;margin:0 0 6px;color:#b9b6cb">نوع الغرفة</span><select class="online-field" id="ludoVisibility"><option value="private">خاصة بالدعوات</option><option value="public">عامة</option></select></label>
+   <label><span style="display:block;font-size:10px;margin:0 0 6px;color:#b9b6cb">عدد اللاعبين</span><select class="online-field" id="ludoMaxPlayers"><option value="2">لاعبان</option><option value="3">3 لاعبين</option><option value="4" selected>4 لاعبين</option></select></label>
+  </div>
+  <button class="online-action primary" id="createLudoRoom" style="width:100%;margin-top:10px">إنشاء غرفة لودو</button>
+ </div>
+ <div id="pane-join" class="online-only-hidden">
+  <div class="online-room-tools"><input class="online-field" id="ludoRoomCode" maxlength="6" placeholder="اكتب كود الغرفة"><button class="online-action primary" id="joinLudoRoom">دخول الغرفة</button></div>
+ </div>
+ <div id="pane-friends" class="online-only-hidden">
+  <div class="online-room-tools"><input class="online-field" id="ludoFriendSearch" placeholder="ابحث باسم المستخدم"><button class="online-action" id="searchLudoFriends">بحث</button></div>
+  <div class="online-results" id="ludoFriendResults"></div>
+ </div>
+ <div id="pane-inbox" class="online-only-hidden"><div class="online-results" id="ludoInviteInbox"></div></div>
+ <div id="ludoRoomPanel" class="online-only-hidden">
+  <div class="online-status" id="ludoRoomStatus"></div>
+  <div class="online-room-tools"><input class="online-field" id="ludoShareCode" readonly><button class="online-action" id="copyLudoCode">نسخ الكود</button><button class="online-action gold" id="startLudoOnline">ابدأ المباراة</button></div>
+  <div class="online-results" id="ludoRoomRoster"></div>
+ </div>
+ <div class="online-status" id="ludoOnlineMessage">سجّل دخولك لبدء اللعب أونلاين. اللعب المحلي متاح أيضًا.</div>
 </section>
 
 <main class="game-layout">
@@ -639,6 +706,171 @@ $("newGame").addEventListener("click",newGame);
 $("playAgain").addEventListener("click",newGame);
 
 newGame();
+
+/* LAMES LUDO ONLINE LAYER */
+const LUDO_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
+const LUDO_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
+const ludoDb=window.supabase.createClient(LUDO_URL,LUDO_KEY);
+let ludoUser=null,ludoRoom=null,ludoRoster=[],ludoRevision=0,ludoChannel=null,ludoSyncBusy=false;
+const ludo$=id=>document.getElementById(id);
+function ludoMsg(t){ludo$("ludoOnlineMessage").textContent=t}
+function ludoErr(e){return String(e?.message||e||"حدث خطأ غير متوقع").replace(/\s+/g," ").slice(0,180)}
+function ludoPane(name){
+ document.querySelectorAll(".online-tab").forEach(b=>b.classList.toggle("active",b.dataset.pane===name));
+ ["create","join","friends","inbox"].forEach(p=>ludo$("pane-"+p).classList.toggle("online-only-hidden",p!==name));
+}
+document.querySelectorAll(".online-tab").forEach(b=>b.addEventListener("click",()=>{ludoPane(b.dataset.pane);if(b.dataset.pane==="inbox")loadLudoInvites()}));
+async function ludoInit(){
+ try{
+  const {data,error}=await ludoDb.auth.getSession();if(error)throw error;
+  ludoUser=data.session?.user||null;
+  if(!ludoUser){ludo$("onlineState").textContent="غير مسجل";ludoMsg("سجّل دخولك في Lames لتستخدم اللعب أونلاين.");return}
+  ludo$("onlineState").innerHTML='<span class="online-live-dot"></span>متصل';
+  await loadLudoInvites();
+  const params=new URLSearchParams(location.search),code=params.get("room");
+  if(code){ludo$("ludoRoomCode").value=code;await joinLudoRoom()}
+ }catch(e){ludo$("onlineState").textContent="غير متاح";ludoMsg("تعذر تجهيز اللعب أونلاين: "+ludoErr(e))}
+}
+async function createLudoRoom(){
+ if(!ludoUser)return ludoMsg("سجّل الدخول أولًا.");
+ const b=ludo$("createLudoRoom");b.disabled=true;
+ try{
+  const {data,error}=await ludoDb.rpc("ludo_create_room",{p_visibility:ludo$("ludoVisibility").value,p_max_players:Number(ludo$("ludoMaxPlayers").value)});
+  if(error)throw error;
+  await openLudoRoom(data.room_id,data.room_code,true);
+  ludoMsg("تم إنشاء الغرفة. ابعت الكود أو ادعُ أصحابك من تبويب دعوة متابع.");
+ }catch(e){ludoMsg("لم يتم إنشاء الغرفة: "+ludoErr(e))}
+ finally{b.disabled=false}
+}
+async function joinLudoRoom(){
+ if(!ludoUser)return ludoMsg("سجّل الدخول أولًا.");
+ const code=ludo$("ludoRoomCode").value.trim().toUpperCase();if(code.length!==6)return ludoMsg("اكتب كود الغرفة المكوّن من 6 أحرف.");
+ try{
+  const {data,error}=await ludoDb.rpc("ludo_join_room",{p_room_code:code});if(error)throw error;
+  await openLudoRoom(data.room_id,data.room_code,false);
+  ludoMsg("دخلت الغرفة بنجاح. انتظر المضيف أو اكتمال اللاعبين.");
+ }catch(e){ludoMsg("تعذر دخول الغرفة: "+ludoErr(e))}
+}
+async function openLudoRoom(id,code,isHost){
+ ludoRoom={id,code,isHost};ludoRevision=0;
+ ludo$("ludoRoomPanel").classList.remove("online-only-hidden");
+ ludo$("ludoShareCode").value=code;
+ await refreshLudoRoom();
+ if(ludoChannel)await ludoDb.removeChannel(ludoChannel);
+ ludoChannel=ludoDb.channel("ludo-"+id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"ludo_rooms",filter:"id=eq."+id},payload=>{if(payload.new)handleLudoRoom(payload.new)})
+  .on("postgres_changes",{event:"*",schema:"public",table:"ludo_room_players",filter:"room_id=eq."+id},()=>refreshLudoRoom())
+  .subscribe();
+}
+async function refreshLudoRoom(){
+ if(!ludoRoom)return;
+ const [{data:room,error:rErr},{data:seats,error:sErr}]=await Promise.all([
+  ludoDb.from("ludo_rooms").select("*").eq("id",ludoRoom.id).single(),
+  ludoDb.from("ludo_room_players").select("user_id,seat,color").eq("room_id",ludoRoom.id).order("seat")
+ ]);
+ if(rErr)throw rErr;if(sErr)throw sErr;
+ ludoRoom.isHost=room.host_user_id===ludoUser.id;ludoRoster=seats||[];
+ const ids=ludoRoster.map(p=>p.user_id);
+ const {data:profiles}=ids.length?await ludoDb.from("profiles").select("id,username,full_name,avatar_path").in("id",ids):{data:[]};
+ const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+ ludo$("ludoRoomStatus").textContent=room.status==="playing"?"المباراة بدأت. كل لاعب يلعب في دوره.":("الغرفة تنتظر اللاعبين ("+ludoRoster.length+"/"+room.max_players+").");
+ ludo$("startLudoOnline").style.display=ludoRoom.isHost&&room.status==="waiting"&&ludoRoster.length>=2?"inline-block":"none";
+ ludo$("ludoRoomRoster").innerHTML=ludoRoster.map(p=>{const u=byId.get(p.user_id)||{};const name=u.full_name||u.username||"لاعب";return '<div class="online-user"><div class="online-user-main"><span class="online-avatar">'+(u.avatar_path?"<img src=\""+ludoAvatar(u.avatar_path)+"\" alt=\"\">":name.slice(0,1))+'</span><div><strong>'+ludoEscape(name)+'</strong><small>'+["الأحمر","الأخضر","الأصفر","الأزرق"][p.seat]+'</small></div></div><small>'+(p.user_id===ludoUser.id?"أنت":"متصل")+'</small></div>'}).join("");
+ if(room.status==="playing"&&room.game_state&&Array.isArray(room.game_state.players)&&room.game_state.players.length){applyLudoRemote(room.game_state,room.revision)}
+ else if(room.status==="playing"&&ludoRoom.isHost){initLudoOnlineGame()}
+}
+function ludoAvatar(path){const {data}=ludoDb.storage.from("avatars").getPublicUrl(path);return data.publicUrl}
+function ludoEscape(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function handleLudoRoom(room){
+ if(room.revision>ludoRevision&&room.game_state?.players?.length)applyLudoRemote(room.game_state,room.revision);
+ if(room.status==="playing"&&(!state.players.length||state.players.length!==ludoRoster.length))await refreshLudoRoom();
+}
+function initLudoOnlineGame(){
+ if(!ludoRoom||ludoRoster.length<2)return;
+ state.count=ludoRoster.length;state.turn=0;state.dice=null;state.rolled=false;state.finished=false;state.moveOptions=[];
+ createPlayers(state.count);
+ state.players.forEach((p,i)=>{p.name=ludoRoster[i].color==="red"?"الأحمر":p.name});
+ const g=ludoSerialize();g.turn_user_id=ludoRoster[0].user_id;g.players=state.players.map(p=>({id:p.id,name:p.name,hex:p.hex,light:p.light,dark:p.dark,start:p.start,lane:p.lane,yard:p.yard,pieces:p.pieces.map(x=>({pos:x.pos}))}));
+ ludoSaveState(g);
+}
+function ludoSerialize(){
+ return {turn:state.turn,dice:state.dice,rolled:state.rolled,finished:state.finished,turn_user_id:ludoRoster[state.turn]?.user_id||ludoUser.id,players:state.players.map(p=>({id:p.id,name:p.name,hex:p.hex,light:p.light,dark:p.dark,start:p.start,lane:p.lane,yard:p.yard,pieces:p.pieces.map(x=>({pos:x.pos}))}))};
+}
+function applyLudoRemote(g,revision){
+ if(!g||!Array.isArray(g.players)||!g.players.length)return;
+ if(revision<ludoRevision)return;ludoRevision=revision;
+ state.players=g.players.map((p,i)=>({...COLORS[i],...p,pieces:(p.pieces||[]).map(x=>({pos:Number(x.pos)}))}));
+ state.count=state.players.length;state.turn=Number(g.turn)||0;state.dice=g.dice??null;state.rolled=!!g.rolled;state.finished=!!g.finished;state.moveOptions=g.moveOptions||[];
+ ludo$("diceFace").textContent=state.dice?["","⚀","⚁","⚂","⚃","⚄","⚅"][state.dice]:"–";
+ drawBoard();updateControls();
+ if(state.finished){ludo$("winnerTitle").textContent="انتهت المباراة";ludo$("winnerModal").classList.add("show")}
+ const mine=ludoRoster[state.turn]?.user_id===ludoUser.id;
+ ludo$("rollButton").disabled=!mine||state.finished||state.rolled;
+ ludo$("gameMessage").textContent=mine?"دورك الآن — ارمِ النرد.":"في انتظار حركة اللاعب الآخر.";
+}
+async function ludoSaveState(g){
+ if(ludoSyncBusy)return;ludoSyncBusy=true;
+ try{
+  const {data,error}=await ludoDb.rpc("ludo_sync_state",{p_room_id:ludoRoom.id,p_state:g,p_expected_revision:ludoRevision});
+  if(error)throw error;ludoRevision=Number(data.revision);
+ }catch(e){ludoMsg("تعذر مزامنة الحركة: "+ludoErr(e));await refreshLudoRoom()}
+ finally{ludoSyncBusy=false}
+}
+async function searchLudoFriends(){
+ const q=ludo$("ludoFriendSearch").value.trim();if(q.length<2)return ludoMsg("اكتب حرفين على الأقل للبحث.");
+ const box=ludo$("ludoFriendResults");box.innerHTML="<div class='online-status'>جارٍ البحث...</div>";
+ try{
+  const {data,error}=await ludoDb.rpc("ludo_search_players",{p_query:q});if(error)throw error;
+  box.innerHTML=(data||[]).map(u=>'<div class="online-user"><div class="online-user-main"><span class="online-avatar">'+(u.avatar_path?'<img src="'+ludoEscape(ludoAvatar(u.avatar_path))+'" alt="">':ludoEscape((u.full_name||u.username||"?").slice(0,1)))+'</span><div><strong>'+ludoEscape(u.full_name||u.username)+'</strong><small>@'+ludoEscape(u.username)+' · '+(u.is_following&&u.follows_you?"متابعة متبادلة":u.is_following?"أنت تتابعه":"يتابعك")+'</small></div></div><button data-invite="'+u.user_id+'">دعوة</button></div>').join("")||"<div class='online-status'>مفيش متابعين مطابقين للاسم ده.</div>";
+  box.querySelectorAll("[data-invite]").forEach(b=>b.addEventListener("click",()=>inviteLudoUser(b.dataset.invite,b)));
+ }catch(e){box.innerHTML="<div class='online-status'>تعذر البحث: "+ludoEscape(ludoErr(e))+"</div>"}
+}
+async function inviteLudoUser(id,b){
+ if(!ludoRoom)return ludoMsg("أنشئ غرفة أو ادخل غرفة أولًا.");
+ b.disabled=true;
+ try{const {error}=await ludoDb.rpc("ludo_invite_player",{p_room_id:ludoRoom.id,p_to_user_id:id});if(error)throw error;ludoMsg("تم إرسال دعوة اللعب.");}
+ catch(e){ludoMsg("تعذر إرسال الدعوة: "+ludoErr(e))}
+ finally{b.disabled=false}
+}
+async function loadLudoInvites(){
+ if(!ludoUser)return;
+ const {data,error}=await ludoDb.from("ludo_invites").select("id,room_id,from_user_id,status,created_at").eq("to_user_id",ludoUser.id).eq("status","pending").order("created_at",{ascending:false}).limit(20);
+ if(error){ludo$("ludoInviteInbox").innerHTML="<div class='online-status'>تعذر تحميل الدعوات.</div>";return}
+ const invites=data||[];ludo$("inviteCount").textContent=invites.length?"("+invites.length+")":"";
+ const ids=[...new Set(invites.map(i=>i.from_user_id))];
+ const {data:users}=ids.length?await ludoDb.from("profiles").select("id,username,full_name").in("id",ids):{data:[]};
+ const byId=new Map((users||[]).map(u=>[u.id,u]));
+ ludo$("ludoInviteInbox").innerHTML=invites.map(i=>{const u=byId.get(i.from_user_id)||{};return '<div class="online-invite"><div><strong style="font-size:11px">'+ludoEscape(u.full_name||u.username||"لاعب")+'</strong><small style="display:block;color:var(--muted);font-size:9px">دعوة للعب لودو · '+i.created_at.slice(0,16).replace("T"," ")+'</small></div><div class="online-invite-actions"><button class="accept" data-accept="'+i.id+'">قبول</button><button class="decline" data-decline="'+i.id+'">رفض</button></div></div>'}).join("")||"<div class='online-status'>لا توجد دعوات جديدة.</div>";
+ ludo$("ludoInviteInbox").querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>respondLudoInvite(b.dataset.accept,true)));
+ ludo$("ludoInviteInbox").querySelectorAll("[data-decline]").forEach(b=>b.addEventListener("click",()=>respondLudoInvite(b.dataset.decline,false)));
+}
+async function respondLudoInvite(id,accept){
+ try{const {data,error}=await ludoDb.rpc("ludo_respond_invite",{p_invite_id:id,p_accept:accept});if(error)throw error;await loadLudoInvites();if(accept)await openLudoRoom(data.room_id,data.room_code,false);ludoMsg(accept?"قبلت الدعوة ودخلت الغرفة.":"تم رفض الدعوة.");}
+ catch(e){ludoMsg("تعذر تنفيذ الدعوة: "+ludoErr(e))}
+}
+async function startLudoOnline(){
+ try{const {error}=await ludoDb.rpc("ludo_start_room",{p_room_id:ludoRoom.id});if(error)throw error;await refreshLudoRoom();ludoMsg("بدأت المباراة أونلاين.");}
+ catch(e){ludoMsg("لا يمكن بدء المباراة: "+ludoErr(e))}
+}
+ludo$("createLudoRoom").addEventListener("click",createLudoRoom);
+ludo$("joinLudoRoom").addEventListener("click",joinLudoRoom);
+ludo$("searchLudoFriends").addEventListener("click",searchLudoFriends);
+ludo$("startLudoOnline").addEventListener("click",startLudoOnline);
+ludo$("copyLudoCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(ludo$("ludoShareCode").value);ludoMsg("تم نسخ كود الغرفة.")}catch(e){ludoMsg("الكود: "+ludo$("ludoShareCode").value)}});
+const oldRollDice=rollDice;
+rollDice=function(){
+ if(ludoRoom){if(ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");oldRollDice();const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g);return}
+ oldRollDice();
+};
+const oldChoosePiece=choosePiece;
+choosePiece=function(pi,pc){
+ if(ludoRoom&&ludoRoster[state.turn]?.user_id!==ludoUser.id)return;
+ oldChoosePiece(pi,pc);
+ if(ludoRoom){const g=ludoSerialize();g.turn_user_id=ludoRoster[state.turn]?.user_id||ludoUser.id;g.moveOptions=state.moveOptions.slice();ludoSaveState(g)}
+};
+ludoDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.href="../index.html"});
+ludoInit();
+
 </script>
 </body>
 </html>
