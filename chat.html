@@ -247,7 +247,7 @@ body.chat-open .main{display:flex}
   background:#121426e8;
   z-index:2;
 }
-.back-btn{display:none}
+.back-btn{display:grid}
 .header-person{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
 .header-person .avatar{width:44px;height:44px;border-radius:15px}
 .person-details{min-width:0}
@@ -882,7 +882,10 @@ async function renderStories(){
         <small>${escapeHTML(name)}</small>
       </button>`;
     }).join("");
-  $("addStoryBtn").addEventListener("click",()=> $("storyFileInput").click());
+  $("addStoryBtn").addEventListener("click",()=>{
+    if(own.length)viewStories(state.user.id);
+    else $("storyFileInput").click();
+  });
   rail.querySelectorAll("[data-story-user]").forEach(btn=>btn.addEventListener("click",()=>viewStories(btn.dataset.storyUser)));
 }
 async function createStory(file){
