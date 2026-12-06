@@ -142,7 +142,7 @@ function getAdminSenderMarkup(item) {
   if (!isAdminNotice) return "";
 
   const senderName = escapeHTML(
-    metadata.sender_name || "إدارة هَنون"
+    metadata.sender_name || "إدارة Lames"
   );
 
   const verified = metadata.sender_verified === true;
