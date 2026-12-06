@@ -70,6 +70,7 @@ adminSenderStyle.textContent = `
   color:#9d91b7;
 }
 `;
+adminSenderStyle.textContent += "\n.notice{isolation:isolate;overflow:hidden;min-height:108px;padding:17px 18px;border-radius:22px;background:linear-gradient(125deg,rgba(28,27,49,.98),rgba(17,22,39,.98));border:1px solid rgba(255,255,255,.075);box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}\n.notice:before{content:\"\";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(180deg,transparent,rgba(177,151,255,.3),transparent);pointer-events:none}\n.notice:hover{transform:translateY(-3px);border-color:rgba(177,151,255,.34);box-shadow:0 18px 38px rgba(0,0,0,.28),0 0 0 1px rgba(164,137,255,.07)}\n.notice.unread{border-color:rgba(168,139,255,.3);background:linear-gradient(115deg,rgba(47,37,78,.97),rgba(18,25,44,.99));box-shadow:0 12px 32px rgba(62,42,120,.17)}\n.notice.unread:after{right:auto;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(180deg,#75e0d4,#a88cff);box-shadow:0 0 14px rgba(168,140,255,.4)}\n.notice-visual{position:relative;width:54px;height:54px;display:grid;place-items:center;flex:none}\n.notice-avatar{width:52px;height:52px;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.2);background:linear-gradient(145deg,#41346b,#1b5260);box-shadow:0 7px 18px rgba(0,0,0,.25)}\n.notice-avatar-fallback{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(164,137,255,.24),rgba(74,190,183,.13));border:1px solid rgba(190,170,255,.25);box-shadow:inset 0 1px rgba(255,255,255,.12),0 7px 18px rgba(0,0,0,.22)}\n.notice-avatar-fallback svg{width:24px;height:24px;stroke:#d6caff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.notice-kind{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;margin-right:2px;border-radius:20px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);font-size:8px;font-weight:800;color:#bdb4d7}\n.notice-heading{gap:7px}\n.notice-content p{font-size:11px;line-height:1.85;color:#c4bfd2;margin-top:5px}\n.notice-time{font-size:9px;color:#9c95b3}\n.notice-arrow{opacity:.65}\n.admin-sender{margin-bottom:8px}\n@media(max-width:650px){.notice{min-height:96px;padding:13px 12px;border-radius:18px}.notice-visual{width:44px;height:44px}.notice-avatar,.notice-avatar-fallback{width:43px;height:43px;border-radius:14px}.notice-avatar-fallback svg{width:20px;height:20px}.notice-content p{font-size:10px}}\n";
 document.head.appendChild(adminSenderStyle);
 
 /* ICONS */
@@ -237,6 +238,33 @@ function getFilteredNotifications() {
   });
 }
 
+
+function getNoticeVisualMarkup(item, type) {
+  const metadata = item?.metadata && typeof item.metadata === "object" ? item.metadata : {};
+  const avatarPath = typeof metadata.sender_avatar_path === "string" ? metadata.sender_avatar_path.trim() : "";
+  const rawUrl = metadata.sender_avatar_url || metadata.avatar_url || metadata.actor_avatar_url || "";
+  let avatarUrl = "";
+  if (avatarPath) {
+    avatarUrl = supabase.storage.from("avatars").getPublicUrl(avatarPath).data.publicUrl || "";
+  } else if (typeof rawUrl === "string" && /^https:\/\//i.test(rawUrl)) {
+    avatarUrl = rawUrl;
+  }
+  if (avatarUrl) {
+    return '<img class="notice-avatar" src="' + escapeHTML(avatarUrl) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'notice-avatar-fallback\',innerHTML:' + JSON.stringify(icons[type] || icons.system) + '}))">';
+  }
+  return '<span class="notice-avatar-fallback">' + (icons[type] || icons.system) + '</span>';
+}
+
+function getNoticeTypeLabel(type) {
+  return ({
+    message: "رسالة", friend: "الأصدقاء", room: "الغرف والدعوات",
+    gift: "هدية", wallet: "المحفظة", call: "مكالمة",
+    follow: "متابعة", profile_visit: "زيارة الملف",
+    game: "الألعاب", comment: "تعليق", like: "تفاعل",
+    admin: "إدارة Lames", system: "النظام"
+  })[type] || "تحديث";
+}
+
 /* RENDER */
 function render() {
   if (!list || !empty) return;
@@ -271,8 +299,8 @@ function render() {
         role="button"
         aria-label="${title}"
       >
-        <div class="notice-icon">
-          ${icons[type]}
+        <div class="notice-visual">
+          ${getNoticeVisualMarkup(item, type)}
         </div>
 
         <div class="notice-content">
@@ -281,7 +309,7 @@ function render() {
 
           <div class="notice-heading">
             <strong>${title}</strong>
-
+            <span class="notice-kind">${escapeHTML(getNoticeTypeLabel(item.type))}</span>
             ${
               item.is_read
                 ? ""
