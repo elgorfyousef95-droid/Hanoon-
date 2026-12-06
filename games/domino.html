@@ -1048,6 +1048,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   background:#ffffff09;
 }
 .modal-close svg{width:17px;height:17px}
+.room-code-display{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;border:1px solid #e6c88c44;border-radius:13px;background:#0d1b15;color:var(--gold2);font-size:17px;font-weight:900;letter-spacing:3px;direction:ltr}
+.room-code-display button{border:1px solid #e6c88c44;border-radius:8px;background:#e6c88c14;padding:7px 10px;color:var(--gold2);font-size:10px;letter-spacing:0}
+.room-modal-note{font-size:10px;line-height:1.9;color:var(--muted);margin:10px 0}
+.room-modal-field{width:100%;height:45px;padding:0 12px;border:1px solid #ffffff25;border-radius:11px;background:#0c1713;color:#fff;font:inherit;font-size:13px;outline:none;direction:ltr;text-align:center;letter-spacing:3px}
+.room-player-list{display:grid;gap:7px;margin-top:12px}
+.room-player-row{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;font-size:10px}
+.room-player-row small{color:var(--muted)}
 .modal-content{color:#d2d8cd;font-size:11px;line-height:2}
 .modal-content h4{color:var(--gold2);font-size:12px;margin:14px 0 4px}
 .modal-actions{display:flex;gap:8px;margin-top:18px}
@@ -1482,7 +1489,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
           <p class="panel-subtitle">خيارات الغرف والبحث عن اللاعبين.</p>
 
           <div class="lobby-grid">
-            <button class="lobby-btn" id="createRoomButton" type="button" disabled>
+            <button class="lobby-btn" id="createRoomButton" type="button">
               <span class="info-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <path d="M12 5v14M5 12h14"/>
@@ -1491,11 +1498,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{
               <span>
                 <strong>إنشاء غرفة</strong>
                 <small>طاولة خاصة</small>
-                <span class="coming-label">بانتظار ربط الغرف</span>
+                <span class="coming-label">أنشئ طاولة خاصة بكود دعوة</span>
               </span>
             </button>
 
-            <button class="lobby-btn" id="joinRoomButton" type="button" disabled>
+            <button class="lobby-btn" id="joinRoomButton" type="button">
               <span class="info-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <path d="M4 12h16m-6-6 6 6-6 6"/>
@@ -1504,7 +1511,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
               <span>
                 <strong>دخول غرفة</strong>
                 <small>برمز الدعوة</small>
-                <span class="coming-label">بانتظار ربط الغرف</span>
+                <span class="coming-label">ادخل بكود من صديقك</span>
               </span>
             </button>
 
@@ -1522,7 +1529,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
               </span>
             </button>
 
-            <button class="lobby-btn" id="inviteFriendButton" type="button" disabled>
+            <button class="lobby-btn" id="inviteFriendButton" type="button">
               <span class="info-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m8-11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-2h6m-3-3v6"/>
@@ -1531,7 +1538,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
               <span>
                 <strong>دعوة صديق</strong>
                 <small>العب مع أصدقائك</small>
-                <span class="coming-label">بانتظار ربط الدعوات</span>
+                <span class="coming-label">انسخ رابط وكود الطاولة وشاركه</span>
               </span>
             </button>
           </div>
@@ -1749,12 +1756,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{
         </svg>
       </button>
     </div>
-    <div class="modal-content">
-      إعدادات الغرفة ستظهر هنا عند تفعيل نظام الغرف والاتصال بالأصدقاء.
+    <div class="modal-content" id="roomModalContent">
+      اختر إنشاء غرفة أو الدخول بكود دعوة.
     </div>
     <div class="modal-actions">
       <button class="secondary-btn" id="cancelRoomButton" type="button">إغلاق</button>
-      <button class="primary-btn" id="confirmRoomButton" type="button" disabled>تأكيد</button>
+      <button class="primary-btn" id="confirmRoomButton" type="button">تأكيد</button>
     </div>
   </div>
 </div>
