@@ -1558,6 +1558,12 @@ async function refreshOnlineDominoSnapshot(silent = true) {
         won ? "مبروك! أنت الفائز." : data.winner_user_id ? "انتهت المباراة لصالح خصمك." : "انتهت المباراة بالتعادل.",
         "تم حفظ نتيجة المباراة على خادم MAS."
       );
+      if (state.privateRoomId) {
+        supabase.rpc("finish_world_domino_room", { p_room_id: state.privateRoomId })
+          .then(({ error }) => {
+            if (error) console.warn("Domino room finish:", error.message);
+          });
+      }
     } else if (state.onlineCurrentTurnUserId === state.onlineUserId) {
       setStatus("دورك الآن", `لديك ${ownTiles.length} قطعة. اختر حركة قانونية.`);
     } else {
