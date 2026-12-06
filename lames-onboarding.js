@@ -30,11 +30,13 @@ async function subscribePush() {
     throw new Error("هذا المتصفح لا يدعم الإشعارات. افتح Lames من Chrome أو ثبّته على الشاشة الرئيسية.");
   }
 
+  // Request permission immediately while the button's user activation is active.
+  const permissionPromise = Notification.requestPermission();
   const session = await getSession();
   if (!session?.access_token) throw new Error("سجّل الدخول أولًا لتفعيل الإشعارات.");
 
   const registration = await registerWorker();
-  const permission = await Notification.requestPermission();
+  const permission = await permissionPromise;
   if (permission !== "granted") {
     throw new Error("لم يتم السماح بالإشعارات. يمكنك تفعيلها لاحقًا من إعدادات المتصفح.");
   }
