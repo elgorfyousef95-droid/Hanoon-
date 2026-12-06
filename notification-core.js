@@ -42,7 +42,7 @@ const DESTINATIONS = {
     if (!id) return null;
 
     return (
-      "home.html?conversation_id=" +
+      "chat.html?conversation_id=" +
       encodeURIComponent(id)
     );
   },
