@@ -1162,7 +1162,7 @@ async function renderStories(){
   const ids=[...groups.keys()];
   let profiles=[];
   if(ids.length){
-    const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path,is_verified,is_vip").in("id",ids);
+    const {data}=await supabase.from("member_directory").select("id,full_name,username,avatar_path,is_verified").in("id",ids);
     profiles=data||[];
   }
   const byId=new Map(profiles.map(p=>[p.id,p]));
@@ -1218,7 +1218,7 @@ async function showStoryViewers(){
  if(error){$("storyViewsList").textContent="تعذر تحميل قائمة المشاهدات.";return}
  const ids=[...new Set((views||[]).map(v=>v.viewer_id))];
  let profiles=[];
- if(ids.length){const {data}=await supabase.from("profiles").select("id,full_name,username,avatar_path").in("id",ids);profiles=data||[]}
+ if(ids.length){const {data}=await supabase.from("member_directory").select("id,full_name,username,avatar_path").in("id",ids);profiles=data||[]}
  const byId=new Map(profiles.map(p=>[p.id,p]));
  $("storyViewsList").innerHTML=views?.length?views.map(v=>{
   const p=byId.get(v.viewer_id)||{};
@@ -1228,7 +1228,7 @@ async function showStoryViewers(){
 async function viewStories(userId){
   const items=state.stories.filter(x=>x.user_id===userId);
   if(!items.length)return;
-  const p=userId===state.user.id?state.profile:(await supabase.from("profiles").select("full_name,username,avatar_path").eq("id",userId).maybeSingle()).data;
+  const p=userId===state.user.id?state.profile:(await supabase.from("member_directory").select("full_name,username,avatar_path").eq("id",userId).maybeSingle()).data;
   let index=0;
   const duration=6500;
   const progress=$("storyProgress");
@@ -1903,7 +1903,7 @@ async function findAndAddContact(){
   if(saveError)throw saveError;
   $("plusContactResult").innerHTML='<div class="setting-row"><div style="display:flex;align-items:center;gap:10px">'+avatarMarkup(p)+'<div><strong>'+escapeHTML(label)+'</strong><small style="display:block;color:#9fb4c5">@'+escapeHTML(p.username||"Lames")+'</small></div></div><span class="verified">✓</span></div><p>تم حفظ جهة الاتصال بالاسم اللي اخترته.</p><button class="primary-btn" id="startContactChat" style="width:100%;margin-top:10px">فتح المحادثة</button>';
   $("startContactChat").addEventListener("click",async()=>{
-   const {data:privacy,error:privacyError}=await supabase.from("profiles").select("is_private").eq("id",p.id).maybeSingle();
+   const {data:privacy,error:privacyError}=await supabase.from("member_directory").select("is_private").eq("id",p.id).maybeSingle();
    if(privacyError){toast("تعذر التحقق من خصوصية الحساب");return}
    if(privacy?.is_private){
     const {error:requestError}=await supabase.from("follow_requests").insert({sender_id:state.user.id,receiver_id:p.id,status:"pending"});
