@@ -859,6 +859,24 @@ async function startPage(){
 
     await Promise.allSettled([loadProfile(),loadWallet()]);
     await loadGames();
+    const requestedGameId = new URLSearchParams(location.search).get("game_id");
+    if(requestedGameId){
+      const requestedGame = state.games.find(game =>
+        String(game.id) === requestedGameId || String(game.slug) === requestedGameId
+      );
+      if(requestedGame && READY_GAME_FILES.has(requestedGame.slug)){
+        const routes = {
+          "case-files":"cases.html",
+          "domino":"games/domino.html",
+          "tic-tac-toe":"games/tic-tac-toe.html",
+          "ludo":"games/ludo.html",
+          "2048":"games/2048.html",
+          "memory-match":"games/memory-match.html"
+        };
+        const route = routes[requestedGame.slug];
+        if(route) location.replace(route);
+      }
+    }
   }catch(error){
     console.error("MAS games startup:",error);
     showEmpty("تعذر فتح الصفحة","حدث خطأ أثناء تجهيز الصفحة. أعد تحميلها.");
