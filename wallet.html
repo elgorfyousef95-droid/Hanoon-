@@ -8,7 +8,6 @@
 <title>المحفظة | MAS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
 --bg:#090914;--panel:#17162b;--panel2:#211d3a;
@@ -307,9 +306,7 @@ font-size:11px;line-height:1.8
 </div>
 
 <script>
-const SUPABASE_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
-const SUPABASE_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+import { supabase as db } from "./supabase.js";
 
 const $=id=>document.getElementById(id);
 let currentUser=null;
