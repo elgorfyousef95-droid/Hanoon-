@@ -64,9 +64,8 @@ self.addEventListener("notificationclick", event => {
   event.notification.close();
   if (event.action === "dismiss") return;
 
-  const rawTarget = event.notification.data && event.notification.data.url
-    ? event.notification.data.url
-    : "/notifications.html";
+  const data = event.notification.data || {};
+  const rawTarget = data.url || "/notifications.html";
 
   let target;
   try {
@@ -76,6 +75,10 @@ self.addEventListener("notificationclick", event => {
     }
   } catch {
     target = new URL("/notifications.html", self.registration.scope);
+  }
+
+  if (data.notificationId) {
+    target.searchParams.set("notification_id", String(data.notificationId));
   }
 
   event.waitUntil((async () => {
