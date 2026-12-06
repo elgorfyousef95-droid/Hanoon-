@@ -115,6 +115,16 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 .card-arrow svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2}
 .category-card strong{display:block;font-size:16px;font-weight:900}
 .category-card small{display:block;color:#d1cbdc;font-size:10px;margin-top:3px}
+
+.category-card.members-category:before{background-image:url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=90")}
+.category-card.leaderboard-category:before{background-image:url("https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1000&q=90")}
+.category-card.rooms-category:before{background-image:url("https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=90")}
+.category-card.live-category:before{background-image:url("https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=90")}
+.category-card.tasks-category:before{background-image:url("https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1000&q=90")}
+.category-card.contests-category:before{background-image:url("https://images.unsplash.com/photo-1521412644187-c49fa049e84d?auto=format&fit=crop&w=1000&q=90")}
+.category-card.cases-category:before{background-image:url("https://images.unsplash.com/photo-1455390582262-044c dead?auto=format&fit=crop&w=1000&q=90")}
+.category-card.store-category:before{background-image:url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=90")}
+.category-card.cases-category:after{background:linear-gradient(0deg,rgba(7,7,18,.97),rgba(7,7,18,.10) 78%),linear-gradient(135deg,rgba(155,124,255,.20),rgba(40,188,190,.12))}
 .filter-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:15px}
 .filter-row::-webkit-scrollbar{display:none}
 .filter-chip{flex:none;padding:8px 15px;border-radius:30px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:#cbc5dc;font-size:11px;font-weight:800}
@@ -351,26 +361,28 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 </div>
 </div>
 <div class="category-grid">
+<a class="category-card cases-category" href="cases.html"><span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span><span class="category-symbol"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/><circle cx="17" cy="15" r="2"/></svg></span><div><strong>وحدة التحقيقات</strong><small>قضايا وأدلة واستجوابات وغرف تحقيق</small></div></a>
+<a class="category-card store-category" href="store.html"><span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span><span class="category-symbol"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M8 8a4 4 0 0 1 8 0"/></svg></span><div><strong>متجر MAS</strong><small>العناصر والهدايا والمقتنيات</small></div></a>
 <a class="category-card" href="games.html">
 <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
 <div><strong>منطقة الألعاب</strong><small>اكتشف الألعاب المتاحة</small></div>
 </a>
 <a class="category-card members-category" href="members.html"><span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span><span class="category-symbol"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.4-3.5 2.4-5 6-5s5.6 1.5 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 4"/></svg></span><div><strong>دليل الأعضاء</strong><small>ابحث عن الأعضاء واكتشف ملفاتهم الشخصية</small></div></a>
 <a class="category-card leaderboard-category" href="leaderboard.html"><span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span><span class="category-symbol"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 16V9h3v7M11 16V4h3v12M16 16v-5h3v5"/></svg></span><div><strong>لوحة المتصدرين</strong><small>ترتيب النقاط والمستويات والإنجازات</small></div></a>
-<a class="category-card" href="rooms.html">
+<a class="category-card rooms-category" href="rooms.html">
 <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
 <div><strong>عالم الغرف</strong><small>غرف المجتمع والألعاب</small></div>
 </a>
-<a class="category-card" href="broadcasts.html">
+<a class="category-card live-category" href="broadcasts.html">
 <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
 <span class="category-symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span>
 <div><strong>LIVE بث مباشر</strong><small>ابدأ بثك أو شاهد بث الأعضاء الآن</small></div>
 </a>
-<a class="category-card" href="tasks.html">
+<a class="category-card tasks-category" href="tasks.html">
 <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
 <div><strong>المهام والإنجازات</strong><small>أنجز مهامك واجمع العملات</small></div>
 </a>
-<a class="category-card" href="contests.html">
+<a class="category-card contests-category" href="contests.html">
 <span class="card-arrow"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></span>
 <div><strong>التحديات</strong><small>المنافسات والفعاليات</small></div>
 </a>
@@ -421,7 +433,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 <div class="live-grid">
 <a class="live-card" href="broadcasts.html"><div><strong>LIVE بث مباشر</strong><p>شاهد الأعضاء وابدأ البث الخاص بك</p></div></a>
 <a class="live-card" href="live.html"><div><strong>مقابلة عشوائية</strong><p>تواصل بالصوت والصورة مع عضو جديد</p></div></a>
-<a class="live-card" href="tasks.html"><div><strong>مهام وإنجازات</strong><p>تابع تحدياتك اليومية والأسبوعية والشهرية</p></div></a>
+<a class="live-card" href="contests.html"><div><strong>المسابقات والتحديات</strong><p>اختبر مهاراتك ونافس على المراكز الأولى</p></div></a>
 </div>
 </section>
 
