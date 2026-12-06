@@ -40,8 +40,18 @@ self.addEventListener("push", event => {
   if (typeof payload.image === "string") {
     try {
       const imageUrl = new URL(payload.image, self.registration.scope);
-      if (imageUrl.origin === self.location.origin) {
+      if (imageUrl.protocol === "https:" && !imageUrl.username && !imageUrl.password) {
         options.image = imageUrl.href;
+      }
+    } catch {}
+  }
+
+  // Keep Lames as the app identity; show the sender/game artwork as the large image.
+  if (typeof payload.icon === "string") {
+    try {
+      const iconUrl = new URL(payload.icon, self.registration.scope);
+      if (iconUrl.origin === self.location.origin && iconUrl.protocol === "https:") {
+        options.data.icon = iconUrl.href;
       }
     } catch {}
   }
