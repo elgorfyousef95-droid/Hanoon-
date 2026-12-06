@@ -538,7 +538,7 @@ const result=await db.from("world_games_catalog").select("id,title_ar,title_en,c
 if(!result.error)games=result.data||[];
 }
 if(hostIds.length){
-const result=await db.from("profiles").select("id,full_name,avatar_path").in("id",hostIds);
+const result=await db.from("member_directory").select("id,full_name,avatar_path").in("id",hostIds);
 if(!result.error)hosts=result.data||[];
 }
 state.rooms=rooms.map(room=>({...room,game:games.find(g=>g.id===room.game_id)||null,host:hosts.find(h=>h.id===room.host_user_id)||null}));
