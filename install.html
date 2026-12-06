@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10091e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/lames-pwa.svg" type="image/svg+xml">
+<title>حمّل تطبيق Lames</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#10091e;color:#fff}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,rgba(154,119,255,.24),transparent 48%),linear-gradient(150deg,#10091e,#17132a 55%,#0c1725)}
+main{width:min(480px,100%);text-align:center;padding:32px 24px;border-radius:30px;border:1px solid rgba(255,255,255,.12);background:rgba(24,20,42,.86);box-shadow:0 24px 90px #0008}
+.logo{width:100px;height:100px;object-fit:contain;padding:15px;margin:0 auto 18px;border-radius:29px;background:linear-gradient(145deg,#b79bff,#6946d6);box-shadow:0 14px 40px #7651d866}
+h1{font-size:30px;margin:0;color:#fff0c7}h2{font-size:17px;margin:8px 0 0;color:#c8b7f4}
+p{font-size:14px;line-height:2;color:#c9c3d8;margin:18px 0}
+button,a.action{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;border:0;border-radius:15px;margin-top:12px;padding:12px 18px;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
+.primary{background:linear-gradient(110deg,#f3d99e,#bd91ff);color:#211831}
+.secondary{background:rgba(255,255,255,.08);color:#eee8ff;border:1px solid rgba(255,255,255,.12)!important}
+.steps{margin-top:22px;padding:17px;border-radius:18px;background:rgba(255,255,255,.045);text-align:right}
+.steps h3{font-size:14px;margin:0 0 8px;color:#e9d8ff}
+.steps p{font-size:12px;margin:6px 0;color:#c4bdd3}
+.status{min-height:22px;margin-top:12px;font-size:12px;color:#d8c5ff}
+.small{font-size:11px;color:#9188a8;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="/lames-pwa.svg" alt="Lames">
+<h1>Lames</h1>
+<h2>عالم يجمعنا</h2>
+<p>نزّل Lames على موبايلك واستمتع بالرسائل والأصدقاء والألعاب والغرف، وافتحه في أي وقت بسهولة من شاشة هاتفك.</p>
+<button id="installButton" class="primary" type="button">تثبيت تطبيق Lames</button>
+<a class="action secondary" href="/">فتح Lames الآن</a>
+<div class="status" id="status" aria-live="polite"></div>
+<section class="steps">
+<h3>لو زر التثبيت مش ظاهر</h3>
+<p><strong>Android:</strong> افتح القائمة ⋮ في Chrome، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
+<p><strong>iPhone:</strong> افتح الرابط في Safari، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
+</section>
+<p class="small">بعد التثبيت افتح Lames من أيقونته، وفعّل الإشعارات لتصلك الرسائل والدعوات أولًا بأول.</p>
+</main>
+<script>
+let installPrompt=null;
+const button=document.getElementById("installButton");
+const status=document.getElementById("status");
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("Lames SW:",error));}
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  installPrompt=event;
+  button.hidden=false;
+});
+button.addEventListener("click",async()=>{
+  if(installPrompt){
+    installPrompt.prompt();
+    const result=await installPrompt.userChoice;
+    status.textContent=result.outcome==="accepted"?"جاري تثبيت Lames على جهازك.":"تقدر تثبته في أي وقت من قائمة المتصفح.";
+    installPrompt=null;
+    return;
+  }
+  const ua=navigator.userAgent||"";
+  const isIOS=/iphone|ipad|ipod/i.test(ua);
+  status.textContent=isIOS
+    ?"اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
+    :"افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+});
+window.addEventListener("appinstalled",()=>{status.textContent="تم تثبيت Lames بنجاح. افتحه من أيقونة التطبيق.";button.textContent="تم تثبيت التطبيق";button.disabled=true;});
+</script>
+</body>
+</html>
