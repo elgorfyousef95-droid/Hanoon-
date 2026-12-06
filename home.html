@@ -517,9 +517,15 @@ $("coinBalance").textContent=data?.coins==null?"—":Number(data.coins).toLocale
 $("gemBalance").textContent=data?.gems==null?"—":Number(data.gems).toLocaleString("en-US");
 }
 async function loadGames(){
-const {data,error}=await db.rpc("get_trending_games",{p_limit:100});
-if(error)throw error;
-state.games=data||[];
+const [{data:trending,error:trendingError},{data:catalog,error:catalogError}]=await Promise.all([
+ db.rpc("get_trending_games",{p_limit:100}),
+ db.from("world_games_catalog").select("id,slug,title_ar,title_en,cover_path,category,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).limit(100)
+]);
+if(catalogError && trendingError)throw catalogError;
+const counts=new Map((trending||[]).map(game=>[game.slug,Number(game.play_count)||0]));
+const source=(catalogError?trending||[]:catalog||[]);
+state.games=source.map(game=>({...game,play_count:counts.get(game.slug)||Number(game.play_count)||0}))
+ .sort((a,b)=>(b.play_count-a.play_count)||((a.sort_order||0)-(b.sort_order||0)));
 renderGames(state.games.slice(0,5));
 }
 async function loadRooms(){
