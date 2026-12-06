@@ -495,11 +495,11 @@ const state = {
 };
 
 const READY_GAME_FILES = new Set(["case-files","domino","ludo","tic-tac-toe","2048","memory-match"]);
-function isGameFileReady(game){return game.is_active === true && READY_GAME_FILES.has(game.slug);}
+function isGameFileReady(game){return READY_GAME_FILES.has(game.slug) && (game.slug === "case-files" || game.is_active === true || game.is_active === "true" || game.is_active === 1);}
 
 /* صورة منفصلة لكل لعبة */
 const GAME_COVERS = {
-  "case-files":"https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=1200&q=85",
+  "case-files":"assets/case-files-museum-bg.webp",
   "ludo":"https://www.abeectoys.com/cdn/shop/files/AMZ-1246-Image-6_700x700.jpg?v=1686926255",
   "domino":"https://i.tgrthaber.com/images/2025/3/24/domino-nedir-ve-nasil-oynanir-domino-oyunu-toplam-kacta-biter-3209914_202503241741_4.jpg",
   "chess":"https://burst.shopifycdn.com/photos/dark-wooden-chess-pieces-against-a-black-background.jpg?exif=0&iptc=0&width=925",
