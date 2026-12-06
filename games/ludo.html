@@ -188,7 +188,7 @@ a{color:inherit;text-decoration:none}
 }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 .online-hub{margin:0 0 18px;padding:17px;border:1px solid #bca4ff35;border-radius:22px;background:linear-gradient(145deg,#201d3aee,#12182bee);box-shadow:0 18px 50px #0005}
 .online-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}
@@ -358,7 +358,8 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 
-<script>
+<script type="module">
+import { supabase as ludoDb } from "../supabase.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const COLORS = [
@@ -748,9 +749,7 @@ $("playAgain").addEventListener("click",newGame);
 newGame();
 
 /* LAMES LUDO V2 */
-const LUDO_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
-const LUDO_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
-const ludoDb=window.supabase.createClient(LUDO_URL,LUDO_KEY);
+
 let ludoUser=null,ludoRoom=null,ludoRoster=[],ludoRevision=0,ludoChannel=null,ludoRecorder=null,ludoChunks=[],ludoRecordStarted=0;
 const L=id=>document.getElementById(id);
 const ludoNames={red:"الأحمر",green:"الأخضر",yellow:"الأصفر",blue:"الأزرق"};
