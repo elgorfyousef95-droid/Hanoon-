@@ -4,7 +4,6 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090d16"><title>وحدة التحقيقات | LAMES CASE FILES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090d16;--panel:#121b28;--panel2:#1a2938;--gold:#d7b477;--cyan:#83d3cf;--red:#d9807b;--ink:#f1eee7;--muted:#a7b1bd;--line:#ffffff17}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,sans-serif}body{background:radial-gradient(ellipse at 12% 0%,#96703b20,transparent 34%),radial-gradient(ellipse at 95% 55%,#3b7b8420,transparent 34%),linear-gradient(145deg,#090d16,#111c29 65%,#080d14);padding-bottom:40px}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}.wrap{width:min(1240px,calc(100% - 28px));margin:auto}
@@ -30,9 +29,9 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
 <div class="modal" id="puzzleModal"><div class="modalbox"><div class="modalhead"><b>معمل الشفرات والتحليل</b><button class="close" data-close="puzzleModal">إغلاق</button></div><div class="puzzle-card"><div class="kicker">EVIDENCE LAB · 01</div><h3>تسلسل التوقيت</h3><p id="puzzlePrompt">من سجل الكاميرا، ما الدقيقة التي ظهر فيها حامل الحقيبة؟</p><input id="puzzleAnswer" inputmode="numeric" placeholder="اكتب رمز التوقيت"><button class="primary" id="checkPuzzle">تحليل الإجابة</button><div id="puzzleFeedback" class="status">افحص الأدلة الرقمية قبل الإجابة.</div></div></div></div>
 <div class="modal" id="accuseModal"><div class="modalbox"><div class="modalhead"><b>المواجهة النهائية</b><button class="close" data-close="accuseModal">إغلاق</button></div><p class="muted">لا توجه اتهامك قبل جمع الأدلة وربطها. اختر المشتبه به واكتب تفسيرك.</p><select id="culpritSelect"></select><textarea id="verdictReason" placeholder="ما الدافع؟ وكيف نُفذت الحيلة؟ اذكر الأدلة التي تثبت استنتاجك."></textarea><button class="primary" id="submitVerdict">تقديم الاتهام النهائي</button><div id="verdictFeedback" class="status"></div></div></div>
 </div>
-<script>
-const SUPABASE_URL="https://gjtgvczvclfwvlvcquxh.supabase.co",SUPABASE_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),$=id=>document.getElementById(id);
+<script type="module">
+import { supabase as db } from "./supabase.js";
+const $=id=>document.getElementById(id);
 let user=null,cases=[],chapters=[],locations=[],evidence=[],suspects=[],activeCase=null,activeChapter=null,activeLocation=null,found=new Set(),cacheKey="",cameraStream=null,activeSuspect=null,interviewed=new Set(),links=[];
 const cached=()=>{try{return JSON.parse(localStorage.getItem("lames-case-archive-cache")||"null")}catch{return null}};
 function persistCache(){try{localStorage.setItem("lames-case-archive-cache",JSON.stringify({cases,chapters,locations,evidence,suspects,at:Date.now()}))}catch{}}
