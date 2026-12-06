@@ -36,7 +36,12 @@ const state = {
   onlineCurrentTurnUserId: null,
   onlinePollingTimer: null,
   onlineRefreshing: false,
-  onlineStarting: false
+  onlineStarting: false,
+  privateRoomId: null,
+  privateRoomCode: null,
+  privateRoomHost: false,
+  privateRoomPollTimer: null,
+  roomModalMode: null
 };
 
 const PIP_POSITIONS = {
@@ -1596,7 +1601,208 @@ async function playOnlineAction(functionName, args) {
   }
 }
 
+async function openJoinDominoRoom(prefill = "") {
+  state.roomModalMode = "join";
+  const content = $("roomModalContent");
+  if (content) {
+    content.innerHTML = `
+      <p class="room-modal-note">أدخل كود الغرفة المكوّن من 8 أحرف للانضمام إلى صديقك.</p>
+      <input class="room-modal-field" id="dominoRoomCodeInput" maxlength="8"
+             autocomplete="off" autocapitalize="characters" placeholder="XXXXXXXX"
+             value="${escapeHTML(String(prefill).toUpperCase())}">
+      <p class="room-modal-note" id="roomModalHint">تأكد من كتابة الكود كما وصلك.</p>
+    `;
+  }
+  $("roomModalTitle").textContent = "دخول غرفة دومينو";
+  $("confirmRoomButton").textContent = "دخول الغرفة";
+  $("confirmRoomButton").disabled = false;
+  openModal("roomModal");
+}
+
+async function createPrivateDominoRoom() {
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!userData?.user) throw new Error("سجّل الدخول أولًا لإنشاء غرفة.");
+
+    state.onlineUserId = userData.user.id;
+    const { data, error } = await supabase.rpc("create_world_game_room", {
+      p_game_slug: "domino",
+      p_visibility: "private",
+      p_max_players: 2
+    });
+    if (error) throw error;
+
+    state.privateRoomId = data.id;
+    state.privateRoomCode = data.room_code;
+    state.privateRoomHost = true;
+    state.roomModalMode = "host";
+    $("roomModalTitle").textContent = "غرفتك الخاصة";
+    $("confirmRoomButton").textContent = "ابدأ المباراة";
+    openModal("roomModal");
+    await refreshPrivateDominoRoom(false);
+    if (state.privateRoomPollTimer) clearInterval(state.privateRoomPollTimer);
+    state.privateRoomPollTimer = window.setInterval(() => refreshPrivateDominoRoom(true), 2500);
+  } catch (error) {
+    toast(error.message || "تعذر إنشاء غرفة الدومينو.");
+  }
+}
+
+async function joinPrivateDominoRoom() {
+  const input = $("dominoRoomCodeInput");
+  const code = String(input?.value || "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,8}$/.test(code)) {
+    toast("اكتب كود الغرفة الصحيح.");
+    return;
+  }
+  try {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError) throw userError;
+    if (!userData?.user) throw new Error("سجّل الدخول أولًا للانضمام.");
+
+    const { data, error } = await supabase.rpc("join_world_game_room", {
+      p_room_code: code
+    });
+    if (error) throw error;
+    if (data.game_slug !== "domino") throw new Error("هذا الكود ليس لغرفة دومينو.");
+
+    state.onlineUserId = userData.user.id;
+    state.privateRoomId = data.id;
+    state.privateRoomCode = data.room_code || code;
+    state.privateRoomHost = false;
+    state.roomModalMode = "guest";
+    $("roomModalTitle").textContent = "غرفة الدومينو";
+    $("confirmRoomButton").textContent = "في انتظار صاحب الغرفة";
+    $("confirmRoomButton").disabled = true;
+    await refreshPrivateDominoRoom(false);
+    if (state.privateRoomPollTimer) clearInterval(state.privateRoomPollTimer);
+    state.privateRoomPollTimer = window.setInterval(() => refreshPrivateDominoRoom(true), 2500);
+  } catch (error) {
+    toast(error.message || "تعذر الانضمام إلى الغرفة.");
+  }
+}
+
+function renderPrivateDominoRoom(room, roomView) {
+  const content = $("roomModalContent");
+  if (!content) return;
+  const players = Array.isArray(roomView?.players) ? roomView.players : [];
+  const count = players.length;
+  const rows = players.map((player, index) => `
+    <div class="room-player-row">
+      <span>${escapeHTML(player.name || "لاعب")}</span>
+      <small>${player.user_id === state.onlineUserId ? "أنت" : index === 0 ? "صاحب الغرفة" : "انضم للغرفة"}</small>
+    </div>
+  `).join("");
+  content.innerHTML = `
+    <p class="room-modal-note">شارك الكود مع صديقك. تبدأ المباراة عندما ينضم لاعب ثانٍ.</p>
+    <div class="room-code-display"><span>${escapeHTML(room.room_code)}</span><button type="button" id="copyDominoRoomCode">نسخ الكود</button></div>
+    <div class="room-player-list">${rows || '<div class="room-player-row"><span>أنت</span><small>صاحب الغرفة</small></div>'}</div>
+    <p class="room-modal-note">${count}/2 لاعبين · ${room.status === "playing" ? "المباراة بدأت" : "الغرفة تنتظر اللاعب الثاني"}</p>
+  `;
+  $("copyDominoRoomCode")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(room.room_code);
+      toast("تم نسخ كود الغرفة.");
+    } catch {
+      toast("كود الغرفة: " + room.room_code);
+    }
+  });
+  $("confirmRoomButton").textContent = "ابدأ المباراة";
+  $("confirmRoomButton").disabled = !state.privateRoomHost || count < 2 || room.status !== "waiting";
+}
+
+async function refreshPrivateDominoRoom(silent = true) {
+  if (!state.privateRoomId || state.onlineMatchId) return;
+  try {
+    const [{ data: room, error: roomError }, { data: rooms, error: roomsError }] = await Promise.all([
+      supabase.from("world_game_rooms")
+        .select("id,room_code,status,settings,host_user_id,max_players")
+        .eq("id", state.privateRoomId).single(),
+      supabase.rpc("get_world_game_rooms_showcase", { p_limit: 100 })
+    ]);
+    if (roomError) throw roomError;
+    if (roomsError) throw roomsError;
+    const view = (rooms || []).find(item => item.id === state.privateRoomId);
+    renderPrivateDominoRoom(room, view);
+
+    const matchId = room.settings?.match_id;
+    if (room.status === "playing" && matchId) {
+      await startPrivateDominoMatch(matchId);
+    }
+  } catch (error) {
+    if (!silent) toast(error.message || "تعذر تحديث بيانات الغرفة.");
+    else console.warn("Domino private room:", error.message);
+  }
+}
+
+async function startPrivateDominoRoom() {
+  if (!state.privateRoomId || !state.privateRoomHost) return;
+  $("confirmRoomButton").disabled = true;
+  try {
+    const { data, error } = await supabase.rpc("start_world_domino_room", {
+      p_room_id: state.privateRoomId
+    });
+    if (error) throw error;
+    closeModal("roomModal");
+    await startPrivateDominoMatch(data.match_id);
+  } catch (error) {
+    toast(error.message || "تعذر بدء مباراة الغرفة.");
+    $("confirmRoomButton").disabled = false;
+    await refreshPrivateDominoRoom(true);
+  }
+}
+
+async function startPrivateDominoMatch(matchId) {
+  if (!matchId || state.onlineMatchId) return;
+  if (state.privateRoomPollTimer) {
+    clearInterval(state.privateRoomPollTimer);
+    state.privateRoomPollTimer = null;
+  }
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData?.user) throw new Error("انتهت جلسة تسجيل الدخول.");
+
+  state.onlineUserId = userData.user.id;
+  state.onlineMatchId = matchId;
+  state.playType = "online";
+  state.variant = "draw";
+  state.playersCount = 2;
+  state.onlineCurrentTurnUserId = null;
+  $("setupScreen").style.display = "none";
+  $("gameScreen").style.display = "block";
+  setStatus("بدأت المباراة الخاصة", "تم ربط الغرفة بمحرك الدومينو. دورك سيظهر على الطاولة.");
+  await refreshOnlineDominoSnapshot(false);
+  state.onlinePollingTimer = window.setInterval(() => refreshOnlineDominoSnapshot(true), 1800);
+}
+
+async function sharePrivateDominoRoom() {
+  if (!state.privateRoomId || !state.privateRoomCode) {
+    await createPrivateDominoRoom();
+  }
+  if (!state.privateRoomCode) return;
+  const inviteUrl = new URL(location.href);
+  inviteUrl.search = "?join=" + encodeURIComponent(state.privateRoomCode);
+  const message = "تعالى نلعب دومينو على LAMES. كود الغرفة: " + state.privateRoomCode + "\\n" + inviteUrl.toString();
+  try {
+    if (navigator.share) await navigator.share({ title: "دعوة دومينو LAMES", text: message, url: inviteUrl.toString() });
+    else {
+      await navigator.clipboard.writeText(message);
+      toast("تم نسخ دعوة الغرفة.");
+    }
+  } catch (error) {
+    if (error?.name !== "AbortError") toast("كود الغرفة: " + state.privateRoomCode);
+  }
+}
+
 function returnToSetup() {
+  if (state.privateRoomPollTimer) {
+    clearInterval(state.privateRoomPollTimer);
+    state.privateRoomPollTimer = null;
+  }
+  if (state.privateRoomId) {
+    supabase.rpc("leave_world_game_room", { p_room_id: state.privateRoomId })
+      .catch(error => console.warn("Domino room leave:", error.message));
+  }
   if (state.onlinePollingTimer) {
     clearInterval(state.onlinePollingTimer);
     state.onlinePollingTimer = null;
@@ -1610,6 +1816,10 @@ function returnToSetup() {
     supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
   }
 
+  state.privateRoomId = null;
+  state.privateRoomCode = null;
+  state.privateRoomHost = false;
+  state.roomModalMode = null;
   state.onlineMatchId = null;
   state.onlineUserId = null;
   state.onlineCurrentTurnUserId = null;
@@ -1816,6 +2026,14 @@ function bindEvents() {
     () => closeModal("roomModal")
   );
 
+  $("createRoomButton")?.addEventListener("click", createPrivateDominoRoom);
+  $("joinRoomButton")?.addEventListener("click", () => openJoinDominoRoom());
+  $("inviteFriendButton")?.addEventListener("click", sharePrivateDominoRoom);
+  $("confirmRoomButton")?.addEventListener("click", () => {
+    if (state.roomModalMode === "join") joinPrivateDominoRoom();
+    else if (state.roomModalMode === "host") startPrivateDominoRoom();
+  });
+
   $("cancelRoomButton")?.addEventListener(
     "click",
     () => closeModal("roomModal")
@@ -1857,9 +2075,12 @@ async function initializeDomino() {
     )?.dataset.value || "ai"
   );
 
-  await checkSignedInUser();
+  const currentUser = await checkSignedInUser();
+  if (currentUser) state.onlineUserId = currentUser.id;
+  const joinCode = new URLSearchParams(location.search).get("join");
+  if (joinCode && currentUser) openJoinDominoRoom(joinCode);
 
-  console.info("HANOON DOMINO ENGINE READY");
+  console.info("LAMES DOMINO ENGINE READY");
 }
 
 initializeDomino();
