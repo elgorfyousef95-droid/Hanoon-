@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Lames - Social World",
+  "short_name": "Lames",
+  "description": "عالم يجمعنا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#10091e",
+  "theme_color": "#10091e",
+  "icons": [
+    {
+      "src": "/lames-pwa.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
