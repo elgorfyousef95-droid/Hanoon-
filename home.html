@@ -471,6 +471,26 @@ if(isURL(path))return path;
 const {data}=db.storage.from(bucket).getPublicUrl(path);
 return data?.publicUrl||"";
 }
+const GAME_ROUTES={
+ "case-files":"cases.html",
+ "domino":"games/domino.html",
+ "ludo":"games/ludo.html",
+ "tic-tac-toe":"games/tic-tac-toe.html",
+ "2048":"games/2048.html",
+ "memory-match":"games/memory-match.html"
+};
+const GAME_FALLBACK_COVERS={
+ "case-files":"assets/case-files-museum-bg.webp",
+ "domino":"https://i.tgrthaber.com/images/2025/3/24/domino-nedir-ve-nasil-oynanir-domino-oyunu-toplam-kacta-biter-3209914_202503241741_4.jpg",
+ "ludo":"https://www.abeectoys.com/cdn/shop/files/AMZ-1246-Image-6_700x700.jpg?v=1686926255",
+ "tic-tac-toe":"https://ak1.ostkcdn.com/images/products/is/images/direct/a875f84efbc4b05c962330218dfe6d738e72fe07/Wood-Tic-Tac-Toe-Game-Board-Tabletop-Decor-%289%22-x-9%22%29.jpg?impolicy=medium",
+ "2048":"https://img.diepresse.com/public/incoming/qmvouh-2_1396338532544473.jpg/alternates/FREE_1200/2_1396338532544473.jpg",
+ "memory-match":"https://ditt-datt.heteml.net/sopiva-hokuou.com/images/kehvola/memorycard/memorycard-9.jpg"
+};
+function gameRoute(game){
+ const slug=String(game?.slug||"").toLowerCase();
+ return GAME_ROUTES[slug]||"games.html";
+}
 function avatarFallback(){
 return `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4 3.2-6 7.5-6s7 2 7.5 6"/></svg>`;
 }
@@ -533,11 +553,11 @@ grid.innerHTML=`<div class="empty-state"><svg viewBox="0 0 24 24"><path d="M7 8h
 return;
 }
 grid.innerHTML=games.map(game=>{
-const title=game.title_ar||game.title_en||"لعبة";
-const cover=isURL(game.cover_path)?game.cover_path:"";
-const key=encodeURIComponent(game.slug||game.game_id);
-const plays=Number(game.play_count)||0;
-return `<article class="game-card"><div class="game-image">${cover?`<img src="${esc(cover)}" alt="${esc(title)}" loading="lazy">`:""}</div><div class="game-info"><h4>${esc(title)}</h4><p>${esc(game.title_en||"من ألعاب ماس")}</p><div class="card-footer"><span class="card-type">${plays.toLocaleString("ar-EG")} مرات لعب</span><a class="card-link" href="game.html?game=${key}">التفاصيل</a></div></div></article>`;
+ const title=game.title_ar||game.title_en||"لعبة";
+ const cover=isURL(game.cover_path)?game.cover_path:(GAME_FALLBACK_COVERS[game.slug]||"");
+ const target=gameRoute(game);
+ const plays=Number(game.play_count)||0;
+ return `<article class="game-card"><div class="game-image">${cover?`<img src="${esc(cover)}" alt="${esc(title)}" loading="lazy" onerror="this.style.display='none'">`:""}</div><div class="game-info"><h4>${esc(title)}</h4><p>${esc(game.title_en||"من ألعاب ماس")}</p><div class="card-footer"><span class="card-type">${plays.toLocaleString("ar-EG")} مرات لعب</span><a class="card-link" href="${target}">${GAME_ROUTES[game.slug]?"العب الآن":"كل الألعاب"}</a></div></div></article>`;
 }).join("");
 }
 function renderRooms(rooms){
@@ -564,7 +584,7 @@ const foundMembers=state.members.filter(m=>`${m.full_name||""} ${m.username||""}
 const foundPages=sitePages.filter(p=>`${p.name} ${p.keywords}`.toLowerCase().includes(term));
 const items=[
 ...foundPages.map(p=>({name:p.name,type:p.type,href:p.href})),
-...foundGames.map(g=>({name:g.title_ar||g.title_en,type:"لعبة",href:`game.html?game=${encodeURIComponent(g.slug||g.game_id)}`})),
+...foundGames.map(g=>({name:g.title_ar||g.title_en,type:"لعبة",href:gameRoute(g)})),
 ...foundRooms.map(r=>({name:r.game?.title_ar||"غرفة",type:"غرفة",href:`room.html?room=${encodeURIComponent(r.id)}`})),
 ...foundMembers.map(m=>({name:m.full_name||m.username||m.member_code,type:"عضو",href:`member.html?id=${encodeURIComponent(m.id)}`})),
 ];
