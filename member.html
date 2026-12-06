@@ -1725,6 +1725,13 @@ async function loadMember() {
 
   state.user = user;
 
+  const { data: directory, error: directoryError } = await supabase
+    .from("member_directory")
+    .select("id,member_code,full_name,username,avatar_path,bio,hobbies,reading_interests,created_at,is_verified,is_private")
+    .eq("id", memberId)
+    .maybeSingle();
+  if (directoryError) throw directoryError;
+
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select(`
@@ -1750,12 +1757,21 @@ async function loadMember() {
     .maybeSingle();
 
   if (profileError) throw profileError;
-
-  if (!profile) {
+  if (!profile && !directory) {
     throw new Error("هذا العضو غير موجود أو لا يمكن عرض ملفه.");
   }
 
-  renderProfile(profile);
+  state.profile = profile || {
+    ...directory,
+    interests: [],
+    profile_completed: true,
+    role: "member",
+    cover_path: null,
+    nickname: null,
+    is_vip: false
+  };
+
+  renderProfile(state.profile);
   loadMemberPresence().catch(error=>console.warn('member presence unavailable',error));
 
   await loadFollowState();
@@ -1765,9 +1781,14 @@ async function loadMember() {
   if ($("errorState")) $("errorState").hidden = true;
   if ($("profileContent")) $("profileContent").hidden = false;
 
+  const canSeeDetails =
+    !state.profile.is_private ||
+    state.isFollowing ||
+    state.profile.id === state.user.id;
+
   await Promise.allSettled([
     loadCounts(),
-    loadEquipped()
+    canSeeDetails ? loadEquipped() : Promise.resolve()
   ]);
 }
 
