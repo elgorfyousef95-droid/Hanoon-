@@ -556,8 +556,8 @@ function createPlayers(count){
 
 function renderPlayers(){
   $("playersList").innerHTML=state.players.map((p,i)=>{
-    const home=p.pieces.filter(piece=>piece.pos===58).length;
-    const out=p.pieces.filter(piece=>piece.pos>=0 && piece.pos<58).length;
+    const home=p.pieces.filter(piece=>piece.pos===LUDO_RULES.finish_position).length;
+    const out=p.pieces.filter(piece=>piece.pos>=0 && piece.pos<LUDO_RULES.finish_position).length;
     return `
       <div class="player-row">
         <span class="player-name">
@@ -669,7 +669,7 @@ function choosePiece(playerIndex,pieceIndex){
       state.players.forEach((opponent,opponentIndex)=>{
         if(opponentIndex===playerIndex) return;
         opponent.pieces.forEach(enemy=>{
-          if(enemy.pos>=0 && enemy.pos<52 && globalPosition(opponent,enemy)===landing){
+          if(enemy.pos>=0 && enemy.pos<LUDO_RULES.track_steps && globalPosition(opponent,enemy)===landing){
             enemy.pos=-1;
             captured++;
           }
