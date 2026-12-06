@@ -486,6 +486,18 @@ const SUPABASE_KEY = "sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
 
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $ = id => document.getElementById(id);
+const LEGACY_GAME_ROUTES={
+ "case-files":"cases.html",
+ "domino":"games/domino.html",
+ "ludo":"games/ludo.html",
+ "tic-tac-toe":"games/tic-tac-toe.html",
+ "2048":"games/2048.html",
+ "memory-match":"games/memory-match.html"
+};
+const legacyGameSlug=new URLSearchParams(location.search).get("game");
+if(legacyGameSlug && LEGACY_GAME_ROUTES[legacyGameSlug]){
+ location.replace(LEGACY_GAME_ROUTES[legacyGameSlug]);
+}
 
 const state = {
   user:null,
@@ -500,6 +512,7 @@ const state = {
   2) كان ملفها المستقل موجودًا ضمن قائمة الملفات الجاهزة.
 */
 const READY_GAME_FILES = new Set([
+  "case-files",
   "domino",
   "ludo",
   "tic-tac-toe",
