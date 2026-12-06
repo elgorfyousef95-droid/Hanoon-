@@ -355,7 +355,7 @@ renderWallet();
 async function loadRate(){
 const {data,error}=await db.from("world_economy_settings")
 .select("earned_gems_per_batch,coins_per_batch")
-.eq("id",1)
+.eq("singleton",true)
 .maybeSingle();
 if(error)throw error;
 if(data){
