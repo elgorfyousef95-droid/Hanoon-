@@ -92,3 +92,66 @@ self.addEventListener("notificationclick", event => {
     return self.clients.openWindow(target.href);
   })());
 });
+
+const MAS_CACHE_NAME = "mas-shell-v3";
+const MAS_PRECACHE = [
+  "/", "/index.html", "/home.html", "/cases.html",
+  "/case-dossier.html", "/case-board.html", "/case-lab.html",
+  "/case-interrogation.html", "/case-camera.html", "/case-rooms.html",
+  "/supabase.js", "/style.css", "/manifest.webmanifest",
+  "/lames-pwa.svg", "/assets/case-files-museum-bg.webp"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(MAS_CACHE_NAME);
+    await Promise.allSettled(MAS_PRECACHE.map(path => cache.add(path)));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key.startsWith("mas-shell-") && key !== MAS_CACHE_NAME).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode === "navigate" && request.url.startsWith("chrome-extension:")) return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(MAS_CACHE_NAME);
+          cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return (await caches.match(request, { ignoreSearch: true }))
+          || (await caches.match(url.pathname))
+          || (await caches.match("/cases.html"))
+          || new Response("أنت غير متصل. افتح صفحة التحقيق التي زرتها سابقًا بعد الاتصال مرة واحدة.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
+    })());
+    return;
+  }
+
+  if (["script", "style", "image", "font"].includes(request.destination)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(MAS_CACHE_NAME);
+      const cached = await cache.match(request);
+      const network = fetch(request).then(response => {
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+      }).catch(() => cached);
+      return cached || network;
+    })());
+  }
+});
