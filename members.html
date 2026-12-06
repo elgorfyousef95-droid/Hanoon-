@@ -1166,7 +1166,7 @@ async function loadMembers(){
 
     const {data,error} = await db
       .from("member_directory")
-      .select("id,username,member_code,full_name,avatar_path,bio,created_at")
+      .select("id,username,member_code,full_name,avatar_path,bio,created_at,is_private")
       .neq("id",state.user.id)
       .order("created_at",{ascending:false})
       .limit(500);
@@ -1296,7 +1296,7 @@ function renderMembers(){
             : ""}
 
           <p class="member-bio">
-            ${bio ? esc(bio) : "عضو في مجتمع ماس"}
+            ${member.is_private ? "حساب خاص" : (bio ? esc(bio) : "عضو في مجتمع MAS")}
           </p>
 
           <a
