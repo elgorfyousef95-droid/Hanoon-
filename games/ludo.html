@@ -369,7 +369,7 @@ const COLORS = [
   {id:"blue",name:"الأزرق",hex:"#4c9fe8",light:"#c1e1ff",dark:"#2368a9",start:12,lane:[[80,320],[120,320],[160,320],[200,320],[240,320],[280,320]],yard:[[85,445],[155,445],[85,515],[155,515]]}
 ];
 
-const TRACK = [
+let TRACK = [
  [280,40],[280,80],[280,120],[280,160],[280,200],
  [240,240],[200,240],[160,240],[120,240],[80,240],[40,240],
  [40,280],[40,320],[80,320],[120,320],[160,320],[200,320],[240,320],
@@ -382,7 +382,7 @@ const TRACK = [
 ];
 
 // 52 خانة في المسار الخارجي.
-const SAFE = new Set([0,8,12,20,24,32,36,44]);
+let SAFE = new Set([0,8,12,20,24,32,36,44]);
 
 const state = {
   players: [],
@@ -879,7 +879,7 @@ async function recordDbVoice(){
  }catch(e){L("ludoVoiceStatus").textContent="تعذر تشغيل الميكروفون: "+ludoErr(e)}
 }
 async function ludoV2Init(){
- try{const {data,error}=await ludoDb.auth.getSession();if(error)throw error;ludoUser=data.session?.user||null;
+ try{await loadLudoBoardRules();newGame();const {data,error}=await ludoDb.auth.getSession();if(error)throw error;ludoUser=data.session?.user||null;
  if(!ludoUser){L("onlineState").textContent="غير مسجل";ludoMsg("سجّل الدخول لاستخدام الغرف والدعوات.");return}
  L("onlineState").textContent="متصل";await loadDbInvites();
  const rid=new URLSearchParams(location.search).get("room");if(rid)await openDbRoom(rid);
@@ -889,13 +889,63 @@ document.querySelectorAll(".online-tab").forEach(b=>b.addEventListener("click",(
 L("createLudoRoom").onclick=createDbRoom;L("joinLudoRoom").onclick=joinDbRoom;L("searchLudoFriends").onclick=searchDbPeople;L("startLudoOnline").onclick=startDbRoom;
 L("copyLudoCode").onclick=async()=>{try{await navigator.clipboard.writeText(L("ludoShareCode").value);ludoMsg("تم نسخ كود الغرفة.")}catch(e){ludoMsg("كود الغرفة: "+L("ludoShareCode").value)}};
 L("ludoChatSend").onclick=sendDbText;L("ludoChatText").addEventListener("keydown",e=>{if(e.key==="Enter")sendDbText()});L("ludoVoiceRecord").onclick=recordDbVoice;
+let ludoInsideMove=false,ludoPending=false;
 const baseRollDice=rollDice;
-rollDice=function(){if(!ludoRoom){baseRollDice();return}if(ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");baseRollDice();saveDbState(state.rolled?"roll":"turn_skip",{dice:state.dice}).catch(e=>ludoMsg("فشل حفظ النرد: "+ludoErr(e)))};
-let ludoInsideMove=false;
 const baseNextTurn=nextTurn;
-nextTurn=function(){baseNextTurn();if(ludoRoom&&!ludoInsideMove)saveDbState("turn_skip",{turn:state.turn}).catch(e=>ludoMsg(ludoErr(e)))};
 const baseChoosePiece=choosePiece;
-choosePiece=function(pi,pc){if(ludoRoom&&ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");ludoInsideMove=true;baseChoosePiece(pi,pc);ludoInsideMove=false;if(ludoRoom)saveDbState("move",{player:pi,piece:pc}).catch(e=>ludoMsg("فشل حفظ الحركة: "+ludoErr(e)))};
+rollDice=async function(){
+ if(!ludoRoom){baseRollDice();return}
+ if(!ludoUser||ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");
+ if(ludoPending)return;
+ ludoPending=true;L("rollButton").disabled=true;
+ const dice=Math.floor(Math.random()*6)+1;
+ state.dice=dice;state.rolled=true;state.moveOptions=getLegalMoves(currentPlayer(),dice);
+ const face=L("diceFace"),box=face.closest(".dice");
+ face.textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][dice];
+ if(box){box.classList.remove("rolling");void box.offsetWidth;box.classList.add("rolling");}
+ window.setTimeout(()=>box?.classList.remove("rolling"),650);
+ try{
+  if(state.moveOptions.length){
+   drawBoard();updateControls();L("rollButton").disabled=true;
+   await saveDbState("roll",{dice});
+   setMessage(dice===6?"رقم 6! اختر قطعة لتحريكها.":"اختر إحدى القطع المضيئة.");
+  }else{
+   state.rolled=false;state.dice=null;state.moveOptions=[];
+   if(dice!==6)state.turn=(state.turn+1)%state.players.length;
+   face.textContent="–";drawBoard();updateControls();
+   await saveDbState("turn_skip",{dice,extra_roll:dice===6});
+   setMessage(dice===6?"لا توجد حركة متاحة، لديك رمية إضافية.":"لا توجد حركة متاحة، انتقل الدور للاعب التالي.");
+   if(dice===6)window.setTimeout(()=>rollDice(),750);
+  }
+ }catch(e){ludoMsg("لم تُحفظ الرمية: "+ludoErr(e));await refreshDbRoom().catch(()=>{});}
+ finally{ludoPending=false;}
+};
+nextTurn=function(){baseNextTurn();if(ludoRoom&&!ludoInsideMove)ludoMsg("تم تحديث الدور.");};
+choosePiece=async function(pi,pc){
+ if(!ludoRoom){baseChoosePiece(pi,pc);return}
+ if(!ludoUser||ludoRoster[state.turn]?.user_id!==ludoUser.id)return ludoMsg("استنى دورك.");
+ if(ludoPending)return;
+ if(!state.rolled||!state.moveOptions.includes(pc)||pi!==state.turn)return;
+ ludoPending=true;ludoInsideMove=true;
+ try{
+  baseChoosePiece(pi,pc);
+  ludoInsideMove=false;
+  if(state.finished){state.rolled=false;state.dice=null;state.moveOptions=[];}
+  await saveDbState("move",{player:pi,piece:pc});
+ }catch(e){ludoInsideMove=false;ludoMsg("لم تُحفظ الحركة: "+ludoErr(e));await refreshDbRoom().catch(()=>{});}
+ finally{ludoPending=false;}
+};
+async function loadLudoBoardRules(){
+ try{
+  const {data,error}=await ludoDb.from("world_games_catalog").select("settings").eq("slug","ludo").single();
+  if(error)throw error;
+  const board=data?.settings?.board;if(!board)return false;
+  if(Array.isArray(board.track)&&board.track.length===52)TRACK=board.track.map(p=>[Number(p[0]),Number(p[1])]);
+  if(Array.isArray(board.safe_squares))SAFE=new Set(board.safe_squares.map(Number));
+  for(const color of COLORS){const cfg=board.colors?.[color.id];if(!cfg)continue;color.start=Number(cfg.start);if(Array.isArray(cfg.lane))color.lane=cfg.lane;color.yard=cfg.yard||color.yard;}
+  return true;
+ }catch(e){console.warn("Ludo board rules fallback:",e);return false;}
+}
 ludoDb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"||!session)location.href="../index.html"});
 ludoV2Init();
 </script>
