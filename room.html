@@ -7,7 +7,6 @@
 <meta name="theme-color" content="#090914">
 <title>صالة الغرفة | MAS</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090914;--panel:#171629;--purple:#a88aff;--gold:#f1cf8a;--muted:#aaa5c0;--line:#ffffff1c;--green:#55dca5;--red:#ff7188}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -103,9 +102,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 </div>
 
 <script>
-const SUPABASE_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
-const SUPABASE_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+import { supabase as db } from "./supabase.js";
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const roomId=params.get("id");
