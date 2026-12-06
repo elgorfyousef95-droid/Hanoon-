@@ -773,6 +773,7 @@ function applyDbState(g,rev){
  drawBoard();updateControls();
  const mine=seats[state.turn]?.user_id===ludoUser.id;
  L("rollButton").disabled=!mine||state.finished||state.rolled;
+ if(state.finished){const winner=seats.find(p=>p.user_id===g.winner);L("winnerTitle").textContent=winner?"فوز "+ludoNames[winner.color]:"انتهت المباراة";L("winnerModal").classList.add("show")}else L("winnerModal").classList.remove("show");
  L("gameMessage").textContent=state.finished?"انتهت المباراة":mine?"دورك الآن — ارمِ النرد.":"في انتظار حركة اللاعب الآخر.";
  L("ludoSocialState").textContent="داخل غرفة اللعب";
 }
@@ -794,11 +795,11 @@ async function refreshDbRoom(){
  const map=new Map((prof.data||[]).map(x=>[x.id,x]));
  L("ludoRoomStatus").textContent=(r.status==="playing"?"المباراة جارية":"الغرفة تنتظر اللاعبين")+" · "+ludoRoster.length+"/"+r.max_players;
  L("ludoShareCode").value=r.room_code;L("startLudoOnline").style.display=r.host_user_id===ludoUser.id&&r.status==="waiting"&&ludoRoster.length>1?"inline-block":"none";
- L("ludoRoomPanel").classList.remove("online-only-hidden");
+ L("ludoRoomPanel").classList.remove("online-only-hidden");L("newGame").disabled=true;L("playerCount").disabled=true;
  L("ludoRoomRoster").innerHTML=ludoRoster.map(p=>{const u=map.get(p.user_id)||{};return '<div class="online-user"><div class="online-user-main"><span class="online-avatar">'+ludoEsc((u.full_name||u.username||"?").slice(0,1))+'</span><div><strong>'+ludoEsc(u.full_name||u.username||"لاعب")+'</strong><small>'+ludoNames[p.color]+'</small></div></div><small>'+(p.user_id===ludoUser.id?"أنت":"لاعب")+'</small></div>'}).join("");
  L("ludoRosterV2").innerHTML=L("ludoRoomRoster").innerHTML;ludoRevision=Number(r.revision||0);
  if(r.status==="playing"||r.status==="finished")applyDbState(r.game_state,r.revision);
- else L("ludoSocialState").textContent="غرفة انتظار";
+ else{createPlayers(ludoRoster.length);state.turn=0;state.dice=null;state.rolled=false;state.finished=false;state.moveOptions=[];drawBoard();updateControls();L("rollButton").disabled=true;L("boardState").textContent="في انتظار اللاعبين";L("gameMessage").textContent="الغرفة جاهزة. ابدأ المباراة بعد انضمام لاعب آخر.";L("ludoSocialState").textContent="غرفة انتظار";}
 }
 async function loadDbChat(){
  const {data,error}=await ludoDb.from("ludo_v2_chat").select("*").eq("room_id",ludoRoom.id).is("deleted_at",null).order("created_at").limit(60);
