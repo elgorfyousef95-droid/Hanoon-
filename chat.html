@@ -714,6 +714,8 @@ body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
 #conversationList>.empty-state{min-height:190px}
 #sidebar,#mainPanel{transition:opacity .16s ease}
 
+
+.incoming-message-toast{position:fixed;z-index:9999;top:calc(12px + env(safe-area-inset-top));left:50%;width:min(560px,calc(100% - 24px));transform:translate(-50%,-150%);opacity:0;pointer-events:none;transition:transform .28s ease,opacity .28s ease}.incoming-message-toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}.incoming-message-toast button{width:100%;display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #bba4ff55;border-radius:18px;background:linear-gradient(125deg,#201b3aee,#111b2aef);box-shadow:0 16px 48px #000a;backdrop-filter:blur(22px);text-align:right}.incoming-message-toast .notice-dot{width:10px;height:10px;flex:none;border-radius:50%;background:#61e2b4;box-shadow:0 0 14px #61e2b4}.incoming-message-toast .notice-copy{min-width:0;flex:1}.incoming-message-toast strong{display:block;color:#fff;font-size:12px;font-weight:900}.incoming-message-toast small{display:block;margin-top:2px;color:#c4c3d7;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.incoming-message-toast .notice-label{font-size:9px;color:#c9b8ff;font-weight:900;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1987,12 +1989,15 @@ async function openDirectChat(otherId){
   toast("تم فتح المحادثة، حدّث القائمة إذا لم تظهر");
 }
 
+
+function showIncomingMessageToast(message){if(!message?.id||message.sender_id===state.user?.id||document.visibilityState!=="visible")return;if(state.current?.id===message.conversation_id&&document.body.classList.contains("chat-open"))return;const conversation=state.conversations.find(item=>item.id===message.conversation_id);if(!conversation)return;let toast=document.getElementById("incomingMessageToast");if(!toast){toast=document.createElement("div");toast.id="incomingMessageToast";toast.className="incoming-message-toast";toast.innerHTML='<button type="button"><span class="notice-dot"></span><span class="notice-copy"><strong></strong><small></small></span><span class="notice-label">رسالة جديدة</span></button>';document.body.append(toast);toast.querySelector("button").addEventListener("click",()=>{const id=toast.dataset.conversationId;toast.classList.remove("show");if(id)openConversation(id)})}const title=conversation.conversation_type==="group"?(conversation.title||"مجموعة"):profileName(conversation.otherProfile||{});const preview=message.message_type==="image"?"أرسل صورة":message.message_type==="video"?"أرسل فيديو":message.message_type==="audio"?"أرسل رسالة صوتية":message.message_type==="file"?"أرسل ملف":(message.body||"رسالة جديدة");toast.dataset.conversationId=message.conversation_id;toast.querySelector("strong").textContent=title;toast.querySelector("small").textContent=preview;toast.classList.add("show");clearTimeout(showIncomingMessageToast.timer);showIncomingMessageToast.timer=setTimeout(()=>toast.classList.remove("show"),5200)}
+
 function subscribeToList(){
   if(state.listChannel)supabase.removeChannel(state.listChannel);
   if(state.listPresenceChannel)supabase.removeChannel(state.listPresenceChannel);
   state.listChannel=supabase.channel("hanoon-chat-list-"+state.user.id)
-    .on("postgres_changes",{event:"*",schema:"public",table:"messages"},payload=>{
-      if(payload.new?.sender_id!==state.user.id)loadConversations().catch(()=>{});
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{
+      if(payload.new?.sender_id!==state.user.id)loadConversations().then(()=>showIncomingMessageToast(payload.new)).catch(()=>{});
     })
     .subscribe();
   state.listPresenceChannel=supabase.channel("lames-presence-list-"+state.user.id)
