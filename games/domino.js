@@ -1799,7 +1799,7 @@ function returnToSetup() {
     clearInterval(state.privateRoomPollTimer);
     state.privateRoomPollTimer = null;
   }
-  if (state.privateRoomId) {
+  if (state.privateRoomId && !state.onlineMatchId) {
     supabase.rpc("leave_world_game_room", { p_room_id: state.privateRoomId })
       .catch(error => console.warn("Domino room leave:", error.message));
   }
@@ -1914,15 +1914,16 @@ async function checkSignedInUser() {
 }
 
 /*
-  Online integration is intentionally not activated here.
+  Online Domino supports:
+  - Two-player quick matchmaking through server RPCs.
+  - Private two-player rooms with invite codes.
+  - Server-initialized hands and server-authoritative tile,
+    draw, pass, and forfeit operations.
+  - Snapshot polling for reconnect-safe match updates.
 
-  Existing database functions need a verified match ID,
-  confirmed participant state, and exact RPC response
-  contracts before they can safely initialize an online
-  game or publish realtime updates.
-
-  No client-side wallet, score rewards, or coin changes
-  are performed by this file.
+  Three/four-player online tables and friend-directory
+  invitations remain separate follow-up work.
+  No client-side wallet or coin rewards are applied here.
 */
 
 /* =========================================
