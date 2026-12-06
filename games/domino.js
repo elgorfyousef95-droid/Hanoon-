@@ -1126,6 +1126,7 @@ function renderBoard() {
   if (!board) return;
 
   if (!state.board.length) {
+    board.dataset.tileCount = "0";
     board.innerHTML = `
       <div class="board-placeholder">
         <svg viewBox="0 0 24 24" fill="none"
@@ -1140,12 +1141,15 @@ function renderBoard() {
     return;
   }
 
-  board.innerHTML = state.board.map(tile => `
-    <div class="domino-tile">
+  const previousCount = Number(board.dataset.tileCount || 0);
+  board.innerHTML = state.board.map((tile, index) => `
+    <div class="domino-tile ${index >= previousCount ? "tile-enter" : ""}"
+         style="--tile-order:${Math.max(0,index-previousCount)}">
       ${makeHalf(tile.left)}
       ${makeHalf(tile.right)}
     </div>
   `).join("");
+  board.dataset.tileCount = String(state.board.length);
 }
 
 /* =========================================
