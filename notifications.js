@@ -542,5 +542,122 @@ async function startNotificationsPage() {
   }
 }
 
+
+
+/* =========================================
+   DEVICE PUSH NOTIFICATIONS
+========================================= */
+const pushToggle = document.getElementById("pushToggle");
+const pushStatus = document.getElementById("pushStatus");
+const PUSH_FUNCTION_URL = "https://gjtgvczvclfwvlvcquxh.supabase.co/functions/v1/lames-push";
+const PUSH_PUBLIC_KEY = "sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
+
+function setPushStatus(message, error = false) {
+  if (!pushStatus) return;
+  pushStatus.textContent = message;
+  pushStatus.style.color = error ? "#ff9da9" : "#9ddbd1";
+}
+
+function base64UrlToBytes(value) {
+  const padding = "=".repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from(raw, char => char.charCodeAt(0));
+}
+
+async function pushRequest(action, body = null, method = "POST") {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  const token = data.session?.access_token;
+  const headers = { "apikey": PUSH_PUBLIC_KEY };
+  if (token) headers.Authorization = "Bearer " + token;
+  if (method === "POST") headers["Content-Type"] = "application/json";
+
+  const response = await fetch(PUSH_FUNCTION_URL, {
+    method,
+    headers,
+    ...(method === "POST" ? { body: JSON.stringify(body || { action }) } : {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "تعذر الاتصال بخدمة الإشعارات.");
+  return result;
+}
+
+async function refreshPushState() {
+  if (!pushToggle || !pushStatus) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    pushToggle.disabled = true;
+    setPushStatus("هذا المتصفح لا يدعم إشعارات الويب على هذا الجهاز.", true);
+    return;
+  }
+  try {
+    const registration = await navigator.serviceWorker.getRegistration("./");
+    const subscription = registration ? await registration.pushManager.getSubscription() : null;
+    if (subscription) {
+      pushToggle.textContent = "إيقاف إشعارات هذا الجهاز";
+      setPushStatus("إشعارات هذا الجهاز مفعّلة.");
+    } else {
+      pushToggle.textContent = "تفعيل إشعارات الجهاز";
+      setPushStatus(Notification.permission === "denied"
+        ? "الإذن محظور من إعدادات المتصفح. غيّره للسماح بالتنبيهات."
+        : "هذا الجهاز غير مسجل لاستقبال التنبيهات.");
+    }
+  } catch (error) {
+    console.error("Lames push status:", error);
+    setPushStatus("تعذر فحص حالة الإشعارات.", true);
+  }
+}
+
+async function toggleDevicePush() {
+  if (!pushToggle) return;
+  pushToggle.disabled = true;
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session?.user) throw new Error("سجّل الدخول أولًا لتفعيل إشعارات حسابك.");
+
+    const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      await pushRequest("remove", { action: "remove", endpoint: subscription.endpoint });
+      await subscription.unsubscribe();
+      setPushStatus("تم إيقاف إشعارات هذا الجهاز.");
+      pushToggle.textContent = "تفعيل إشعارات الجهاز";
+      return;
+    }
+
+    if (Notification.permission !== "granted") {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") throw new Error("لم يتم السماح بإشعارات الجهاز.");
+    }
+
+    setPushStatus("جارٍ تجهيز اشتراك الإشعارات...");
+    const config = await pushRequest("public-key", null, "GET");
+    if (!config.publicKey) throw new Error("مفتاح الإشعارات غير متاح.");
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: base64UrlToBytes(config.publicKey)
+    });
+
+    await pushRequest("register", {
+      action: "register",
+      subscription: subscription.toJSON()
+    });
+    setPushStatus("تم تفعيل إشعارات هذا الجهاز بنجاح.");
+    pushToggle.textContent = "إيقاف إشعارات هذا الجهاز";
+  } catch (error) {
+    console.error("Lames push activation:", error);
+    setPushStatus(error?.message || "تعذر تفعيل إشعارات الجهاز.", true);
+  } finally {
+    pushToggle.disabled = false;
+    await refreshPushState();
+  }
+}
+
+pushToggle?.addEventListener("click", toggleDevicePush);
+refreshPushState();
+
 /* INITIALIZATION */
 startNotificationsPage();
