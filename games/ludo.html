@@ -99,11 +99,21 @@ a{color:inherit;text-decoration:none}
   border:1px solid #b59aff22
 }
 .dice{
+  transform-origin:center;
+  will-change:transform;
   width:76px;height:76px;margin:0 auto 13px;
   border-radius:18px;display:grid;place-items:center;
   color:#30254e;background:linear-gradient(145deg,#fff,#e9e2ff);
   font-size:43px;font-weight:900;
   box-shadow:0 8px 25px #0005,inset 0 2px 3px #fff
+}
+.dice.rolling{animation:diceTumble .58s cubic-bezier(.2,.75,.25,1)}
+@keyframes diceTumble{
+  0%{transform:rotate(0) scale(1)}
+  20%{transform:rotate(-16deg) scale(1.08) translateY(-5px)}
+  45%{transform:rotate(14deg) scale(.96) translateY(2px)}
+  70%{transform:rotate(-7deg) scale(1.03) translateY(-2px)}
+  100%{transform:rotate(0) scale(1)}
 }
 .roll-button,.new-button{
   width:100%;min-height:45px;border:0;border-radius:12px;
@@ -385,6 +395,7 @@ const state = {
 };
 
 const $ = id => document.getElementById(id);
+const pieceMotion = new Map();
 
 function svgEl(tag,attrs={},parent){
   const el=document.createElementNS(SVG_NS,tag);
@@ -498,6 +509,16 @@ function drawPieces(svg){
         "data-piece":pieceIndex,
         cursor:state.rolled && playerIndex===state.turn && state.moveOptions.includes(pieceIndex)?"pointer":"default"
       },svg);
+      const motionKey=String(player.id)+":"+pieceIndex;
+      const previousPoint=pieceMotion.get(motionKey);
+      if(previousPoint && (previousPoint[0]!==x || previousPoint[1]!==y)){
+        svgEl("animateTransform",{
+          attributeName:"transform",type:"translate",
+          from:(previousPoint[0]-x)+" "+(previousPoint[1]-y),
+          to:"0 0",dur:"320ms",fill:"freeze"
+        },group);
+      }
+      pieceMotion.set(motionKey,[x,y]);
 
       const isOption=state.rolled && playerIndex===state.turn && state.moveOptions.includes(pieceIndex);
       if(isOption){
@@ -584,7 +605,11 @@ function rollDice(){
   const dice=Math.floor(Math.random()*6)+1;
   state.dice=dice;
   state.rolled=true;
-  $("diceFace").textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][dice];
+  const diceFace=$("diceFace");
+  diceFace.textContent=["","⚀","⚁","⚂","⚃","⚄","⚅"][dice];
+  const diceBox=diceFace.closest(".dice");
+  if(diceBox){diceBox.classList.remove("rolling");void diceBox.offsetWidth;diceBox.classList.add("rolling");}
+  window.setTimeout(()=>diceBox?.classList.remove("rolling"),650);
 
   const player=currentPlayer();
   state.moveOptions=getLegalMoves(player,dice);
@@ -694,6 +719,7 @@ function nextTurn(){
 }
 
 function newGame(){
+  pieceMotion.clear();
   state.count=Number($("playerCount").value);
   state.turn=0;
   state.dice=null;
