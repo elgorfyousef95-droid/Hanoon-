@@ -17,11 +17,11 @@ function updateInstallButtons() {
   const installed = isStandalone();
   document.querySelectorAll("[data-lames-install]").forEach(button => {
     if (installed || installResult === "accepted") {
-      button.textContent = "تم تثبيت التطبيق";
-      button.setAttribute("aria-label", "تم تثبيت تطبيق Lames");
-      button.disabled = true;
-      button.classList.add("is-installed");
+      button.hidden = true;
+      button.setAttribute("aria-hidden", "true");
     } else {
+      button.hidden = false;
+      button.removeAttribute("aria-hidden");
       button.disabled = false;
       button.classList.remove("is-installed");
     }
