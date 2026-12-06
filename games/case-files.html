@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b101c">
+<title>ملف القضية | LAMES Investigation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b101c;--panel:#141d2b;--panel2:#1b2939;--line:#ffffff17;--gold:#e5c58b;--cyan:#7bd5d0;--red:#e57e79;--text:#f4f0e8;--muted:#a6b0bd;--green:#70c99c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Cairo,system-ui,sans-serif}
+body{min-height:100dvh;background:radial-gradient(ellipse at 12% 0%,#9b71301b,transparent 35%),radial-gradient(ellipse at 90% 35%,#397b8520,transparent 35%),linear-gradient(145deg,#0b101c,#111a27 65%,#0a111a);padding:0 0 35px}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+a{color:inherit;text-decoration:none}
+.app{width:min(1120px,calc(100% - 26px));margin:auto}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:1px}
+.brand-mark{width:42px;height:42px;border:1px solid #d9bd8155;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#55452c,#202d34);color:var(--gold)}
+.brand-mark svg{width:23px;stroke:currentColor;fill:none;stroke-width:1.7}
+.brand small{display:block;color:var(--gold);font-size:8px;letter-spacing:2px;margin-top:-5px}
+.back{padding:8px 13px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;font-size:11px;font-weight:800}
+.hero{position:relative;isolation:isolate;overflow:hidden;margin:22px 0 18px;padding:27px 30px;border:1px solid #d6b8783b;border-radius:23px;background:linear-gradient(90deg,#101722f5,#101722cf 65%,#10172280),url('https://images.unsplash.com/photo-1509248961158-e54f6934749c?auto=format&fit=crop&w=1800&q=85') center/cover;box-shadow:0 22px 55px #0006}
+.kicker{font-size:10px;letter-spacing:2px;color:var(--gold);font-weight:900}
+h1{margin:8px 0 5px;font-size:clamp(27px,5vw,43px);font-weight:900}
+.hero p{max-width:650px;margin:0;color:#c2c9d0;font-size:12px;line-height:2}
+.case-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.meta{padding:6px 10px;border:1px solid #ffffff20;border-radius:30px;background:#080e18a8;color:#d8d5cd;font-size:9px}
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:15px;align-items:start}
+.panel{min-width:0;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#182332f2,#111a27f5);padding:17px;box-shadow:0 16px 38px #0004}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.panel-head h2{margin:0;font-size:15px;font-weight:900}
+.eyebrow{font-size:9px;color:var(--muted)}
+.progress{height:6px;border-radius:10px;background:#ffffff12;overflow:hidden;margin:10px 0 16px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#c5a46c,#7bd5d0);transition:width .35s}
+.clues{display:grid;gap:9px}
+.clue{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:11px;border:1px solid var(--line);border-radius:13px;background:#ffffff06}
+.clue-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#d6b87817;color:var(--gold)}
+.clue-icon svg{width:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+.clue h3{margin:0;font-size:11px}
+.clue p{margin:3px 0 0;color:var(--muted);font-size:9px;line-height:1.8}
+.tag{font-size:8px;color:var(--cyan);white-space:nowrap}
+.timeline{display:grid;gap:0;margin-top:13px}
+.event{position:relative;padding:0 22px 15px 0;border-right:1px solid #d6b87855}
+.event:before{content:"";position:absolute;right:-5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px #d6b87866}
+.event b{font-size:10px;color:var(--gold)}
+.event p{margin:3px 0 0;color:#bdc6ce;font-size:9px;line-height:1.8}
+.suspects{display:grid;gap:9px}
+.suspect{padding:12px;border:1px solid var(--line);border-radius:13px;background:#ffffff06}
+.suspect strong{display:block;font-size:11px}
+.suspect small{display:block;margin-top:4px;color:var(--muted);font-size:9px;line-height:1.8}
+.action{width:100%;min-height:42px;border:1px solid #d6b87855;border-radius:11px;background:linear-gradient(110deg,#8e7041,#b5955d);color:#17130d;font-size:11px;font-weight:900}
+.secondary{width:100%;min-height:40px;border:1px solid var(--line);border-radius:11px;background:#ffffff08;font-size:10px;font-weight:800}
+.controls{display:grid;gap:8px;margin-top:13px}
+select{width:100%;min-height:42px;padding:0 11px;border:1px solid var(--line);border-radius:11px;background:#101a28;color:var(--text);font:inherit;font-size:11px}
+.status{min-height:44px;margin-top:12px;padding:10px 12px;border:1px solid #7bd5d033;border-radius:11px;background:#7bd5d00b;color:#c5d5d5;font-size:10px;line-height:1.9}
+.status.error{border-color:#e57e7944;background:#e57e7910;color:#f1b5b0}
+.scorebar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}
+.stat{padding:10px;border:1px solid var(--line);border-radius:12px;background:#ffffff06;text-align:center}
+.stat span{display:block;color:var(--muted);font-size:8px}
+.stat b{display:block;margin-top:2px;font-size:17px;color:var(--gold)}
+.locked{opacity:.62;filter:saturate(.5)}
+.result{display:none;margin-top:14px;padding:16px;border:1px solid #70c99c55;border-radius:14px;background:#70c99c0c}
+.result.show{display:block}
+.result h3{margin:0 0 6px;color:var(--green);font-size:14px}
+.result p{margin:0;color:#c4d0cc;font-size:10px;line-height:2}
+.online-note{margin-top:14px;padding:12px;border:1px dashed #7bd5d055;border-radius:12px;color:#b8c9ca;font-size:9px;line-height:1.9}
+.online-note b{display:block;color:var(--cyan);font-size:10px;margin-bottom:3px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding:22px 18px}.panel{padding:14px}.app{width:calc(100% - 18px)}}
+@media(max-width:390px){.clue{grid-template-columns:36px 1fr}.clue-icon{width:34px;height:34px}.tag{grid-column:2}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<a class="brand" href="../games.html"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 20 9 4l11 16M6 14h12M9 4l3 4 3-4"/></svg></span><span>LAMES<small>INVESTIGATION UNIT</small></span></a>
+<a class="back" href="../games.html">العودة للألعاب</a>
+</header>
+<section class="hero">
+<div class="kicker">CASE FILE · 001</div>
+<h1>سر اختفاء ساعة المتحف</h1>
+<p>قطعة أثرية اختفت من قاعة مغلقة قبل افتتاح المتحف. افحص الأدلة، اربط التوقيتات، واستبعد الروايات المتناقضة قبل توجيه الاتهام.</p>
+<div class="case-meta"><span class="meta">قضية استنتاج</span><span class="meta">مستوى متوسط</span><span class="meta">لاعب واحد · أوفلاين</span><span class="meta">الوقت مفتوح</span></div>
+</section>
+<div class="scorebar">
+<div class="stat"><span>النقاط</span><b id="score">100</b></div>
+<div class="stat"><span>الأدلة المفحوصة</span><b id="checked">0 / 4</b></div>
+<div class="stat"><span>التلميحات</span><b id="hints">0</b></div>
+</div>
+<div class="layout">
+<main class="panel">
+<div class="panel-head"><h2>لوحة الأدلة</h2><span class="eyebrow" id="phaseLabel">المرحلة 1 من 3</span></div>
+<div class="progress"><span id="progressFill"></span></div>
+<div class="clues" id="clues"></div>
+<div class="panel-head" style="margin-top:19px"><h2>التسلسل الزمني</h2><span class="eyebrow">من سجل الحراسة</span></div>
+<div class="timeline">
+<div class="event"><b>08:10 مساءً</b><p>دخل أمين المتحف القاعة لفحص نظام العرض، ثم غادر وأغلق الباب.</p></div>
+<div class="event"><b>08:24 مساءً</b><p>انقطع التيار عن ممر القاعة لمدة دقيقتين، بينما ظل نظام الإنذار يعمل على البطارية.</p></div>
+<div class="event"><b>08:31 مساءً</b><p>سجلت الكاميرا حركة شخص قرب باب الخدمة، لا قرب المدخل الرئيسي.</p></div>
+<div class="event"><b>08:45 مساءً</b><p>اكتُشف اختفاء الساعة عند جولة التفتيش التالية.</p></div>
+</div>
+<div class="result" id="result"><h3 id="resultTitle">تم حل القضية</h3><p id="resultText"></p></div>
+</main>
+<aside class="panel">
+<div class="panel-head"><h2>المشتبه بهم</h2><span class="eyebrow">3 أشخاص</span></div>
+<div class="suspects">
+<div class="suspect"><strong>1. نادر — أمين المتحف</strong><small>يمتلك مفاتيح القاعة. يقول إنه غادر قبل انقطاع التيار بعشر دقائق.</small></div>
+<div class="suspect"><strong>2. سلمى — مسؤولة الترميم</strong><small>كانت تعمل في الورشة المجاورة. معها تصريح دخول لممر الخدمة.</small></div>
+<div class="suspect"><strong>3. فادي — فني الكهرباء</strong><small>كان مسؤولًا عن فحص لوحة الكهرباء وقت انقطاع التيار.</small></div>
+</div>
+<div class="controls">
+<label class="eyebrow" for="accuse">بعد فحص الأدلة، اختر المسؤول</label>
+<select id="accuse"><option value="">اختر المشتبه به</option><option value="nader">نادر — أمين المتحف</option><option value="salma">سلمى — مسؤولة الترميم</option><option value="fady">فادي — فني الكهرباء</option></select>
+<button class="action" id="submit">تقديم الاستنتاج</button>
+<button class="secondary" id="hint">طلب تلميح (خصم 10 نقاط)</button>
+<button class="secondary" id="restart">إعادة القضية</button>
+</div>
+<div class="status" id="status" aria-live="polite">ابدأ بفحص الأدلة الأربعة. كل دليل يضيف جزءًا من الصورة.</div>
+<div class="online-note"><b>اللعب الجماعي</b> وضع الغرف والتحدي المباشر لهذه القضية لم يُفعّل بعد؛ لن نعرضه كأنه يعمل قبل ربط المزامنة واختباره بحسابين.</div>
+</aside>
+</div>
+</div>
+<script>
+const SUPABASE_URL="https://gjtgvczvclfwvlvcquxh.supabase.co";
+const SUPABASE_KEY="sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const evidence=[
+ {id:"glass",title:"أثر زجاج على مقبض باب الخدمة",desc:"الزجاج موجود على الجانب الداخلي للمقبض، ولا توجد شظايا على أرض الممر.",detail:"الأثر نتج عن أداة صغيرة استُخدمت من داخل القاعة. هذا يستبعد الدخول العشوائي من الممر.",tag:"أثر مادي"},
+ {id:"log",title:"سجل بطاقة الدخول",desc:"بطاقة سلمى سُجلت عند الورشة الساعة 08:27، وبطاقة فادي عند لوحة الكهرباء 08:23.",detail:"تسجيل سلمى وفادي يتوافق مع موقعيهما. لا يوجد تسجيل خروج لنادر من بوابة الموظفين حتى 08:39.",tag:"سجل إلكتروني"},
+ {id:"camera",title:"لقطة كاميرا ممر الخدمة",desc:"الشخص الظاهر يحمل حقيبة أدوات طويلة، ويتحرك بيده اليسرى.",detail:"فني الكهرباء يحمل حقيبة طويلة عادة، لكنه يستخدم يده اليمنى حسب تقرير السلامة. أمين المتحف أعسر.",tag:"مراقبة"},
+ {id:"key",title:"تقرير المفاتيح",desc:"المفتاح الاحتياطي لم يُستخدم، والقفل لم تظهر عليه آثار كسر.",detail:"الفاعل استخدم مفتاحًا أصليًا أو كان داخل القاعة قبل إغلاقها. المفتاح الأصلي كان مع نادر.",tag:"تقرير فني"}
+];
+let checked=new Set(),hints=0,score=100,finished=false,userKey="lames-case-001";
+function render(){
+ $("clues").innerHTML=evidence.map((e,i)=>{const done=checked.has(e.id);return '<article class="clue '+(done?'':'locked')+'"><div class="clue-icon"><svg viewBox="0 0 24 24"><path d="M4 20 9 4l11 16M6 14h12"/></svg></div><div><h3>'+e.title+'</h3><p>'+(done?e.detail:e.desc)+'</p></div><button class="secondary" data-evidence="'+e.id+'" '+(done?'disabled':'')+'>'+ (done?'تم الفحص':'افحص')+'</button><span class="tag">'+e.tag+'</span></article>'}).join("");
+ $("checked").textContent=checked.size+" / 4";$("hints").textContent=hints;$("score").textContent=score;
+ $("progressFill").style.width=(checked.size/4*100)+"%";$("phaseLabel").textContent=checked.size<2?"المرحلة 1 من 3":checked.size<4?"المرحلة 2 من 3":"المرحلة 3 من 3";
+ document.querySelectorAll("[data-evidence]").forEach(b=>b.addEventListener("click",()=>inspect(b.dataset.evidence)));
+}
+function inspect(id){if(finished||checked.has(id))return;checked.add(id);$("status").textContent="تم تسجيل الدليل في ملف التحقيق. قارن التفاصيل مع أقوال المشتبه بهم.";render();save()}
+function hint(){if(finished||hints>=3){$("status").textContent="لا توجد تلميحات أخرى متاحة.";return}hints++;score=Math.max(0,score-10);const tips=["ركز على من يملك المفتاح الأصلي، وليس فقط من يستطيع دخول الممر.","قارن وصف الشخص في الكاميرا بعادات استخدام اليد والأدوات.","توقيت مغادرة نادر لا يتطابق مع روايته؛ راجع سجل البطاقة." ];$("status").textContent="تلميح: "+tips[hints-1];render();save()}
+function submit(){if(finished)return;if(checked.size<4){$("status").textContent="لا تتسرع. افحص الأدلة الأربعة أولًا حتى يكون الاستنتاج مبنيًا على الملف كاملًا.";return}const answer=$("accuse").value;if(!answer){$("status").textContent="اختر مشتبهًا به قبل تقديم الاستنتاج.";return}finished=true;const correct=answer==="nader";if(!correct)score=Math.max(0,score-25);$("result").classList.add("show");$("resultTitle").textContent=correct?"أحسنت — تم كشف الحقيقة":"القضية لم تُحل من المحاولة الأولى";$("resultText").textContent=correct?"نادر هو المسؤول: امتلك المفتاح الأصلي، وروايته عن مغادرة المبنى تناقض سجل البطاقة، كما أن أثر المقبض يثبت استخدام أداة من داخل القاعة. حصلت على "+score+" نقطة.":"المتهم الصحيح هو نادر. المفتاح الأصلي وسجل البطاقة وأثر المقبض يربطونه بالقاعة. يمكنك إعادة القضية وتحسين نتيجتك."; $("status").textContent=correct?"تم إغلاق ملف القضية بنجاح.":"راجع الأدلة وحاول مرة أخرى بعد إعادة القضية."; $("submit").disabled=true;save()}
+function save(){try{localStorage.setItem(userKey,JSON.stringify({checked:[...checked],hints,score,finished}))}catch{}}
+function reset(){checked=new Set();hints=0;score=100;finished=false;$("accuse").value="";$("result").classList.remove("show");$("submit").disabled=false;$("status").textContent="ابدأ بفحص الأدلة الأربعة. كل دليل يضيف جزءًا من الصورة.";render();save()}
+$("hint").addEventListener("click",hint);$("submit").addEventListener("click",submit);$("restart").addEventListener("click",reset);
+(async()=>{const {data}=await db.auth.getSession();if(!data.session){location.replace("../index.html");return}userKey="lames-case-001:"+data.session.user.id;try{const saved=JSON.parse(localStorage.getItem(userKey)||"null");if(saved){checked=new Set(saved.checked||[]);hints=Number(saved.hints)||0;score=Number(saved.score)||100;finished=!!saved.finished;if(finished){$("result").classList.add("show");$("submit").disabled=true;$("resultTitle").textContent="تم استعادة تقدمك";$("resultText").textContent="هذه القضية محفوظة على هذا الجهاز. أعد القضية لبدء تحقيق جديد."}}}catch{}render()})();
+</script>
+</body>
+</html>
