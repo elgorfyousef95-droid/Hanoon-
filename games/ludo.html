@@ -384,6 +384,8 @@ let TRACK = [
 // 52 خانة في المسار الخارجي.
 let SAFE = new Set([0,8,12,20,24,32,36,44]);
 
+let LUDO_RULES={players_min:2,players_max:4,tokens_per_player:4,track_steps:52,finish_position:58,requires_six_to_exit:true,extra_turn_on_six:true,extra_turn_on_capture:true,exact_finish_required:true};
+
 const state = {
   players: [],
   count: 4,
@@ -420,8 +422,8 @@ function currentPlayer(){
 }
 
 function globalPosition(player,piece){
-  if(piece.pos<0 || piece.pos>=52) return null;
-  return (player.start+piece.pos)%52;
+  if(piece.pos<0 || piece.pos>=LUDO_RULES.track_steps) return null;
+  return (player.start+piece.pos)%LUDO_RULES.track_steps;
 }
 
 function drawBase(svg,player,x,y){
@@ -495,9 +497,9 @@ function drawPieces(svg){
       let point;
       if(piece.pos===-1){
         point=player.yard[pieceIndex];
-      }else if(piece.pos>=52 && piece.pos<58){
-        point=player.lane[piece.pos-52];
-      }else if(piece.pos===58){
+      }else if(piece.pos>=LUDO_RULES.track_steps && piece.pos<LUDO_RULES.finish_position){
+        point=player.lane[piece.pos-LUDO_RULES.track_steps];
+      }else if(piece.pos===LUDO_RULES.finish_position){
         const colorIndex=COLORS.findIndex(color=>color.id===player.id);
         const finishCenters=[[286,286],[314,286],[314,314],[286,314]];
         const center=finishCenters[Math.max(0,colorIndex)];
@@ -596,12 +598,12 @@ function updateControls(){
 function getLegalMoves(player,dice){
   const options=[];
   player.pieces.forEach((piece,index)=>{
-    if(piece.pos===58) return;
+    if(piece.pos===LUDO_RULES.finish_position) return;
     if(piece.pos===-1){
-      if(dice===6) options.push(index);
+      if(!LUDO_RULES.requires_six_to_exit||dice===6) options.push(index);
       return;
     }
-    if(piece.pos+dice<=58) options.push(index);
+    if(!LUDO_RULES.exact_finish_required||piece.pos+dice<=LUDO_RULES.finish_position) options.push(index);
   });
   return options;
 }
@@ -660,7 +662,7 @@ function choosePiece(playerIndex,pieceIndex){
 
   let captured=0;
 
-  if(piece.pos>=0 && piece.pos<52){
+  if(piece.pos>=0 && piece.pos<LUDO_RULES.track_steps){
     const landing=globalPosition(player,piece);
 
     if(!SAFE.has(landing)){
@@ -676,7 +678,7 @@ function choosePiece(playerIndex,pieceIndex){
     }
   }
 
-  const won=player.pieces.every(p=>p.pos===58);
+  const won=player.pieces.every(p=>p.pos===LUDO_RULES.finish_position);
 
   if(won){
     state.finished=true;
@@ -690,13 +692,13 @@ function choosePiece(playerIndex,pieceIndex){
 
   if(captured){
     setMessage(`رائع! أعدت ${captured} من قطع الخصم إلى القاعدة.`);
-  }else if(piece.pos===58){
+  }else if(piece.pos===LUDO_RULES.finish_position){
     setMessage(`وصلت قطعة ${player.name} إلى منطقة النهاية.`);
   }else{
     setMessage(`تحركت قطعة ${player.name} بنجاح.`);
   }
 
-  const extra=dice===6 || captured>0 || piece.pos===58;
+  const extra=(LUDO_RULES.extra_turn_on_six&&dice===6) || (LUDO_RULES.extra_turn_on_capture&&captured>0) || piece.pos===LUDO_RULES.finish_position;
   state.rolled=false;
   state.dice=null;
   state.moveOptions=[];
@@ -941,6 +943,7 @@ async function loadLudoBoardRules(){
   const {data,error}=await ludoDb.from("world_games_catalog").select("settings").eq("slug","ludo").single();
   if(error)throw error;
   const board=data?.settings?.board;if(!board)return false;
+  if(data?.settings?.rules)LUDO_RULES={...LUDO_RULES,...data.settings.rules};
   if(Array.isArray(board.track)&&board.track.length===52)TRACK=board.track.map(p=>[Number(p[0]),Number(p[1])]);
   if(Array.isArray(board.safe_squares))SAFE=new Set(board.safe_squares.map(Number));
   for(const color of COLORS){const cfg=board.colors?.[color.id];if(!cfg)continue;color.start=Number(cfg.start);if(Array.isArray(cfg.lane))color.lane=cfg.lane;color.yard=cfg.yard||color.yard;}
