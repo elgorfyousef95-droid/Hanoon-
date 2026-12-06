@@ -40,3 +40,13 @@
 ## Release rule
 
 A feature is not complete merely because its screen or button exists. It must be connected to the correct database operation, enforce authorization, handle offline/error states, and pass phone and tablet tests. Keep the previous production site intact until the MAS preview passes acceptance checks.
+
+## Games work — 2026-12-06
+
+- Added the first playable investigation title, **Case Files / ملف القضية**, at `games/case-files.html`. The first case includes evidence inspection, a timeline, suspects, hints, scoring, and device-local progress. It is currently solo/offline only; online co-op is not enabled.
+- Registered `case-files` as the first active catalog entry and placed it at the top of the game library. The library now uses the actual ready-file allowlist when deciding whether a game can be opened.
+- Domino: added animated placement for newly played tiles, improved hand-tile feedback, and enabled private two-player room creation/joining by code. A new authenticated RPC, `start_world_domino_room`, creates the match from the two room participants and initializes the existing server-side Domino engine. Quick matchmaking remains two-player only.
+- Ludo: added smooth SVG piece movement and dice-roll animation; fixed the finish-square rendering so pieces reaching position 58 remain visible.
+- The Domino private-room and Ludo room flows still require a real end-to-end test with two separate authenticated accounts. Do not mark them fully verified until both accounts can create/join, start, exchange moves, reconnect, and finish a match.
+- Ludo online uses the existing V2 room, invite, chat, and move-commit flow. Server-side move validation exists; server-authoritative dice generation remains a security-hardening follow-up because the current client generates the roll.
+- Preview deployment for the development branch is the only release target used in this pass. Production was not changed.
