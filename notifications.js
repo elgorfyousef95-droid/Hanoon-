@@ -371,10 +371,10 @@ function render() {
           </div>
 
           <p>${body}</p>
-          \${item.type === "message" && (item.metadata?.conversation_id || item.target_id) ? `
-            <div class="notice-quick-reply" data-quick-reply="\${escapeHTML(item.id)}">
+          ${item.type === "message" && (item.metadata?.conversation_id || item.target_id) ? `
+            <div class="notice-quick-reply" data-quick-reply="${escapeHTML(item.id)}">
               <input type="text" maxlength="2000" placeholder="اكتب ردًا سريعًا..." aria-label="اكتب ردًا سريعًا">
-              <button type="button" data-send-reply="\${escapeHTML(item.id)}">إرسال</button>
+              <button type="button" data-send-reply="${escapeHTML(item.id)}">إرسال</button>
             </div>` : ""}
         </div>
 
@@ -585,6 +585,7 @@ list?.addEventListener("click", async event => {
 
 /* OPEN BY CLICK */
 list?.addEventListener("click", async event => {
+  if (event.target.closest("[data-send-reply]")) return;
   const card = event.target.closest(".notice");
   if (!card) return;
 
