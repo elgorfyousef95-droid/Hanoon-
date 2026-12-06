@@ -885,6 +885,8 @@ a{color:inherit;text-decoration:none}
   .action-btn{padding-inline:10px;font-size:11px}
   .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.member-presence{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:5px 10px;border:1px solid #ffffff18;border-radius:20px;background:#ffffff08;color:#b9c8d5;font-size:10px;font-weight:800}.presence-indicator{width:7px;height:7px;border-radius:50%;background:#8993a7;flex:none}.member-presence.online{color:#69e1b6;border-color:#53d6a333;background:#53d6a311}.member-presence.online .presence-indicator{background:#59dfae;box-shadow:0 0 11px #59dfae}.vip-member-badge{color:#ffe1a2;border-color:#e6c47766;background:#e6c47716}
 </style>
 </head>
 
@@ -978,6 +980,7 @@ a{color:inherit;text-decoration:none}
         </div>
         <span class="member-badge" id="adminBadge" hidden>إدارة الموقع</span>
         <span class="member-badge" id="founderBadge" hidden>مؤسس هنون</span>
+        <span class="member-badge vip-member-badge" id="vipBadge" hidden>VIP ∞</span>
       </div>
 
       <h1 class="full-name" id="fullName">
@@ -988,6 +991,7 @@ a{color:inherit;text-decoration:none}
       </h1>
 
       <div class="username" id="username">—</div>
+      <div id="memberPresence" class="member-presence" hidden><span class="presence-indicator"></span><span id="memberPresenceText"></span></div>
       <p class="bio" id="bio" hidden></p>
 
       <div class="code-card">
@@ -1259,6 +1263,8 @@ function renderProfile(profile) {
     $("founderBadge").hidden = !isAdmin;
   }
 
+  if ($("vipBadge")) $("vipBadge").hidden = !(profile.is_vip === true || isAdmin);
+
   document.title = name + " | MAS";
 
   setImage($("avatarImage"), profile.avatar_path);
@@ -1285,6 +1291,12 @@ function renderProfile(profile) {
   renderTags("hobbiesList", profile.hobbies);
   renderTags("readingList", profile.reading_interests);
 }
+
+
+let memberPresenceChannel=null;
+function formatMemberLastSeen(value){if(!value)return "غير متصل";const d=new Date(value);if(Number.isNaN(d.getTime()))return "غير متصل";const now=new Date(),yesterday=new Date(now);yesterday.setDate(now.getDate()-1);const day=d.toDateString()===yesterday.toDateString()?"أمس":d.toDateString()===now.toDateString()?"اليوم":new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"short"}).format(d);return "آخر ظهور "+day+" الساعة "+new Intl.DateTimeFormat("ar-EG",{hour:"numeric",minute:"2-digit"}).format(d)}
+function renderMemberPresence(row){const box=$("memberPresence"),label=$("memberPresenceText");if(!box||!label)return;if(!row){box.hidden=true;return}const age=Date.now()-new Date(row.updated_at||0).getTime(),online=!!row.is_online&&Number.isFinite(age)&&age>=-5000&&age<=60000;if(online&&row.online_visibility!=="nobody"){box.hidden=false;box.classList.add("online");label.textContent="متصل الآن";return}box.classList.remove("online");const seen=row.last_seen_at||row.updated_at;if(row.last_seen_visibility!=="nobody"&&seen){box.hidden=false;label.textContent=formatMemberLastSeen(seen)}else box.hidden=true}
+async function loadMemberPresence(){if(memberPresenceChannel){supabase.removeChannel(memberPresenceChannel);memberPresenceChannel=null}const id=state.profile?.id;if(!id)return;const {data,error}=await supabase.from("chat_presence").select("is_online,last_seen_at,last_seen_visibility,online_visibility,updated_at").eq("user_id",id).maybeSingle();if(error){renderMemberPresence(null);return}renderMemberPresence(data);memberPresenceChannel=supabase.channel("lames-member-presence-"+id).on("postgres_changes",{event:"*",schema:"public",table:"chat_presence",filter:"user_id=eq."+id},payload=>renderMemberPresence(payload.new)).subscribe()}
 
 /* عرض حالة المتابعة */
 function renderFollowButton() {
@@ -1731,7 +1743,8 @@ async function loadMember() {
       is_private,
       cover_path,
       nickname,
-      is_verified
+      is_verified,
+      is_vip
     `)
     .eq("id", memberId)
     .maybeSingle();
@@ -1743,6 +1756,7 @@ async function loadMember() {
   }
 
   renderProfile(profile);
+  loadMemberPresence().catch(error=>console.warn('member presence unavailable',error));
 
   await loadFollowState();
   renderPrivacy();
