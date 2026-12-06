@@ -1593,7 +1593,8 @@ async function renderMessages(){
 
 async function loadReactions(){
   if(!state.messages.length)return;
-  const ids=state.messages.map(m=>m.id);
+  const ids=state.messages.map(m=>String(m.id)).filter(id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id));
+  if(!ids.length)return;
   const {data,error}=await supabase.from("message_reactions")
     .select("id,message_id,user_id,reaction")
     .in("message_id",ids);
@@ -1818,7 +1819,7 @@ async function saveSettings(){
 
 async function openMessageActions(id){
   const message=state.messages.find(m=>m.id===id);
-  if(!message)return;
+  if(!message||message.pending)return;
   state.selectedMessage=message;
   $("copyMessageBtn").disabled=!message.body;
   $("editMessageBtn").hidden=message.sender_id!==state.user.id||!message.body||!!message.deleted_at;
@@ -1854,14 +1855,14 @@ async function saveMessageEdit(){
 }
 async function deleteSelectedMessage(){
  const m=state.selectedMessage;if(!m||m.sender_id!==state.user.id)return;
- const {data,error}=await supabase.from("messages").update({deleted_at:new Date().toISOString(),body:""}).eq("id",m.id).eq("sender_id",state.user.id).select().single();
+ const {data,error}=await supabase.from("messages").update({deleted_at:new Date().toISOString(),body:"تم حذف هذه الرسالة"}).eq("id",m.id).eq("sender_id",state.user.id).select().single();
  if(error){toast("تعذر حذف الرسالة");return}
  const i=state.messages.findIndex(x=>x.id===m.id);if(i>=0)state.messages[i]=data;
  closeModal("messageActionsModal");await renderMessages();toast("تم حذف الرسالة من المحادثة");
 }
 async function addReaction(emoji){
   const m=state.selectedMessage;
-  if(!m)return;
+  if(!m||m.pending||m.deleted_at)return;
   const {error}=await supabase.from("message_reactions").upsert({
     message_id:m.id,
     conversation_id:m.conversation_id,
