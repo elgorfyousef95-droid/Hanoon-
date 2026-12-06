@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
 --bg:#090914;--panel:#141426;--panel2:#1c1b32;
@@ -440,9 +439,8 @@ body:after{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;back
 
 <div class="toast" id="toast"></div>
 
-<script>
-const SUPABASE_URL = "https://gjtgvczvclfwvlvcquxh.supabase.co";const SUPABASE_KEY = "sb_publishable_4DVTUZ-xTlqU2GpFvpb7lw_g-Kxomd4";
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+<script type="module">
+import { supabase as db } from "./supabase.js";
 
 const sitePages=[
 {name:"المتجر",keywords:"متجر شراء عناصر منتجات",href:"store.html",type:"قسم"},
