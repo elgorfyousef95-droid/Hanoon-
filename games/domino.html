@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#101b18">
-<title>هنون | عالم الدومينو</title>
+<title>LAMES | عالم الدومينو</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -781,6 +781,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   color:#d7bd85a8;
 }
 .domino-tile{
+  will-change:transform,opacity;
   width:68px;
   height:34px;
   flex:0 0 68px;
@@ -825,6 +826,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   background:#30372c;
 }
 .domino-half i.off{visibility:hidden}
+.domino-tile.tile-enter{animation:dominoEnter .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--tile-order,0) * 35ms)}
+@keyframes dominoEnter{
+  0%{opacity:0;transform:translateY(13px) scale(.84) rotate(-4deg);filter:brightness(1.3)}
+  70%{opacity:1;transform:translateY(-2px) scale(1.025) rotate(1deg)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  .domino-tile.tile-enter{animation:none}
+  .hand-tile{transition:none}
+}
 
 /* GAME STATUS */
 
@@ -929,6 +940,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{
   background:#30372c;
 }
 .hand-tile .pip.off{visibility:hidden}
+.hand-tile:not(:disabled):hover{
+  transform:translateY(-5px) scale(1.025);
+  border-color:#e2b957;
+  box-shadow:0 9px 20px #0006,0 0 0 2px #e2b95725;
+}
+.hand-tile:active:not(:disabled){transform:translateY(-2px) scale(.985)}
 .hand-tile.selected{
   transform:translateY(-8px);
   border-color:#e2b957;
@@ -1134,7 +1151,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{
 <div class="ambient two"></div>
 
 <header class="topbar">
-  <a class="brand" href="../games.html" aria-label="هنون">
+  <a class="brand" href="../games.html" aria-label="LAMES">
     <span class="brand-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
         <rect x="4" y="3" width="16" height="18" rx="3"/>
