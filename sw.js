@@ -1,4 +1,4 @@
-/* Lames Web Push Service Worker */
+/* Lames Web Push Service Worker — premium Android/Chrome notifications */
 self.addEventListener("push", event => {
   let payload = {};
   try {
@@ -8,30 +8,63 @@ self.addEventListener("push", event => {
   }
 
   const title = String(payload.title || "إشعار جديد من Lames").slice(0, 120);
+  const body = String(payload.body || "لديك تحديث جديد في حسابك").slice(0, 240);
+  const rawTarget = payload.url || "/notifications.html";
+  let target = "/notifications.html";
+  try {
+    const parsed = new URL(rawTarget, self.registration.scope);
+    if (parsed.origin === self.location.origin) {
+      target = parsed.pathname + parsed.search + parsed.hash;
+    }
+  } catch {}
+
   const options = {
-    body: String(payload.body || "لديك تحديث جديد في حسابك").slice(0, 240),
+    body,
+    icon: "/lames-pwa.svg",
+    badge: "/lames-pwa.svg",
+    dir: "rtl",
+    lang: "ar",
     tag: String(payload.tag || payload.notificationId || "lames-notification"),
-    data: { url: payload.url || "notifications.html" },
+    timestamp: payload.timestamp ? Number(payload.timestamp) : Date.now(),
+    data: { url: target, notificationId: payload.notificationId || null },
+    vibrate: [120, 60, 120],
     renotify: true,
     requireInteraction: false,
-    silent: false
+    silent: false,
+    actions: [
+      { action: "open", title: "فتح Lames" },
+      { action: "dismiss", title: "إغلاق" }
+    ]
   };
+
+  if (typeof payload.image === "string") {
+    try {
+      const imageUrl = new URL(payload.image, self.registration.scope);
+      if (imageUrl.origin === self.location.origin) {
+        options.image = imageUrl.href;
+      }
+    } catch {}
+  }
 
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
+  if (event.action === "dismiss") return;
+
   const rawTarget = event.notification.data && event.notification.data.url
     ? event.notification.data.url
-    : "notifications.html";
+    : "/notifications.html";
 
   let target;
   try {
     target = new URL(rawTarget, self.registration.scope);
-    if (target.origin !== self.location.origin) target = new URL("notifications.html", self.registration.scope);
+    if (target.origin !== self.location.origin) {
+      target = new URL("/notifications.html", self.registration.scope);
+    }
   } catch {
-    target = new URL("notifications.html", self.registration.scope);
+    target = new URL("/notifications.html", self.registration.scope);
   }
 
   event.waitUntil((async () => {
