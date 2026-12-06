@@ -494,8 +494,14 @@ function drawPieces(svg){
       let point;
       if(piece.pos===-1){
         point=player.yard[pieceIndex];
-      }else if(piece.pos>=52){
+      }else if(piece.pos>=52 && piece.pos<58){
         point=player.lane[piece.pos-52];
+      }else if(piece.pos===58){
+        const colorIndex=COLORS.findIndex(color=>color.id===player.id);
+        const finishCenters=[[286,286],[314,286],[314,314],[286,314]];
+        const center=finishCenters[Math.max(0,colorIndex)];
+        const finishOffsets=[[-4,-4],[4,-4],[-4,4],[4,4]][pieceIndex]||[0,0];
+        point=[center[0]+finishOffsets[0],center[1]+finishOffsets[1]];
       }else{
         const global=globalPosition(player,piece);
         point=TRACK[global];
