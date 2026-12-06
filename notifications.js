@@ -70,7 +70,7 @@ adminSenderStyle.textContent = `
   color:#9d91b7;
 }
 `;
-adminSenderStyle.textContent += "\n.notice{isolation:isolate;overflow:hidden;min-height:108px;padding:17px 18px;border-radius:22px;background:linear-gradient(125deg,rgba(28,27,49,.98),rgba(17,22,39,.98));border:1px solid rgba(255,255,255,.075);box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}\n.notice:before{content:\"\";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(180deg,transparent,rgba(177,151,255,.3),transparent);pointer-events:none}\n.notice:hover{transform:translateY(-3px);border-color:rgba(177,151,255,.34);box-shadow:0 18px 38px rgba(0,0,0,.28),0 0 0 1px rgba(164,137,255,.07)}\n.notice.unread{border-color:rgba(168,139,255,.3);background:linear-gradient(115deg,rgba(47,37,78,.97),rgba(18,25,44,.99));box-shadow:0 12px 32px rgba(62,42,120,.17)}\n.notice.unread:after{right:auto;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(180deg,#75e0d4,#a88cff);box-shadow:0 0 14px rgba(168,140,255,.4)}\n.notice-visual{position:relative;width:54px;height:54px;display:grid;place-items:center;flex:none}\n.notice-avatar{width:52px;height:52px;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.2);background:linear-gradient(145deg,#41346b,#1b5260);box-shadow:0 7px 18px rgba(0,0,0,.25)}\n.notice-avatar-fallback{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(164,137,255,.24),rgba(74,190,183,.13));border:1px solid rgba(190,170,255,.25);box-shadow:inset 0 1px rgba(255,255,255,.12),0 7px 18px rgba(0,0,0,.22)}\n.notice-avatar-fallback svg{width:24px;height:24px;stroke:#d6caff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.notice-kind{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;margin-right:2px;border-radius:20px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);font-size:8px;font-weight:800;color:#bdb4d7}\n.notice-heading{gap:7px}\n.notice-content p{font-size:11px;line-height:1.85;color:#c4bfd2;margin-top:5px}\n.notice-time{font-size:9px;color:#9c95b3}\n.notice-arrow{opacity:.65}\n.admin-sender{margin-bottom:8px}\n@media(max-width:650px){.notice{min-height:96px;padding:13px 12px;border-radius:18px}.notice-visual{width:44px;height:44px}.notice-avatar,.notice-avatar-fallback{width:43px;height:43px;border-radius:14px}.notice-avatar-fallback svg{width:20px;height:20px}.notice-content p{font-size:10px}}\n";
+adminSenderStyle.textContent += "\n.notice{isolation:isolate;overflow:hidden;min-height:108px;padding:17px 18px;border-radius:22px;background:linear-gradient(125deg,rgba(28,27,49,.98),rgba(17,22,39,.98));border:1px solid rgba(255,255,255,.075);box-shadow:0 12px 30px rgba(0,0,0,.2);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}\n.notice:before{content:\"\";position:absolute;inset:0 auto 0 0;width:1px;background:linear-gradient(180deg,transparent,rgba(177,151,255,.3),transparent);pointer-events:none}\n.notice:hover{transform:translateY(-3px);border-color:rgba(177,151,255,.34);box-shadow:0 18px 38px rgba(0,0,0,.28),0 0 0 1px rgba(164,137,255,.07)}\n.notice.unread{border-color:rgba(168,139,255,.3);background:linear-gradient(115deg,rgba(47,37,78,.97),rgba(18,25,44,.99));box-shadow:0 12px 32px rgba(62,42,120,.17)}\n.notice.unread:after{right:auto;left:0;top:18px;bottom:18px;width:3px;background:linear-gradient(180deg,#75e0d4,#a88cff);box-shadow:0 0 14px rgba(168,140,255,.4)}\n.notice-visual{position:relative;width:54px;height:54px;display:grid;place-items:center;flex:none}\n.notice-avatar{width:52px;height:52px;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.2);background:linear-gradient(145deg,#41346b,#1b5260);box-shadow:0 7px 18px rgba(0,0,0,.25)}\n.notice-avatar-fallback{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,rgba(164,137,255,.24),rgba(74,190,183,.13));border:1px solid rgba(190,170,255,.25);box-shadow:inset 0 1px rgba(255,255,255,.12),0 7px 18px rgba(0,0,0,.22)}\n.notice-avatar-fallback svg{width:24px;height:24px;stroke:#d6caff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}\n.notice-kind{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;margin-right:2px;border-radius:20px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);font-size:8px;font-weight:800;color:#bdb4d7}\n.notice-heading{gap:7px}\n.notice-content p{font-size:11px;line-height:1.85;color:#c4bfd2;margin-top:5px}\n.notice-time{font-size:9px;color:#9c95b3}\n.notice-arrow{opacity:.65}\n.admin-sender{margin-bottom:8px}\n@media(max-width:650px){.notice{min-height:96px;padding:13px 12px;border-radius:18px}.notice-visual{width:44px;height:44px}.notice-avatar,.notice-avatar-fallback{width:43px;height:43px;border-radius:14px}.notice-avatar-fallback svg{width:20px;height:20px}.notice-content p{font-size:10px}}\n\n\n.notice[data-type=\"message\"] .notice-kind{color:#86e5dc;background:rgba(73,196,184,.09);border-color:rgba(73,196,184,.18)}\n.notice[data-type=\"gift\"] .notice-kind{color:#f4d18b;background:rgba(238,190,95,.09);border-color:rgba(238,190,95,.18)}\n.notice[data-type=\"wallet\"] .notice-kind{color:#a8d8ff;background:rgba(90,165,231,.09);border-color:rgba(90,165,231,.18)}\n.notice[data-type=\"call\"] .notice-kind{color:#a8b9ff;background:rgba(111,133,242,.1);border-color:rgba(111,133,242,.2)}\n.notice[data-type=\"room\"] .notice-kind{color:#d8aaff;background:rgba(175,111,232,.1);border-color:rgba(175,111,232,.2)}\n.notice[data-type=\"friend\"] .notice-kind,.notice[data-type=\"follow\"] .notice-kind{color:#9fc2ff;background:rgba(100,151,235,.1);border-color:rgba(100,151,235,.2)}\n.notice[data-type=\"game\"] .notice-kind{color:#ffb9a1;background:rgba(235,131,96,.1);border-color:rgba(235,131,96,.2)}\n.notice[data-type=\"admin\"] .notice-kind{color:#f1d18a;background:rgba(223,179,91,.1);border-color:rgba(223,179,91,.2)}\n.notice-type-mark{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:8px;display:grid;place-items:center;background:#19172b;border:1px solid rgba(255,255,255,.18);box-shadow:0 4px 10px #0008}\n.notice-type-mark svg{width:13px;height:13px;stroke:#cbbcff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n.notice[data-type=\"message\"] .notice-type-mark svg{stroke:#75ded2}\n.notice[data-type=\"gift\"] .notice-type-mark svg{stroke:#f1cb7b}\n.notice[data-type=\"wallet\"] .notice-type-mark svg{stroke:#9bcfff}\n.notice-count{display:inline-flex;align-items:center;padding:3px 8px;border-radius:20px;background:rgba(95,214,197,.12);border:1px solid rgba(95,214,197,.2);color:#8fe6db;font-size:8px;font-weight:900}\n ";
 document.head.appendChild(adminSenderStyle);
 
 /* ICONS */
@@ -265,6 +265,47 @@ function getNoticeTypeLabel(type) {
   })[type] || "تحديث";
 }
 
+/* GROUP RECENT MESSAGES WITHOUT MERGING DATABASE RECORDS */
+function getDisplayNotifications(items) {
+  const output = [];
+  const messageGroups = new Map();
+  const windowMs = 4 * 60 * 1000;
+
+  for (const item of items) {
+    const timestamp = new Date(item.created_at || 0).getTime();
+    const canGroup = item.type === "message" &&
+      !item.is_read &&
+      item.actor_id &&
+      item.target_id;
+
+    if (!canGroup || !Number.isFinite(timestamp)) {
+      output.push({ item, groupedItems: [item] });
+      continue;
+    }
+
+    const key = String(item.actor_id) + ":" + String(item.target_id);
+    const candidates = messageGroups.get(key) || [];
+    let group = candidates.find(candidate =>
+      Math.abs(candidate.timestamp - timestamp) <= windowMs
+    );
+
+    if (!group) {
+      group = { item, groupedItems: [item], timestamp };
+      candidates.push(group);
+      messageGroups.set(key, candidates);
+      output.push(group);
+    } else {
+      group.groupedItems.push(item);
+      if (timestamp > group.timestamp) {
+        group.item = item;
+        group.timestamp = timestamp;
+      }
+    }
+  }
+
+  return output;
+}
+
 /* RENDER */
 function render() {
   if (!list || !empty) return;
@@ -272,8 +313,12 @@ function render() {
   updateCounters();
 
   const filtered = getFilteredNotifications();
+  const displayItems = getDisplayNotifications(filtered);
 
-  list.innerHTML = filtered.map(item => {
+  list.innerHTML = displayItems.map(display => {
+    const item = display.item;
+    const groupedItems = display.groupedItems || [item];
+    const groupedCount = groupedItems.length;
     const type = icons[item.type]
       ? item.type
       : "system";
@@ -283,8 +328,12 @@ function render() {
     );
 
     const body = escapeHTML(
-      item.body || ""
+      groupedCount > 1
+        ? (item.body || "") + " — و" + (groupedCount - 1) + " رسائل أخرى"
+        : (item.body || "")
     );
+
+    const groupIds = escapeHTML(groupedItems.map(note => note.id).join(","));
 
     const time = escapeHTML(
       formatTime(item.created_at)
@@ -294,6 +343,7 @@ function render() {
       <article
         class="notice ${item.is_read ? "" : "unread"}"
         data-id="${escapeHTML(item.id)}"
+        data-group-ids="${groupIds}"
         data-type="${escapeHTML(type)}"
         tabindex="0"
         role="button"
@@ -301,6 +351,7 @@ function render() {
       >
         <div class="notice-visual">
           ${getNoticeVisualMarkup(item, type)}
+          <span class="notice-type-mark" aria-hidden="true">${icons[type] || icons.system}</span>
         </div>
 
         <div class="notice-content">
@@ -310,6 +361,7 @@ function render() {
           <div class="notice-heading">
             <strong>${title}</strong>
             <span class="notice-kind">${escapeHTML(getNoticeTypeLabel(item.type))}</span>
+            ${groupedCount > 1 ? '<span class="notice-count">' + groupedCount + ' رسائل</span>' : ""}
             ${
               item.is_read
                 ? ""
@@ -506,7 +558,13 @@ list?.addEventListener("click", async event => {
     note => note.id === card.dataset.id
   );
 
-  if (item) await openNotification(item);
+  if (item) {
+    const groupedIds = (card.dataset.groupIds || "").split(",").filter(Boolean);
+    if (groupedIds.length > 1) {
+      await Promise.all(groupedIds.map(id => markAsRead(id)));
+    }
+    await openNotification(item);
+  }
 });
 
 /* OPEN BY KEYBOARD */
@@ -527,7 +585,13 @@ list?.addEventListener("keydown", async event => {
     note => note.id === card.dataset.id
   );
 
-  if (item) await openNotification(item);
+  if (item) {
+    const groupedIds = (card.dataset.groupIds || "").split(",").filter(Boolean);
+    if (groupedIds.length > 1) {
+      await Promise.all(groupedIds.map(id => markAsRead(id)));
+    }
+    await openNotification(item);
+  }
 });
 
 /* START PAGE */
