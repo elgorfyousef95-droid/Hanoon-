@@ -106,6 +106,7 @@ body:after{
 .inbox-bottom-nav button svg{width:20px;height:20px}
 .inbox-bottom-nav button.active{color:#c5b0ff}
 .inbox-bottom-nav button.active svg{filter:drop-shadow(0 0 8px #a58aff80)}
+.nav-unread-badge{min-width:17px;height:17px;padding:0 5px;border-radius:20px;background:#ff526d;color:#fff;font:900 9px Arial;display:inline-flex;align-items:center;justify-content:center;margin-top:-2px;box-shadow:0 2px 9px #ff526d55}.nav-unread-badge[hidden]{display:none!important}
 .camera-fab{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#bca7ff,#7451df);color:white!important;box-shadow:0 8px 24px #7955df55;display:grid!important;place-items:center}
 .story-viewer{width:min(440px,100%);height:min(82dvh,760px);position:relative;border-radius:24px;overflow:hidden;background:#070812;border:1px solid #ffffff25;display:flex;flex-direction:column}
 .story-viewer img,.story-viewer video{width:100%;height:100%;object-fit:contain;background:#080812}
@@ -760,7 +761,7 @@ body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
       <button type="button" id="callsNavBtn"><svg viewBox="0 0 24 24"><path d="M7 3h3l2 5-2 2a15 15 0 0 0 4 4l2-2 5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z"/></svg><span>المكالمات</span></button>
       <button type="button" id="groupsNavBtn"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.5-4 2.5-6 6-6s5.5 2 6 6M15 15c3.5-.3 5.5 1.4 6 4"/></svg><span>المجموعات</span></button>
       <button type="button" id="updatesNavBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>التحديثات</span></button>
-      <button class="active" type="button" aria-current="page" id="chatsNavBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><span>الدردشات</span></button>
+      <button class="active" type="button" aria-current="page" id="chatsNavBtn"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 13h5"/></svg><span>الدردشات</span><span class="nav-unread-badge" id="chatsUnreadBadge" hidden></span></button>
     </nav>
     <button class="floating-ai" id="floatingAiBtn" type="button" aria-label="Lames AI" title="Lames AI"><svg viewBox="0 0 32 32"><path d="M4 20c4-12 8-12 12 0s8 12 12 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button class="floating-new-chat" id="floatingNewChat" type="button" aria-label="إضافة" title="إضافة"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
@@ -975,6 +976,7 @@ body.keyboard-open .composer-wrap{bottom:var(--lames-keyboard-offset,0px)}
 
 <script type="module">
 import { supabase } from "./supabase.js";
+import { markNotificationRead } from "./notification-core.js";
 
 const $ = id => document.getElementById(id);
 const state = {
@@ -1321,6 +1323,10 @@ async function initialize(){
   subscribeToList();
   const params=new URLSearchParams(location.search);
   const requested=params.get("conversation_id");
+  const notificationId=params.get("notification_id");
+  if(notificationId){
+    try{await markNotificationRead(notificationId);}catch(error){console.warn("notification read tracking",error)}
+  }
   if(requested){
     const found=state.conversations.find(x=>x.id===requested);
     if(found)await openConversation(found.id);
@@ -1413,6 +1419,9 @@ function subscribeToListTyping(){
 }
 
 function renderConversationList(){
+  const unreadTotal=state.conversations.reduce((sum,item)=>sum+(Number(item.unread)||0),0);
+  const unreadBadge=$("chatsUnreadBadge");
+  if(unreadBadge){unreadBadge.textContent=unreadTotal>99?"99+":String(unreadTotal);unreadBadge.hidden=unreadTotal===0;}
   const q=$("searchChats").value.trim().toLowerCase();
   let items=state.conversations.filter(c=>{
     const name=(c.conversation_type==="group"?c.title:profileName(c.otherProfile)).toLowerCase();
