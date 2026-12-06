@@ -60,7 +60,7 @@ const DESTINATIONS = {
     if (!id) return null;
 
     return (
-      "rooms.html?room_id=" +
+      "room.html?id=" +
       encodeURIComponent(id)
     );
   },
@@ -69,24 +69,24 @@ const DESTINATIONS = {
     if (!id) return null;
 
     return (
-      "home.html?section=gifts&gift_id=" +
+      "gifts.html?gift_id=" +
       encodeURIComponent(id)
     );
   },
 
   wallet(id) {
-    return "home.html?section=wallet";
+    return "wallet.html";
   },
 
   call(id) {
-    return "home.html?section=calls";
+    return "live.html";
   },
 
   profile(id) {
     if (!id) return null;
 
     return (
-      "profile.html?id=" +
+      "member.html?id=" +
       encodeURIComponent(id)
     );
   },
