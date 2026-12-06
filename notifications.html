@@ -288,6 +288,25 @@ a{color:inherit;text-decoration:none}
 }
 .footer span{color:#b5a2f5;font-weight:900}
 
+
+/* DEVICE PUSH */
+.push-card{
+  margin-top:16px;padding:17px 18px;border-radius:19px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:linear-gradient(110deg,rgba(43,35,76,.96),rgba(17,25,43,.96));
+  border:1px solid rgba(173,148,255,.25);box-shadow:0 10px 28px rgba(0,0,0,.2)
+}
+.push-copy{min-width:0}
+.push-copy strong{display:block;font-size:13px;font-weight:900}
+.push-copy p{margin-top:4px;color:#bdb7d0;font-size:10px;line-height:1.8}
+.push-status{margin-top:5px;color:#9ddbd1;font-size:9px}
+.push-button{
+  flex:none;min-height:42px;padding:0 15px;border-radius:12px;
+  color:#fff;background:linear-gradient(110deg,#a58aff,#704bd6);
+  font-size:10px;font-weight:900;border:1px solid #ffffff20
+}
+.push-button:disabled{opacity:.55;cursor:wait}
+@media(max-width:650px){.push-card{align-items:flex-start;flex-direction:column}.push-button{width:100%}}
 /* MOBILE */
 @media(max-width:650px){
   .page{padding:0 13px 35px}
@@ -354,6 +373,15 @@ a{color:inherit;text-decoration:none}
     </div>
   </section>
 
+  <section class="push-card" aria-label="إشعارات الهاتف">
+    <div class="push-copy">
+      <strong>إشعارات Lames على جهازك</strong>
+      <p>فعّل التنبيهات لتصلك الرسائل والدعوات والإشعارات حتى عندما يكون الموقع مغلقًا</p>
+      <div class="push-status" id="pushStatus">لم يتم فحص حالة هذا الجهاز بعد</div>
+    </div>
+    <button class="push-button" id="pushToggle" type="button">تفعيل إشعارات الجهاز</button>
+  </section>
+
   <section class="summary">
     <div class="stat">
       <div class="stat-icon">
@@ -411,7 +439,7 @@ a{color:inherit;text-decoration:none}
 
   <div class="connection" id="connection">
     <strong>حالة مركز الإشعارات:</strong>
-    الواجهة جاهزة، وربط الإشعارات الحقيقية يحتاج تجهيز جدول الإشعارات وسياسات الوصول الآمنة في قاعدة البيانات.
+    الإشعارات داخل الموقع تعمل، ويمكنك تفعيل تنبيهات الجهاز من البطاقة أعلاه.
   </div>
 
   <footer class="footer">
