@@ -93,11 +93,12 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
-const MAS_CACHE_NAME = "mas-shell-v3";
+const MAS_CACHE_NAME = "mas-shell-v4";
 const MAS_PRECACHE = [
   "/", "/index.html", "/home.html", "/cases.html",
   "/case-dossier.html", "/case-board.html", "/case-lab.html",
   "/case-interrogation.html", "/case-camera.html", "/case-rooms.html",
+  "/games.html", "/games/millionaire.html", "/games/millionaire-offline.html", "/games/millionaire-result.html",
   "/supabase.js", "/style.css", "/manifest.webmanifest",
   "/lames-pwa.svg", "/assets/case-files-museum-bg.webp"
 ];
