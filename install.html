@@ -30,41 +30,16 @@ button,a.action{width:100%;min-height:52px;display:flex;align-items:center;justi
 <h1>Lames</h1>
 <h2>عالم يجمعنا</h2>
 <p>نزّل Lames على موبايلك واستمتع بالرسائل والأصدقاء والألعاب والغرف، وافتحه في أي وقت بسهولة من شاشة هاتفك.</p>
-<button id="installButton" class="primary" type="button">تثبيت تطبيق Lames</button>
+<button id="installButton" class="primary" type="button" data-lames-install>تثبيت تطبيق Lames</button>
 <a class="action secondary" href="/">فتح Lames الآن</a>
-<div class="status" id="status" aria-live="polite"></div>
-<section class="steps">
+<div class="status" id="status" data-lames-install-status aria-live="polite">اضغط على زر التثبيت لفتح نافذة التثبيت الرسمية.</div>
+<section class="steps" data-lames-install-help>
 <h3>لو زر التثبيت مش ظاهر</h3>
 <p><strong>Android:</strong> افتح القائمة ⋮ في Chrome، ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
 <p><strong>iPhone:</strong> افتح الرابط في Safari، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p>
 </section>
 <p class="small">بعد التثبيت افتح Lames من أيقونته، وفعّل الإشعارات لتصلك الرسائل والدعوات أولًا بأول.</p>
 </main>
-<script>
-let installPrompt=null;
-const button=document.getElementById("installButton");
-const status=document.getElementById("status");
-if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(error=>console.warn("Lames SW:",error));}
-window.addEventListener("beforeinstallprompt",event=>{
-  event.preventDefault();
-  installPrompt=event;
-  button.hidden=false;
-});
-button.addEventListener("click",async()=>{
-  if(installPrompt){
-    installPrompt.prompt();
-    const result=await installPrompt.userChoice;
-    status.textContent=result.outcome==="accepted"?"جاري تثبيت Lames على جهازك.":"تقدر تثبته في أي وقت من قائمة المتصفح.";
-    installPrompt=null;
-    return;
-  }
-  const ua=navigator.userAgent||"";
-  const isIOS=/iphone|ipad|ipod/i.test(ua);
-  status.textContent=isIOS
-    ?"اضغط مشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية»."
-    :"افتح قائمة Chrome ⋮ واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
-});
-window.addEventListener("appinstalled",()=>{status.textContent="تم تثبيت Lames بنجاح. افتحه من أيقونة التطبيق.";button.textContent="تم تثبيت التطبيق";button.disabled=true;});
-</script>
+<script type="module" src="/pwa-install.js"></script>
 </body>
 </html>
