@@ -1815,9 +1815,16 @@ function returnToSetup() {
   }
 
   if (state.playType === "online" && state.onlineMatchId && !state.finished) {
-    supabase.rpc("leave_world_domino_match", {
-      p_match_id: state.onlineMatchId
-    }).catch(error => console.warn("MAS domino leave:", error.message));
+    const matchId = state.onlineMatchId;
+    const roomId = state.privateRoomId;
+    supabase.rpc("leave_world_domino_match", { p_match_id: matchId })
+      .then(({ error }) => {
+        if (error) throw error;
+        if (roomId) {
+          return supabase.rpc("finish_world_domino_room", { p_room_id: roomId });
+        }
+      })
+      .catch(error => console.warn("MAS domino leave:", error.message));
   } else if (state.playType === "online" && !state.onlineMatchId) {
     supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
   }
