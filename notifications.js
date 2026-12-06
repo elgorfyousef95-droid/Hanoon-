@@ -583,28 +583,56 @@ async function pushRequest(action, body = null, method = "POST") {
   return result;
 }
 
+async function ensurePushServiceWorker() {
+  if (!("serviceWorker" in navigator)) {
+    throw new Error("متصفحك لا يدعم Service Worker.");
+  }
+  if (!("PushManager" in window) || !("Notification" in window)) {
+    throw new Error("المتصفح أو نسخة التطبيق الحالية لا تدعم Web Push. افتح Lames من Chrome وثبّته من قائمة المتصفح.");
+  }
+  const registration = await navigator.serviceWorker.register("/sw.js", {
+    scope: "/",
+    updateViaCache: "none"
+  });
+  await navigator.serviceWorker.ready;
+  if (!registration.active && !registration.waiting) {
+    throw new Error("خدمة الإشعارات لم تكتمل تهيئتها. حدّث الصفحة وحاول مجددًا.");
+  }
+  return registration;
+}
+
 async function refreshPushState() {
   if (!pushToggle || !pushStatus) return;
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
     pushToggle.disabled = true;
-    setPushStatus("هذا المتصفح لا يدعم إشعارات الويب على هذا الجهاز.", true);
+    setPushStatus("هذا المتصفح أو غلاف التطبيق لا يدعم Web Push. افتح الموقع مباشرة في Chrome.", true);
     return;
   }
   try {
-    const registration = await navigator.serviceWorker.getRegistration("./");
-    const subscription = registration ? await registration.pushManager.getSubscription() : null;
-    if (subscription) {
+    const registration = await ensurePushServiceWorker();
+    const subscription = await registration.pushManager.getSubscription();
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (subscription && sessionData.session?.user && Notification.permission === "granted") {
+      // Always repair the server-side device link when the page opens.
+      await pushRequest("register", {
+        action: "register",
+        subscription: subscription.toJSON()
+      });
       pushToggle.textContent = "إيقاف إشعارات هذا الجهاز";
-      setPushStatus("إشعارات هذا الجهاز مفعّلة.");
+      setPushStatus("هذا الجهاز مربوط بحسابك وجاهز لاستقبال التنبيهات.");
+    } else if (subscription) {
+      pushToggle.textContent = "إعادة ربط إشعارات الجهاز";
+      setPushStatus("يوجد اشتراك على المتصفح؛ سجّل الدخول لإكمال ربطه بحسابك.");
     } else {
       pushToggle.textContent = "تفعيل إشعارات الجهاز";
       setPushStatus(Notification.permission === "denied"
-        ? "الإذن محظور من إعدادات المتصفح. غيّره للسماح بالتنبيهات."
+        ? "الإذن محظور من إعدادات Android أو Chrome. اسمح بالإشعارات ثم أعد المحاولة."
         : "هذا الجهاز غير مسجل لاستقبال التنبيهات.");
     }
   } catch (error) {
     console.error("Lames push status:", error);
-    setPushStatus("تعذر فحص حالة الإشعارات.", true);
+    setPushStatus(error?.message || "تعذر فحص حالة الإشعارات.", true);
   }
 }
 
@@ -616,8 +644,7 @@ async function toggleDevicePush() {
     if (sessionError) throw sessionError;
     if (!sessionData.session?.user) throw new Error("سجّل الدخول أولًا لتفعيل إشعارات حسابك.");
 
-    const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
-    await navigator.serviceWorker.ready;
+    const registration = await ensurePushServiceWorker();
     let subscription = await registration.pushManager.getSubscription();
 
     if (subscription) {
@@ -645,8 +672,22 @@ async function toggleDevicePush() {
       action: "register",
       subscription: subscription.toJSON()
     });
-    setPushStatus("تم تفعيل إشعارات هذا الجهاز بنجاح.");
     pushToggle.textContent = "إيقاف إشعارات هذا الجهاز";
+    setPushStatus("تم ربط هذا الجهاز بحسابك. جارٍ اختبار ظهور التنبيه...");
+    // A local display test separates Android/Chrome permission issues from server delivery.
+    try {
+      await registration.showNotification("تم تفعيل إشعارات Lames", {
+        body: "هذا الجهاز جاهز لاستقبال إشعارات الرسائل وباقي تحديثات المنصة.",
+        icon: "/lames-pwa.svg",
+        badge: "/lames-pwa.svg",
+        tag: "lames-local-activation-test",
+        data: { url: "/notifications.html" }
+      });
+      setPushStatus("تم ربط الجهاز وظهر اختبار الإشعار المحلي.");
+    } catch (displayError) {
+      console.warn("Local notification display test failed:", displayError);
+      setPushStatus("تم ربط الجهاز، لكن النظام منع عرض التنبيه. راجع إذن إشعارات Chrome وإعدادات Android.", true);
+    }
   } catch (error) {
     console.error("Lames push activation:", error);
     setPushStatus(error?.message || "تعذر تفعيل إشعارات الجهاز.", true);
