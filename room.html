@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090914">
-<title>صالة الغرفة | MAS</title>
+<title>صالة الغرفة | Lames</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#090914;--panel:#171629;--purple:#a88aff;--gold:#f1cf8a;--muted:#aaa5c0;--line:#ffffff1c;--green:#55dca5;--red:#ff7188}
@@ -56,7 +56,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 <div class="backdrop"></div>
 <div class="wrap">
 <header>
-<a class="brand" href="rooms.html">MAS<small>ROOM LOBBY</small></a>
+<a class="brand" href="rooms.html">Lames<small>ROOM LOBBY</small></a>
 <a class="btn" href="rooms.html">العودة إلى الساحة</a>
 </header>
 
@@ -66,7 +66,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 <section class="hero">
 <img id="gameImage" src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1500&q=85" alt="">
 <div class="hero-content">
-<div class="kicker">MAS PRIVATE LOBBY</div>
+<div class="kicker">Lames PRIVATE LOBBY</div>
 <h1 id="gameTitle">صالة الغرفة</h1>
 <p id="roomStatus">جاري تحميل حالة الغرفة...</p>
 <div class="codebox"><span>كود الدعوة</span><b id="roomCode">--------</b><button class="copy" id="copyCode">نسخ</button></div>
@@ -98,7 +98,7 @@ footer{text-align:center;padding:20px;color:#716c86;font-size:9px;letter-spacing
 </aside>
 </div>
 </main>
-<footer>MAS · PLAY TOGETHER</footer>
+<footer>Lames · PLAY TOGETHER</footer>
 </div>
 
 <script type="module">
@@ -130,12 +130,12 @@ async function loadRoom(){
 function render(){
  const count=Number(room.player_count)||0,max=Number(room.max_players)||2;
  const players=Array.isArray(room.players)?room.players:[];
- $("gameTitle").textContent=room.game_title_ar||room.game_slug||"غرفة هنون";
+ $("gameTitle").textContent=room.game_title_ar||room.game_slug||"غرفة لميس";
  $("gameImage").src=IMAGES[room.game_slug]||IMAGES.ludo;
  $("roomCode").textContent=room.room_code||"--------";
  $("roomStatus").textContent=room.status==="playing"?"المباراة جارية الآن":room.status==="waiting"?"الغرفة مفتوحة وتنتظر اللاعبين":"الغرفة غير نشطة";
  $("infoGame").textContent=room.game_title_ar||room.game_slug;
- $("infoHost").textContent=room.host_name||"لاعب هنون";
+ $("infoHost").textContent=room.host_name||"لاعب لميس";
  $("infoVisibility").textContent=room.visibility==="private"?"خاصة":"عامة";
  $("infoCount").textContent=count+" من "+max;
  $("infoStatus").textContent=room.status==="waiting"?"بانتظار اللاعبين":room.status==="playing"?"جارية":"غير نشطة";
@@ -145,7 +145,7 @@ function render(){
  const list=players.some(p=>p.user_id===room.host_user_id)?players:[hostItem,...players];
  const cards=list.map(p=>{
   const av=asset(p.avatar_path),isHost=p.user_id===room.host_user_id;
-  return `<article class="player">${av?`<img class="avatar" src="${esc(av)}" alt="">`:`<span class="avatar">${initials(p.name)}</span>`}<div class="player-info"><b>${esc(p.name||"لاعب هنون")}${p.verified?'<span class="verified"> ◆</span>':""}</b><small>${isHost?"صاحب الغرفة":p.player_status==="ready"?"مستعد":p.player_status==="playing"?"يلعب الآن":"انضم إلى الغرفة"}</small></div></article>`;
+  return `<article class="player">${av?`<img class="avatar" src="${esc(av)}" alt="">`:`<span class="avatar">${initials(p.name)}</span>`}<div class="player-info"><b>${esc(p.name||"لاعب لميس")}${p.verified?'<span class="verified"> ◆</span>':""}</b><small>${isHost?"صاحب الغرفة":p.player_status==="ready"?"مستعد":p.player_status==="playing"?"يلعب الآن":"انضم إلى الغرفة"}</small></div></article>`;
  }).join("");
  const empty=Array.from({length:Math.max(0,max-list.length)},()=>'<div class="empty-seat">＋ مقعد متاح</div>').join("");
  $("players").innerHTML=cards+empty;
@@ -168,8 +168,8 @@ async function copyCode(){
 }
 async function shareRoom(){
  const url=location.href,code=room.room_code;
- const text="انضم إلى غرفتي في MAS. كود الغرفة: "+code+"\n"+url;
- if(navigator.share){try{await navigator.share({title:"دعوة إلى غرفة هنون",text,url})}catch(e){}}
+ const text="انضم إلى غرفتي في Lames. كود الغرفة: "+code+"\n"+url;
+ if(navigator.share){try{await navigator.share({title:"دعوة إلى غرفة لميس",text,url})}catch(e){}}
  else{try{await navigator.clipboard.writeText(text);feedback("تم نسخ رابط الدعوة والكود.")}catch(e){feedback("كود الغرفة: "+code)}}
 }
 $("copyCode").onclick=copyCode;
