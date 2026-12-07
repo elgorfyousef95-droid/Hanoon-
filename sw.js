@@ -93,12 +93,12 @@ self.addEventListener("notificationclick", event => {
   })());
 });
 
-const MAS_CACHE_NAME = "mas-shell-v4";
+const MAS_CACHE_NAME = "mas-shell-v5";
 const MAS_PRECACHE = [
   "/", "/index.html", "/home.html", "/cases.html",
   "/case-dossier.html", "/case-board.html", "/case-lab.html",
   "/case-interrogation.html", "/case-camera.html", "/case-rooms.html",
-  "/games.html", "/games/domino.html", "/games/ludo.html", "/games/chess.html", "/games/tic-tac-toe.html", "/games/2048.html", "/games/memory-match.html", "/games/millionaire.html", "/games/millionaire-rules.html", "/games/millionaire-offline.html", "/games/millionaire-room.html", "/games/millionaire-play.html", "/games/millionaire-result.html",
+  "/games.html", "/offline-center.html", "/offline-library.js", "/games/domino.html", "/games/domino.js", "/games/ludo.html", "/games/chess.html", "/games/chess-online.js", "/games/tic-tac-toe.html", "/games/2048.html", "/games/memory-match.html", "/games/millionaire.html", "/games/millionaire-rules.html", "/games/millionaire-offline.html", "/games/millionaire-room.html", "/games/millionaire-play.html", "/games/millionaire-result.html",
   "/supabase.js", "/style.css", "/manifest.webmanifest", "/pwa-install.js", "/lames-onboarding.js",
   "/lames-pwa.svg", "/assets/case-files-museum-bg.webp"
 ];
@@ -123,7 +123,28 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || request.mode === "navigate" && request.url.startsWith("chrome-extension:")) return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+
+  // Cache downloaded third-party artwork and module bundles for offline use.
+  if (url.origin !== self.location.origin) {
+    if (["image", "font", "script", "style"].includes(request.destination)) {
+      event.respondWith((async () => {
+        const cache = await caches.open(MAS_CACHE_NAME);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        try {
+          const response = await fetch(request);
+          if (response && (response.ok || response.type === "opaque")) {
+            await cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          return cached || Response.error();
+        }
+      })());
+    }
+    return;
+  }
+  if (url.pathname.startsWith("/api/")) return;
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
