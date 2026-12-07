@@ -541,6 +541,7 @@
 
 <body>
   <main class="page">
+    <form autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"><input type="text" name="fake_username"><input type="password" name="fake_password"></form>
     <div class="shell">
 
       <header class="brand">
@@ -587,7 +588,7 @@
 
             <div class="field">
               <label for="phoneNumber">رقم الهاتف</label>
-              <div class="phone-input-row"><span>+20</span><input id="phoneNumber" type="tel" class="ltr" inputmode="tel" autocomplete="tel" placeholder="01012345678"></div>
+              <div class="phone-input-row"><span>+20</span><input id="phoneNumber" name="lames_signup_phone" type="tel" class="ltr" inputmode="tel" autocomplete="off" autocapitalize="off" placeholder="01012345678"></div>
               <div class="hint">اكتب رقمك المصري كما تستخدمه يوميًا. سنضيف مفتاح مصر تلقائيًا، ولن يظهر رقمك للآخرين.</div>
             </div>
 
@@ -598,18 +599,18 @@
 
             <div class="field">
               <label for="username">اسم المستخدم</label>
-              <input id="username" class="ltr" maxlength="24" placeholder="username" autocomplete="username">
+              <input id="username" name="lames_signup_handle" type="text" class="ltr" maxlength="24" placeholder="username" autocomplete="off" autocapitalize="none" spellcheck="false">
               <div class="hint">من 3 إلى 24 حرفًا إنجليزيًا أو رقمًا أو علامة _.</div>
             </div>
 
             <div class="field">
               <label for="password">كلمة المرور</label>
-              <input id="password" type="password" class="ltr" minlength="8" maxlength="72" placeholder="8 أحرف على الأقل" autocomplete="new-password">
+              <input id="password" name="lames_signup_secret" type="password" class="ltr" minlength="8" maxlength="72" placeholder="8 أحرف على الأقل" autocomplete="new-password">
             </div>
 
             <div class="field">
               <label for="confirmPassword">تأكيد كلمة المرور</label>
-              <input id="confirmPassword" type="password" class="ltr" maxlength="72" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+              <input id="confirmPassword" name="lames_signup_secret_confirm" type="password" class="ltr" maxlength="72" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
             </div>
           </div>
 
@@ -714,13 +715,13 @@
           </div>
 
           <div class="field">
-            <label for="loginUsername">رقم الهاتف</label>
-            <div class="phone-input-row"><span>+20</span><input id="loginUsername" type="tel" inputmode="tel" class="ltr" placeholder="01012345678" autocomplete="tel"></div>
+            <label for="loginUsername">رقم الهاتف أو اسم المستخدم</label>
+            <div class="phone-input-row"><span>+20</span><input id="loginUsername" name="lames_login_identifier" type="text" inputmode="text" class="ltr" placeholder="رقم الهاتف أو username" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
           </div>
 
           <div class="field">
             <label for="loginPassword">كلمة المرور</label>
-            <input id="loginPassword" type="password" class="ltr" placeholder="كلمة المرور" autocomplete="current-password">
+            <input id="loginPassword" name="lames_login_secret" type="password" class="ltr" placeholder="كلمة المرور" autocomplete="current-password">
           </div>
 
           <div class="message" id="loginMessage" role="alert"></div>
