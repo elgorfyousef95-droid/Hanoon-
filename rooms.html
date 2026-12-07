@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090812">
-<title>ماس | النادي الاجتماعي</title>
+<title>Lames | النادي الاجتماعي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -328,7 +328,7 @@ header{
 
 <div class="field">
 <label>اسم الغرفة</label>
-<input id="roomTitle" maxlength="100" placeholder="مثلاً: سهرة أصدقاء ماس">
+<input id="roomTitle" maxlength="100" placeholder="مثلاً: سهرة أصدقاء Lames">
 </div>
 
 <div class="field">
@@ -369,7 +369,7 @@ header{
 <label>اختر خلفية الغرفة</label>
 <div class="gallery" id="backgroundGallery"></div>
 <button class="btn" id="moreBackgrounds" style="width:100%;margin-top:9px">عرض خلفيات أخرى</button>
-<p class="hint">الخلفيات المعروضة صور خارجية للاختيار، وليست ملفات محفوظة داخل مساحة تخزين ماس.</p>
+<p class="hint">الخلفيات المعروضة صور خارجية للاختيار، وليست ملفات محفوظة داخل مساحة تخزين Lames.</p>
 </div>
 
 <button class="btn primary submit" id="createSubmit">إنشاء الغرفة والدخول إليها</button>
@@ -506,7 +506,7 @@ function roomCard(room){
  const title=escapeHTML(room.title);
  const description=escapeHTML(room.description||"غرفة اجتماعية مفتوحة للتعارف والتفاعل");
  const background=escapeHTML(room.background_url||"");
- const hostName=escapeHTML(host.full_name||host.username||"عضو ماس");
+ const hostName=escapeHTML(host.full_name||host.username||"عضو Lames");
  const count=Number(room.viewerCount||0);
 
  return `
