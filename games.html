@@ -730,7 +730,7 @@ function renderGames(){
   gamesGrid.innerHTML = games.map((game,index)=>{
     const title = game.title_ar || game.title_en || "لعبة";
     const description =
-      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة ماس.";
+      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة Lames.";
     const category = CATEGORY_NAMES[game.category] || "ألعاب متنوعة";
     const ready = isGameFileReady(game);
     const cover = getCover(game);
