@@ -96,10 +96,10 @@ function showWelcome(userId) {
   backdrop.innerHTML = `
     <section class="lames-welcome-card" role="dialog" aria-modal="true" aria-labelledby="lamesWelcomeTitle">
       <img class="lames-welcome-logo" src="${APP_ICON}" alt="Lames">
-      <h2 id="lamesWelcomeTitle">خليك دايمًا قريب من عالم Lames</h2>
-      <p>فعّل الإشعارات علشان توصلك رسائلك الجديدة، ودعوات الألعاب والغرف، والتحديثات المهمة حتى لو التطبيق مش مفتوح.</p>
+      <h2 id="lamesWelcomeTitle">هل تسمح بوصول الإشعارات إلى جهازك؟</h2>
+      <p>اسمح لتطبيق Lames بإرسال إشعارات الرسائل الجديدة ودعوات الألعاب والغرف والتنبيهات المهمة، حتى عندما لا يكون التطبيق مفتوحًا.</p>
       <div class="lames-welcome-actions">
-        <button class="lames-welcome-allow" type="button">تفعيل الإشعارات</button>
+        <button class="lames-welcome-allow" type="button">السماح بوصول الإشعارات</button>
         <button class="lames-welcome-later" type="button">ليس الآن</button>
       </div>
       <div class="lames-welcome-status" aria-live="polite"></div>

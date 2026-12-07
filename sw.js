@@ -98,8 +98,8 @@ const MAS_PRECACHE = [
   "/", "/index.html", "/home.html", "/cases.html",
   "/case-dossier.html", "/case-board.html", "/case-lab.html",
   "/case-interrogation.html", "/case-camera.html", "/case-rooms.html",
-  "/games.html", "/games/millionaire.html", "/games/millionaire-rules.html", "/games/millionaire-offline.html", "/games/millionaire-result.html",
-  "/supabase.js", "/style.css", "/manifest.webmanifest",
+  "/games.html", "/games/domino.html", "/games/ludo.html", "/games/chess.html", "/games/tic-tac-toe.html", "/games/2048.html", "/games/memory-match.html", "/games/millionaire.html", "/games/millionaire-rules.html", "/games/millionaire-offline.html", "/games/millionaire-room.html", "/games/millionaire-play.html", "/games/millionaire-result.html",
+  "/supabase.js", "/style.css", "/manifest.webmanifest", "/pwa-install.js", "/lames-onboarding.js",
   "/lames-pwa.svg", "/assets/case-files-museum-bg.webp"
 ];
 
