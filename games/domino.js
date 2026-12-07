@@ -34,7 +34,7 @@ const state = {
   onlineMatchId: null,
   onlineUserId: null,
   onlineCurrentTurnUserId: null,
-  onlinePollingTimer: null,
+  onlinePollingTimer: null,\n  onlineRealtimeChannel: null,
   onlineRefreshing: false,
   onlineStarting: false,
   privateRoomId: null,
@@ -1467,6 +1467,15 @@ async function startOnlineDomino() {
   } finally {
     state.onlineStarting = false;
   }
+}
+
+async function subscribeOnlineDominoMatch(){
+  if(!state.onlineMatchId)return;
+  if(state.onlineRealtimeChannel)await supabase.removeChannel(state.onlineRealtimeChannel);
+  const matchId=state.onlineMatchId;
+  state.onlineRealtimeChannel=supabase.channel("lames-domino-match-"+matchId)
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"world_domino_match_state",filter:"match_id=eq."+matchId},()=>refreshOnlineDominoSnapshot(true))
+    .subscribe(status=>{if(status==="CHANNEL_ERROR")console.warn("Domino realtime channel error; polling fallback remains active.")});
 }
 
 async function refreshOnlineDominoSnapshot(silent = true) {
