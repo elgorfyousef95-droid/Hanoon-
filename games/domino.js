@@ -1127,33 +1127,21 @@ function renderSeats() {
 
 function renderBoard() {
   const board = $("dominoBoard");
-
   if (!board) return;
-
   if (!state.board.length) {
     board.dataset.tileCount = "0";
-    board.innerHTML = `
-      <div class="board-placeholder">
-        <svg viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="1.5">
-          <rect x="4" y="3" width="16" height="18" rx="3"/>
-          <path d="M12 3v18"/>
-        </svg>
-        ابدأ بوضع أول قطعة على الطاولة
-      </div>
-    `;
-
+    board.innerHTML = `<div class="board-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 3v18"/></svg>ابدأ بوضع أول قطعة على الطاولة</div>`;
     return;
   }
-
   const previousCount = Number(board.dataset.tileCount || 0);
-  board.innerHTML = state.board.map((tile, index) => `
-    <div class="domino-tile ${index >= previousCount ? "tile-enter" : ""}"
-         style="--tile-order:${Math.max(0,index-previousCount)}">
-      ${makeHalf(tile.left)}
-      ${makeHalf(tile.right)}
-    </div>
-  `).join("");
+  const columns = window.matchMedia("(max-width:680px)").matches ? 4 : 7;
+  board.innerHTML = state.board.map((tile, index) => {
+    const row = Math.floor(index / columns);
+    const offset = index % columns;
+    const column = row % 2 === 0 ? offset : columns - 1 - offset;
+    const orientation = row % 2 === 0 ? "0deg" : "180deg";
+    return `<div class="domino-tile ${index >= previousCount ? "tile-enter" : ""}" data-step="${index + 1}" data-row="${row}" style="--tile-order:${Math.max(0,index-previousCount)};--orientation:${orientation};grid-column:${column+1};grid-row:${row+1}">${makeHalf(tile.left)}${makeHalf(tile.right)}</div>`;
+  }).join("");
   board.dataset.tileCount = String(state.board.length);
 }
 
