@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090914">
-<title>المحفظة | MAS</title>
+<title>المحفظة | Lames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -217,12 +217,12 @@ font-size:11px;line-height:1.8
 <div class="brand-icon">
 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
 </div>
-<div><strong>MAS</strong><small>YOUR SOCIAL UNIVERSE</small></div>
+<div><strong>Lames</strong><small>YOUR SOCIAL UNIVERSE</small></div>
 </div>
 </header>
 
 <section class="page-title">
-<div class="eyebrow">MAS FINANCE</div>
+<div class="eyebrow">Lames FINANCE</div>
 <h1>محفظتك المالية</h1>
 <p>تابع أرصدتك وأرباحك وتحويلاتك من مكان واحد</p>
 </section>
@@ -302,7 +302,7 @@ font-size:11px;line-height:1.8
 </div>
 </section>
 
-<footer class="footer">MAS · YOUR SOCIAL UNIVERSE</footer>
+<footer class="footer">Lames · YOUR SOCIAL UNIVERSE</footer>
 </div>
 
 <script type="module">
@@ -450,7 +450,7 @@ showMessage("تم التحويل بنجاح وتحديث أرصدتك.","success
 $("convertAmount").value="";
 await Promise.all([loadWallet(),loadHistory()]);
 }catch(error){
-console.error("MAS WALLET CONVERSION:",error);
+console.error("Lames WALLET CONVERSION:",error);
 showMessage(error.message||"حدث خطأ أثناء التحويل.");
 }finally{
 btn.textContent="تحويل الجواهر إلى عملات";
@@ -463,7 +463,7 @@ const valid=await loadSession();
 if(!valid)return;
 await Promise.all([loadWallet(),loadRate(),loadHistory()]);
 }catch(error){
-console.error("MAS WALLET:",error);
+console.error("Lames WALLET:",error);
 $("historyList").innerHTML='<div class="empty">تعذر تحميل بيانات المحفظة. أعد تحميل الصفحة وحاول مرة أخرى.</div>';
 showMessage(error.message||"حدث خطأ أثناء تحميل المحفظة.");
 }

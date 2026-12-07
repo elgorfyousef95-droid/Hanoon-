@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090912">
-<title>MAS — LIVE</title>
+<title>Lames — LIVE</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--purple:#a58aff;--gold:#f2cf91;--red:#ff5574;--green:#52dfb1;--line:#ffffff20}
@@ -134,7 +134,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
   <div class="identity" id="hostIdentity">
    <img class="avatar" id="hostAvatar" alt="">
    <div class="identity-text">
-    <div class="identity-name" id="hostName">MAS</div>
+    <div class="identity-name" id="hostName">Lames</div>
     <div class="identity-user" id="hostUsername">بث مباشر</div>
    </div>
   </div>
@@ -175,7 +175,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </section>
 
 <section class="panel" id="giftPanel">
- <div class="panel-head"><strong>هدايا MAS</strong><button class="panel-close" data-close="giftPanel">×</button></div>
+ <div class="panel-head"><strong>هدايا Lames</strong><button class="panel-close" data-close="giftPanel">×</button></div>
  <div class="panel-body">
   <label style="font-size:9px;color:#cfc5df">إرسال الهدية إلى</label>
   <select class="field" id="giftRecipient"></select>
@@ -333,7 +333,7 @@ async function loadProfile(id){
  await loadProfiles([id]);return state.profiles[id]||{};
 }
 function identityMarkup(profile){
- const name=profile?.full_name||profile?.username||"عضو هنون";
+ const name=profile?.full_name||profile?.username||"عضو لميس";
  return {name,url:avatarURL(profile?.avatar_path),initial:initials(name)};
 }
 function setAvatar(img,profile){
