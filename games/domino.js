@@ -34,7 +34,8 @@ const state = {
   onlineMatchId: null,
   onlineUserId: null,
   onlineCurrentTurnUserId: null,
-  onlinePollingTimer: null,\n  onlineRealtimeChannel: null,
+  onlinePollingTimer: null,
+  onlineRealtimeChannel: null,
   onlineRefreshing: false,
   onlineStarting: false,
   privateRoomId: null,
@@ -1453,11 +1454,11 @@ async function startOnlineDomino() {
     }
 
     await refreshOnlineDominoSnapshot(false);
-
+    await subscribeOnlineDominoMatch();
     if (state.onlinePollingTimer) clearInterval(state.onlinePollingTimer);
     state.onlinePollingTimer = window.setInterval(() => {
       refreshOnlineDominoSnapshot(true);
-    }, 1800);
+    }, 8000);
 
   } catch (error) {
     console.error("LAMES online domino:", error);
@@ -1550,6 +1551,7 @@ async function refreshOnlineDominoSnapshot(silent = true) {
         clearInterval(state.onlinePollingTimer);
         state.onlinePollingTimer = null;
       }
+      if(state.onlineRealtimeChannel){supabase.removeChannel(state.onlineRealtimeChannel);state.onlineRealtimeChannel=null;}
       const won = data.winner_user_id === state.onlineUserId;
       setStatus(
         won ? "مبروك! أنت الفائز." : data.winner_user_id ? "انتهت المباراة لصالح خصمك." : "انتهت المباراة بالتعادل.",
@@ -1775,7 +1777,8 @@ async function startPrivateDominoMatch(matchId) {
   $("gameScreen").style.display = "block";
   setStatus("بدأت المباراة الخاصة", "تم ربط الغرفة بمحرك الدومينو. دورك سيظهر على الطاولة.");
   await refreshOnlineDominoSnapshot(false);
-  state.onlinePollingTimer = window.setInterval(() => refreshOnlineDominoSnapshot(true), 1800);
+  await subscribeOnlineDominoMatch();
+  state.onlinePollingTimer = window.setInterval(() => refreshOnlineDominoSnapshot(true), 8000);
 }
 
 async function sharePrivateDominoRoom() {
@@ -1810,6 +1813,7 @@ function returnToSetup() {
     clearInterval(state.onlinePollingTimer);
     state.onlinePollingTimer = null;
   }
+  if(state.onlineRealtimeChannel){supabase.removeChannel(state.onlineRealtimeChannel);state.onlineRealtimeChannel=null;}
 
   if (state.playType === "online" && state.onlineMatchId && !state.finished) {
     const matchId = state.onlineMatchId;
