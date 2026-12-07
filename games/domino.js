@@ -1411,7 +1411,7 @@ async function startOnlineDomino() {
   if (setup) setup.style.display = "none";
   if (game) game.style.display = "block";
 
-  setStatus("جارٍ الاتصال بساحة MAS...", "نبحث عن لاعب آخر ونجهّز الطاولة.");
+  setStatus("جارٍ الاتصال بساحة LAMES...", "نبحث عن لاعب آخر ونجهّز الطاولة.");
 
   try {
     const { data: userData, error: userError } = await supabase.auth.getUser();
@@ -1472,7 +1472,7 @@ async function startOnlineDomino() {
     }, 1800);
 
   } catch (error) {
-    console.error("MAS online domino:", error);
+    console.error("LAMES online domino:", error);
     toast(error.message || "تعذر بدء مباراة أونلاين.");
     await supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
     returnToSetup();
@@ -1556,7 +1556,7 @@ async function refreshOnlineDominoSnapshot(silent = true) {
       const won = data.winner_user_id === state.onlineUserId;
       setStatus(
         won ? "مبروك! أنت الفائز." : data.winner_user_id ? "انتهت المباراة لصالح خصمك." : "انتهت المباراة بالتعادل.",
-        "تم حفظ نتيجة المباراة على خادم MAS."
+        "تم حفظ نتيجة المباراة على خادم LAMES."
       );
       if (state.privateRoomId) {
         supabase.rpc("finish_world_domino_room", { p_room_id: state.privateRoomId })
@@ -1571,7 +1571,7 @@ async function refreshOnlineDominoSnapshot(silent = true) {
     }
   } catch (error) {
     if (!silent) toast(error.message || "تعذر تحديث حالة المباراة.");
-    else console.warn("MAS domino sync:", error.message);
+    else console.warn("LAMES domino sync:", error.message);
   } finally {
     state.onlineRefreshing = false;
   }
@@ -1824,7 +1824,7 @@ function returnToSetup() {
           return supabase.rpc("finish_world_domino_room", { p_room_id: roomId });
         }
       })
-      .catch(error => console.warn("MAS domino leave:", error.message));
+      .catch(error => console.warn("LAMES domino leave:", error.message));
   } else if (state.playType === "online" && !state.onlineMatchId) {
     supabase.rpc("cancel_world_game_matchmaking").catch(() => {});
   }
