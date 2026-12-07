@@ -491,7 +491,7 @@ const state = {
   query:""
 };
 
-const READY_GAME_FILES = new Set(["case-files","domino","ludo","tic-tac-toe","2048","memory-match","millionaire"]);
+const READY_GAME_FILES = new Set(["case-files","domino","ludo","tic-tac-toe","2048","memory-match","millionaire","chess"]);
 function isGameFileReady(game){return READY_GAME_FILES.has(game.slug) && (game.slug === "case-files" || game.is_active === true || game.is_active === "true" || game.is_active === 1);}
 
 /* صورة منفصلة لكل لعبة */
@@ -739,6 +739,7 @@ function renderGames(){
     const GAME_ROUTES = {
       "case-files": "cases.html",
       "millionaire": "games/millionaire.html",
+      "chess": "games/chess.html",
       "domino": "games/domino.html",
       "tic-tac-toe": "games/tic-tac-toe.html",
       "ludo": "games/ludo.html",
@@ -875,7 +876,8 @@ async function startPage(){
           "tic-tac-toe":"games/tic-tac-toe.html",
           "ludo":"games/ludo.html",
           "2048":"games/2048.html",
-          "memory-match":"games/memory-match.html"
+          "memory-match":"games/memory-match.html",
+          "chess":"games/chess.html"
         };
         const route = routes[requestedGame.slug];
         if(route) location.replace(route);
