@@ -23,8 +23,11 @@
 html{min-height:100%;background:var(--bg);touch-action:pan-y}
 body{
   margin:0;min-height:100vh;overflow-x:hidden;
-  background:radial-gradient(ellipse at 8% 8%,#50347b35,transparent 34%),
-  radial-gradient(ellipse at 92% 45%,#176a7030,transparent 32%),var(--bg);
+  background:
+    radial-gradient(ellipse at 8% 8%,#50347b35,transparent 34%),
+    radial-gradient(ellipse at 92% 45%,#176a7030,transparent 32%),
+    linear-gradient(180deg,rgba(8,9,20,.78),rgba(8,9,20,.94)),
+    url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=2000&q=85") center/cover fixed;
   color:#f8f5ff;font-family:Cairo,sans-serif
 }
 button,input,select{font:inherit}
