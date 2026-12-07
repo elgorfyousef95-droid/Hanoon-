@@ -186,7 +186,18 @@ a{color:inherit;text-decoration:none}
   .page-title h1{font-size:22px}
   .back{font-size:10px;padding:7px 9px}
 }
-</style>
+body{background:linear-gradient(180deg,rgba(5,12,16,.55),rgba(7,10,20,.91) 76%),url("https://www.abeectoys.com/cdn/shop/files/AMZ-1246-Image-6_700x700.jpg?v=1686926255") center/cover fixed,#080d15}
+.board-panel{padding:18px;border:1px solid #e6c58d55;background:linear-gradient(145deg,#17263bf2,#101b2cf5);box-shadow:0 24px 70px #0009,inset 0 1px #ffffff12}
+.board-wrap{padding:8px;border:8px solid #76502f;border-radius:22px;background:linear-gradient(145deg,#e7c48c,#85572e 48%,#402918);box-shadow:0 20px 50px #0009,inset 0 0 0 2px #f4d8a477,inset 0 0 0 5px #3a2518}
+#board{border-radius:11px;filter:drop-shadow(0 5px 8px #0005)}
+.board-head{padding-inline:7px}.dice-area{background:radial-gradient(circle at 50% 15%,#ffffff18,transparent 58%),linear-gradient(145deg,#30304e,#151b31);border-color:#e8c98d55;box-shadow:inset 0 1px #ffffff12,0 13px 28px #0004}
+.dice{border:1px solid #f5e6ca;box-shadow:0 12px 25px #0007,inset 0 2px 3px #fff,inset 0 -5px 10px #c9b8a2;transform:translateZ(0)}
+.roll-button{background:linear-gradient(120deg,#f3d9a5,#c18a48 52%,#9a6734);color:#281b0e;box-shadow:0 9px 24px #d1a35b33,inset 0 1px #fff9}.roll-button:active{transform:translateY(2px)}
+.side-panel{background:linear-gradient(145deg,#1b2438f2,#111a2bf5);border-color:#e5c78b30}
+.online-hub{border:1px solid #e7c98e55;background:linear-gradient(135deg,#18283af2,#111a2bf2);box-shadow:0 18px 48px #0007}
+.online-tab.active{background:linear-gradient(120deg,#f2d7a1,#b58a54);color:#241b10}.online-tab{transition:transform .18s ease,background .18s ease}.online-tab:active{transform:scale(.97)}
+.online-user,.online-invite{border-color:#e5c78b28;background:#ffffff09}.online-user button,.online-invite button{border-radius:9px}
+@media(max-width:680px){.board-panel{padding:9px}.board-wrap{padding:5px;border-width:5px;border-radius:15px}.side-panel{padding:13px}}</style>
 
 
 <style>
@@ -427,7 +438,7 @@ function globalPosition(player,piece){
 }
 
 function drawBase(svg,player,x,y){
-  svgEl("rect",{x,y,width:240,height:240,rx:12,fill:player.light},svg);
+  svgEl("rect",{x,y,width:240,height:240,rx:12,fill:"url(#ludo-base-"+player.id+")"},svg);
   svgEl("rect",{x:x+28,y:y+28,width:184,height:184,rx:15,fill:player.hex,stroke:"#ffffff", "stroke-width":3},svg);
   svgEl("rect",{x:x+55,y:y+55,width:130,height:130,rx:12,fill:"#f8f5ed",stroke:"#ffffff","stroke-width":2},svg);
 
@@ -442,8 +453,24 @@ function drawBase(svg,player,x,y){
 function drawBoard(){
   const svg=$("board");
   svg.innerHTML="";
-
-  svgEl("rect",{x:0,y:0,width:600,height:600,fill:"#eee9df"},svg);
+  const defs=svgEl("defs",{},svg);
+  const wood=svgEl("linearGradient",{id:"ludoWood",x1:"0%",y1:"0%",x2:"100%",y2:"100%"},defs);
+  [["0%","#f1d6a5"],["45%","#9a6b3b"],["100%","#4c2e1b"]].forEach(([offset,color])=>svgEl("stop",{offset,"stop-color":color},wood));
+  const felt=svgEl("linearGradient",{id:"ludoFelt",x1:"0%",y1:"0%",x2:"100%",y2:"100%"},defs);
+  [["0%","#f7f1e4"],["100%","#d7cdbb"]].forEach(([offset,color])=>svgEl("stop",{offset,"stop-color":color},felt));
+  const shadow=svgEl("filter",{id:"ludoTokenShadow",x:"-40%",y:"-40%",width:"180%",height:"190%"},defs);
+  svgEl("feDropShadow",{dx:0,dy:3,stdDeviation:2,"flood-color":"#000","flood-opacity":".48"},shadow);
+  COLORS.forEach(player=>{
+    const token=svgEl("radialGradient",{id:"ludo-token-"+player.id,cx:"28%",cy:"22%",r:"82%"},defs);
+    svgEl("stop",{offset:"0%","stop-color":player.light},token);
+    svgEl("stop",{offset:"38%","stop-color":player.hex},token);
+    svgEl("stop",{offset:"100%","stop-color":player.dark},token);
+    const base=svgEl("linearGradient",{id:"ludo-base-"+player.id,x1:"0%",y1:"0%",x2:"100%",y2:"100%"},defs);
+    svgEl("stop",{offset:"0%","stop-color":player.light},base);
+    svgEl("stop",{offset:"100%","stop-color":player.hex},base);
+  });
+  svgEl("rect",{x:0,y:0,width:600,height:600,rx:20,fill:"url(#ludoWood)"},svg);
+  svgEl("rect",{x:10,y:10,width:580,height:580,rx:14,fill:"url(#ludoFelt)",stroke:"#f5d9a5","stroke-width":3},svg);
 
   // قواعد اللاعبين الأربع.
   const bases=[
@@ -534,9 +561,10 @@ function drawPieces(svg){
         svgEl("circle",{cx:x,cy:y,r:18,fill:"none",stroke:"#fff","stroke-width":4,opacity:.9},group);
       }
 
-      svgEl("circle",{cx:x+2,cy:y+3,r:13,fill:"#0005"},group);
-      svgEl("circle",{cx:x,cy:y,r:13,fill:player.hex,stroke:"#fff","stroke-width":2.5},group);
-      svgEl("circle",{cx:x-4,cy:y-4,r:4,fill:"#ffffffaa"},group);
+      svgEl("circle",{cx:x+2,cy:y+3,r:14,fill:"#0007"},group);
+      svgEl("circle",{cx:x,cy:y,r:14,fill:"url(#ludo-token-"+player.id+")",stroke:"#fff","stroke-width":2.5,filter:"url(#ludoTokenShadow)"},group);
+      svgEl("ellipse",{cx:x-4,cy:y-6,rx:5,ry:3,fill:"#ffffffaa"},group);
+      svgEl("circle",{cx:x,cy:y,r:9,fill:"none",stroke:"#ffffff55","stroke-width":1},group);
 
       if(isOption){
         svgEl("circle",{cx:x,cy:y,r:20,fill:"none",stroke:player.hex,"stroke-width":2},group);
