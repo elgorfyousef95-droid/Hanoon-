@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090914">
-<title>الأعضاء | MAS</title>
+<title>الأعضاء | Lames</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -876,7 +876,7 @@ svg{
         </svg>
       </div>
       <div>
-        <div class="brand-name">MAS</div>
+        <div class="brand-name">Lames</div>
         <div class="brand-sub">YOUR SOCIAL UNIVERSE</div>
       </div>
     </a>
@@ -906,7 +906,7 @@ svg{
 
   <section class="page-intro">
     <div class="intro-content">
-      <div class="intro-label">MAS COMMUNITY</div>
+      <div class="intro-label">Lames COMMUNITY</div>
       <h1>اكتشف <span>أعضاء ماس</span></h1>
       <p>
         تعرّف على أعضاء مجتمع ماس، وابحث عن أصدقائك باستخدام الاسم
@@ -1178,7 +1178,7 @@ async function loadMembers(){
     applyFilters();
 
   }catch(error){
-    console.error("MAS members:",error);
+    console.error("Lames members:",error);
 
     showState(
       "تعذر تحميل الأعضاء",
@@ -1296,7 +1296,7 @@ function renderMembers(){
             : ""}
 
           <p class="member-bio">
-            ${member.is_private ? "حساب خاص" : (bio ? esc(bio) : "عضو في مجتمع MAS")}
+            ${member.is_private ? "حساب خاص" : (bio ? esc(bio) : "عضو في مجتمع Lames")}
           </p>
 
           <a
@@ -1400,7 +1400,7 @@ try{
   await initializeNotificationCore(refreshNotificationBadge);
   await refreshNotificationBadge();
 }catch(error){
-  console.error("MAS members notifications:",error);
+  console.error("Lames members notifications:",error);
 }
 </script>
 
