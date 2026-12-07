@@ -598,7 +598,7 @@ async function loadRooms(){
  if(roomIds.length){
   const {data:viewers,error:viewError}=await supabase
    .from("world_live_viewers")
-   .select("stream_id,user_id")
+   .select("stream_id")
    .in("stream_id",roomIds);
 
   if(!viewError){
