@@ -232,6 +232,33 @@ function isNotExpired(notification) {
   );
 }
 
+
+async function attachActorAvatars(items) {
+  const actorIds = [...new Set((items || []).map(item => item?.actor_id).filter(Boolean))];
+  if (!actorIds.length) return items || [];
+  try {
+    const { data: actors, error } = await supabase
+      .from("member_directory")
+      .select("id,avatar_path")
+      .in("id", actorIds);
+    if (error) throw error;
+    const avatars = new Map((actors || []).map(actor => [actor.id, actor.avatar_path]));
+    return (items || []).map(item => {
+      const metadata = item?.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata) ? item.metadata : {};
+      if (metadata.sender_avatar_path || metadata.sender_avatar_url || metadata.actor_avatar_url || !item.actor_id) return item;
+      const avatar = avatars.get(item.actor_id);
+      if (typeof avatar !== "string" || !avatar.trim()) return item;
+      const nextMetadata = /^https:\/\//i.test(avatar)
+        ? { ...metadata, sender_avatar_url: avatar }
+        : { ...metadata, sender_avatar_path: avatar };
+      return { ...item, metadata: nextMetadata };
+    });
+  } catch (error) {
+    console.warn("Lames notification avatar enrichment:", error);
+    return items || [];
+  }
+}
+
 function notifyListeners(event, payload = {}) {
   realtimeCallbacks.forEach(callback => {
     try {
@@ -306,8 +333,8 @@ export async function getNotifications(options = {}) {
     throw error;
   }
 
-  cachedNotifications = (data || [])
-    .filter(isNotExpired);
+  cachedNotifications = await attachActorAvatars((data || [])
+    .filter(isNotExpired));
 
   return [...cachedNotifications];
 }
