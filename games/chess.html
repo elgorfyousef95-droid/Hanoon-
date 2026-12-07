@@ -43,12 +43,40 @@ a{color:var(--muted);text-decoration:none;font-size:11px}
 .history span{padding:4px 7px;border-radius:7px;background:#ffffff0b;color:#cbd0dc;font:10px Arial}
 .promo{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11px}.promo select{flex:1;background:#101522;color:#fff;border:1px solid var(--line);border-radius:9px;padding:8px}
 @media(max-width:760px){body{padding:9px}.layout{grid-template-columns:1fr}.side-panel{order:2}.board-panel{order:1;padding:8px}.board{border-width:3px}.square{font-size:clamp(25px,10vw,48px)}.hero{padding:14px}.actions{grid-template-columns:1fr 1fr}}
+
+.online-room{margin:14px 0 16px;padding:16px;border:1px solid #e7c98e55;border-radius:18px;background:linear-gradient(125deg,#202a3bef,#131a28f2);box-shadow:0 16px 38px #0005}
+.online-room h2{margin:0 0 5px;font-size:15px}.online-room p{margin:0 0 12px;color:#aeb8c9;font-size:10px;line-height:1.9}
+.online-lobby{display:grid;grid-template-columns:1fr 1fr;gap:10px}.online-box{padding:12px;border:1px solid #ffffff16;border-radius:13px;background:#ffffff08}
+.online-box label{display:block;color:#d9c69d;font-size:10px;font-weight:800;margin-bottom:7px}.online-box input{width:100%;height:40px;padding:0 10px;border:1px solid #ffffff20;border-radius:9px;background:#0d1421;color:white;letter-spacing:2px;text-transform:uppercase}
+.online-actions{display:flex;gap:7px;margin-top:8px}.online-actions button{flex:1}
+.online-room button{padding:9px 10px;border:1px solid #e7c98e44;border-radius:9px;background:#ffffff0b;font-size:10px;font-weight:900}.online-room button.primary{background:linear-gradient(120deg,#f2d7a1,#b58a54);color:#241b10;border:0}
+.online-room button:disabled{opacity:.45}.online-active{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.online-active strong{display:block;font-size:15px;letter-spacing:3px;color:#f2d9a8}.online-active small{display:block;color:#aeb8c9;font-size:10px;margin-top:3px}
+.online-active-actions{display:flex;gap:7px;flex-wrap:wrap}.online-turn{margin-top:10px;padding:9px 11px;border-radius:10px;background:#e7c98e14;color:#f2d9a8;font-size:10px;min-height:36px}
+#chessRoomMessage{margin-top:8px;color:#bac4d7;font-size:10px;line-height:1.8}#chessRoomActive[hidden],#chessRoomLobby[hidden]{display:none}
+@media(max-width:600px){.online-lobby{grid-template-columns:1fr}.online-room{padding:12px}.online-active-actions{width:100%}.online-active-actions button{flex:1}}
+body.chess-online-active .square{cursor:pointer}
 </style>
 </head>
 <body>
 <main class="wrap">
 <header><div class="brand">LAMES<small>STRATEGY ARENA</small></div><a href="../games.html">العودة إلى مكتبة الألعاب ←</a></header>
 <section class="hero"><h1>الشطرنج</h1><p>مباراة كاملة بين لاعبين على نفس الجهاز، بقواعد قانونية تشمل التبييت والأخذ بالتجاوز والترقية والكش مات والتعادل.</p></section>
+<section class="online-room" aria-label="غرف الشطرنج أونلاين">
+ <h2>غرف الشطرنج أونلاين</h2>
+ <p>أنشئ غرفة خاصة وشارك كودها مع صديقك. الأبيض يبدأ أولًا، وكل نقلة تتزامن مع اللاعب الآخر مباشرة.</p>
+ <div id="chessRoomLobby" class="online-lobby">
+  <div class="online-box"><label>إنشاء غرفة جديدة</label><div class="online-actions"><button class="primary" id="chessCreateRoom">إنشاء غرفة</button></div></div>
+  <div class="online-box"><label for="chessJoinCode">الانضمام بكود</label><input id="chessJoinCode" maxlength="6" placeholder="ABC123" autocomplete="off"><div class="online-actions"><button id="chessJoinRoom">دخول الغرفة</button></div></div>
+ </div>
+ <div id="chessRoomActive" hidden>
+  <div class="online-active"><div><strong id="chessRoomCode">------</strong><small id="chessRoomSeat">—</small></div><div class="online-active-actions"><button id="chessCopyCode">نسخ الكود</button><button id="chessShareRoom" class="primary">دعوة صديق</button><button id="chessRoomLeave">خروج</button></div></div>
+  <div class="online-turn" id="chessRoomState">في انتظار اللاعب الثاني</div>
+ </div>
+ <div class="online-turn" id="chessRoomTurn">اللعب المحلي جاهز. سجّل الدخول لفتح غرفة أونلاين.</div>
+ <div id="chessRoomMessage" role="status">اللعب المحلي متاح، والغرف تحتاج تسجيل الدخول.</div>
+</section>
+
 <div class="layout">
 <section class="board-panel"><div class="board-wrap"><div class="board" id="board" aria-label="رقعة الشطرنج"></div></div><div class="status" id="status" aria-live="polite">جارٍ تجهيز الرقعة...</div></section>
 <aside class="side-panel"><h2>إدارة المباراة</h2><div class="turn" id="turn">الأبيض يبدأ أولًا</div><div class="actions"><button class="action primary" id="new">مباراة جديدة</button><button class="action" id="undo">تراجع عن النقلة</button><button class="action" id="flip">تدوير الرقعة</button><button class="action" id="hint">إظهار النقلات</button></div><div class="promo" id="promotion" hidden><label for="promote">ترقية البيدق</label><select id="promote"><option value="q">وزير</option><option value="r">قلعة</option><option value="b">فيل</option><option value="n">حصان</option></select></div><div class="history" id="history"></div><p class="help">المس القطعة ثم المربع الذي تريد الانتقال إليه. النقلة غير القانونية لن تُنفّذ. اللعبة محلية على نفس الجهاز حاليًا؛ اللعب عبر الإنترنت يحتاج ربط غرف ومزامنة مستقلة.</p></aside>
@@ -89,12 +117,13 @@ function render(){
 }
 function tap(sq){
  if(game.isGameOver())return;
+ if(window.lamesChessOnlineCanMove&&!window.lamesChessOnlineCanMove())return;
  const piece=game.get(sq);
  if(selected){
   const options=legal.filter(m=>m.to===sq);
   if(options.length){
    const promote=options.some(m=>m.promotion);
-   try{game.move({from:selected,to:sq,promotion:promote?$("promote").value:"q"});selected=null;legal=[];render();return}catch(e){}
+   try{const move=game.move({from:selected,to:sq,promotion:promote?$("promote").value:"q"});selected=null;legal=[];render();if(window.lamesChessOnMove)window.lamesChessOnMove({san:move.san,fen:game.fen(),pgn:game.pgn(),nextTurn:game.turn(),finished:game.isGameOver(),reason:statusText()});return}catch(e){}
   }
  }
  if(piece&&piece.color===game.turn()){
@@ -102,11 +131,13 @@ function tap(sq){
  }
  selected=null;legal=[];render();
 }
-$("new").addEventListener("click",()=>{game.reset();selected=null;legal=[];flipped=false;render()});
-$("undo").addEventListener("click",()=>{game.undo();selected=null;legal=[];render()});
+$("new").addEventListener("click",()=>{if(window.lamesChessRoomActive?.())return;game.reset();selected=null;legal=[];flipped=false;render()});
+$("undo").addEventListener("click",()=>{if(window.lamesChessRoomActive?.())return;game.undo();selected=null;legal=[];render()});
 $("flip").addEventListener("click",()=>{flipped=!flipped;selected=null;legal=[];render()});
 $("hint").addEventListener("click",()=>{showHints=!showHints;render()});
+window.lamesChessRemoteApply=(fen,pgn)=>{try{if(pgn&&pgn.trim())game.loadPgn(pgn);else game.load(fen);selected=null;legal=[];render()}catch(error){try{game.load(fen);selected=null;legal=[];render()}catch(e){console.error("Chess state sync failed",e)}}};
 render();
 </script>
+<script type="module" src="chess-online.js"></script>
 </body>
 </html>
