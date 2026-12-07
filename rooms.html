@@ -492,15 +492,22 @@ function makeCode(){
  return result;
 }
 
+function avatarStorageUrl(path){
+ if(!path)return "";
+ if(/^https?:\/\//i.test(path))return path;
+ let clean=String(path).replace(/^\/+/, "");
+ if(clean.startsWith("avatars/"))clean=clean.slice("avatars/".length);
+ return supabase.storage.from("avatars").getPublicUrl(clean).data.publicUrl||"";
+}
 function avatarMarkup(profile){
- const name=profile?.full_name||profile?.username||"عضو";
- const path=profile?.avatar_path;
- const avatar=path
-  ? `<img class="avatar" src="${escapeHTML(path)}" alt="">`
-  : `<span class="avatar">${escapeHTML(name.trim().charAt(0)||"هـ")}</span>`;
+ const name=profile?.full_name||profile?.username||"عضو لميس";
+ const initial=escapeHTML(name.trim().charAt(0)||"هـ");
+ const url=avatarStorageUrl(profile?.avatar_path);
+ const avatar=url
+  ? '<img class="avatar" src="'+escapeHTML(url)+'" alt="" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="avatar avatar-fallback" hidden>'+initial+'</span>'
+  : '<span class="avatar">'+initial+'</span>';
  return avatar;
 }
-
 function roomCard(room){
  const host=room.hostProfile||{};
  const title=escapeHTML(room.title);
