@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080a16">
-<title>مكتبة الألعاب | MAS</title>
+<title>مكتبة الألعاب | Lames</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,7 +371,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:
       </svg>
     </span>
     <span>
-      <span class="brand-name">MAS</span>
+      <span class="brand-name">Lames</span>
       <span class="brand-sub">GAMES EXPERIENCE</span>
     </span>
   </a>
@@ -749,7 +749,7 @@ function renderGames(){
   $("gamesGrid").innerHTML = games.map((game,index)=>{
     const title = game.title_ar || game.title_en || "لعبة";
     const description =
-      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة MAS.";
+      game.description_ar || game.description_en || "اكتشف هذه اللعبة من مكتبة Lames.";
     const category = CATEGORY_NAMES[game.category] || "ألعاب متنوعة";
     const ready = isGameFileReady(game);
     const cover = getCover(game);
@@ -839,7 +839,7 @@ async function loadGames(){
 
     renderGames();
   }catch(error){
-    console.error("MAS games:",error);
+    console.error("Lames games:",error);
     $("gamesCount").textContent = "تعذر التحميل";
     showEmpty("تعذر تحميل الألعاب","حدث خطأ أثناء الاتصال بقاعدة البيانات. حاول مرة أخرى.",true);
   }
@@ -873,7 +873,7 @@ async function startPage(){
     await Promise.allSettled([loadProfile(),loadWallet()]);
     await loadGames();
   }catch(error){
-    console.error("MAS games startup:",error);
+    console.error("Lames games startup:",error);
     showEmpty("تعذر فتح الصفحة","حدث خطأ أثناء تجهيز الصفحة. أعد تحميلها.");
   }
 }

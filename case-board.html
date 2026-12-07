@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0a1018"><title>لوحة ربط الأدلة | MAS</title>
+<meta name="theme-color" content="#0a1018"><title>لوحة ربط الأدلة | Lames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#090f17;--panel:#142231;--panel2:#1b2b3b;--gold:#d7b477;--cyan:#83d3cf;--ink:#f3f0e9;--muted:#aab4bf;--line:#ffffff20}
@@ -19,7 +19,7 @@ body{background-image:linear-gradient(180deg,rgba(5,10,17,.90),rgba(5,10,17,.86)
 .panel{background:linear-gradient(145deg,rgba(22,37,51,.94),rgba(10,20,31,.94));backdrop-filter:blur(14px);border-color:#d7b47733;box-shadow:0 15px 38px #0005}
 </style></head>
 <body><main>
-<header class="top"><div class="brand">MAS<small>INVESTIGATION · EVIDENCE BOARD</small></div><a class="btn" id="back" href="cases.html">العودة إلى مسرح التحقيق</a></header>
+<header class="top"><div class="brand">Lames<small>INVESTIGATION · EVIDENCE BOARD</small></div><a class="btn" id="back" href="cases.html">العودة إلى مسرح التحقيق</a></header>
 <section class="hero"><div class="eyebrow">ملف التحقيق · لوحة الاستنتاجات</div><h1 id="caseTitle">لوحة ربط الأدلة</h1><p id="caseIntro">اربط بين الأدلة التي اكتشفتها، واكتب الاستنتاج الذي يفسر العلاقة بينها.</p></section>
 <div class="layout"><section class="panel"><h2>إنشاء رابط جديد</h2><p class="hint">لا يكفي اختيار دليلين؛ اشرح ما الذي يربطهما، وما الذي يثبتانه معًا. الروابط تُحفظ ضمن تقدم القضية.</p>
 <form id="linkForm"><div><label for="evidenceA">الدليل الأول</label><select id="evidenceA" required><option value="">تحميل الأدلة المكتشفة...</option></select></div><div><label for="evidenceB">الدليل الثاني</label><select id="evidenceB" required><option value="">اختر دليلًا مختلفًا</option></select></div><div><label for="note">استنتاج المحقق</label><textarea id="note" minlength="12" maxlength="800" required placeholder="مثال: توقيت السجل يتعارض مع الشهادة؛ لذلك لا يمكن أن يكون الشخص في الموقعين في الوقت نفسه..."></textarea></div><button class="primary" type="submit">حفظ الرابط في لوحة القضية</button></form><div class="status" id="status">يتم تحميل بيانات القضية والتقدم المحفوظ.</div></section>
