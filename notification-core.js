@@ -238,7 +238,7 @@ async function attachActorAvatars(items) {
   if (!actorIds.length) return items || [];
   try {
     const { data: actors, error } = await supabase
-      .from("member_directory")
+      .from("profiles")
       .select("id,avatar_path")
       .in("id", actorIds);
     if (error) throw error;
