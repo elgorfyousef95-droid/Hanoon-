@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "HANOON WORLD",
+  "short_name": "HANOON",
+  "description": "عالم يجمعنا — أصدقاء وألعاب وغرف ومغامرات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#0b0c16",
+  "theme_color": "#0c1020",
+  "icons": [
+    {
+      "src": "./assets/logo/hanoon-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
