@@ -250,14 +250,17 @@
       <h2>مرحبًا بعودتك</h2>
       <p class="description">سجّل الدخول لمتابعة رحلتك في عالم Lames.</p>
 
-      <form id="loginForm">
-        <label for="username">رقم الهاتف</label>
+      <form id="loginForm" autocomplete="off">
+        <label for="username">رقم الهاتف أو اسم المستخدم</label>
         <div class="phone-input-row"><span>+20</span><input
           id="username"
-          type="tel"
+          name="lames_login_identifier"
+          type="text"
           inputmode="tel"
           placeholder="01012345678"
-          autocomplete="tel"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
           maxlength="18"
           required
         ></div>
